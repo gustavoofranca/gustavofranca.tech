@@ -1,19 +1,18 @@
 {
   "kind": "venture",
   "org": {
-    "pt": "TODO(gustavo): nome da loja de streetwear",
-    "en": "TODO(gustavo): nome da loja de streetwear (mesmo nome em inglês)"
+    "pt": "Ruby Company",
+    "en": "Ruby Company"
   },
   "role": {
     "pt": "Desenvolvimento e gestão do negócio",
     "en": "Development and business management"
   },
-  "start": "2024-01",
-  "end": "2024-12",
-  "_pendente": "TODO(gustavo): data provisória em start e end (período real da loja)",
+  "start": "2023",
+  "end": "2024",
   "description": {
-    "pt": "Loja virtual própria de streetwear: fiz o site e cuidei da operação do negócio. Hoje está fora do ar. TODO(gustavo): stack usada no site",
-    "en": "My own streetwear online store: I built the site and ran the business. It is offline now. TODO(gustavo): stack usada no site (em inglês)"
+    "pt": "Loja virtual própria de streetwear, feita em Shopify: montei o site e cuidei da operação do negócio. Hoje está fora do ar.",
+    "en": "My own streetwear online store, built on Shopify: I set up the site and ran the business. It is offline now."
   },
   "stack": []
 }

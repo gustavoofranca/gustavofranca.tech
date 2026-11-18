@@ -6,7 +6,7 @@ import { currentMonthUtc, isFutureMonth } from "@/lib/dates";
 export async function expectExpectedLabel(item: Locator, label: string) {
   await expect(item).toHaveCount(1);
   const end = await item.locator("time").last().getAttribute("datetime");
-  expect(end).toMatch(/^\d{4}-\d{2}$/);
+  expect(end).toMatch(/^\d{4}(-\d{2})?$/);
   if (isFutureMonth(end, currentMonthUtc())) {
     await expect(item).toContainText(label);
   } else {

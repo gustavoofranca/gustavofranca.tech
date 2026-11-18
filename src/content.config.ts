@@ -6,6 +6,11 @@ import { stackSchema } from "@/lib/stack";
 const month = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use o formato YYYY-MM.");
+// Na experiência, só o ano também vale ("2022"): é o que o Gustavo informou para
+// formação, Evolve e loja, e um mês inventado seria um fato falso no site.
+const monthOrYear = z
+  .string()
+  .regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, "Use o formato YYYY-MM ou YYYY.");
 const bilingual = z.object({ pt: z.string(), en: z.string() });
 
 const projects = defineCollection({
@@ -46,8 +51,8 @@ const experience = defineCollection({
     // da Campo Real") precisa de tradução.
     org: bilingual,
     role: bilingual,
-    start: month,
-    end: month.nullable(),
+    start: monthOrYear,
+    end: monthOrYear.nullable(),
     description: bilingual,
     stack: z.array(z.string()),
   }),
