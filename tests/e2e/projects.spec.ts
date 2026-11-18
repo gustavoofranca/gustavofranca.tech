@@ -16,10 +16,10 @@ async function waitForFilter(page: Page) {
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
 }
 
-test("lista com 6 cartões e o arquivo acadêmico", async ({ page }) => {
+test("lista com 5 cartões e o arquivo acadêmico", async ({ page }) => {
   await page.goto("/projetos");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projetos");
-  await expect(page.getByTestId("project-card")).toHaveCount(6);
+  await expect(page.getByTestId("project-card")).toHaveCount(5);
   const archive = page.getByRole("region", { name: "arquivo acadêmico" });
   await expect(archive.getByRole("listitem")).toHaveCount(11);
   await expect(
@@ -43,16 +43,16 @@ test("os cartões da lista carregam data-kind e data-stack do projeto", async ({
   await expect(checkpoint).toHaveAttribute("data-stack", /(^| )nestjs( |$)/);
 });
 
-test("lista em inglês tem os mesmos 6 cartões", async ({ page }) => {
+test("lista em inglês tem os mesmos 5 cartões", async ({ page }) => {
   await page.goto("/en/projects");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
-  await expect(page.getByTestId("project-card")).toHaveCount(6);
+  await expect(page.getByTestId("project-card")).toHaveCount(5);
   await expect(
     page.getByRole("region", { name: "academic archive" }),
   ).toBeVisible();
 });
 
-test("o filtro 'Mobile' deixa 1 cartão visível e 'Todos' devolve os 6", async ({
+test("o filtro 'Mobile' deixa 1 cartão visível e 'Todos' devolve os 5", async ({
   page,
 }) => {
   await page.goto("/projetos");
@@ -66,10 +66,10 @@ test("o filtro 'Mobile' deixa 1 cartão visível e 'Todos' devolve os 6", async 
     "aria-pressed",
     "true",
   );
-  await expect(page.getByRole("status")).toHaveText("Mostrando 1 de 6");
+  await expect(page.getByRole("status")).toHaveText("Mostrando 1 de 5");
 
   await page.getByRole("button", { name: "Todos" }).click();
-  await expect(visible).toHaveCount(6);
+  await expect(visible).toHaveCount(5);
 });
 
 test("filtro por tecnologia combina com o tipo e mostra o estado vazio", async ({
@@ -95,7 +95,7 @@ test.describe("sem JavaScript", () => {
 
   test("todos os cartões aparecem e o filtro some", async ({ page }) => {
     await page.goto("/projetos");
-    await expect(page.getByTestId("project-card")).toHaveCount(6);
+    await expect(page.getByTestId("project-card")).toHaveCount(5);
     for (const card of await page.getByTestId("project-card").all()) {
       await expect(card).toBeVisible();
     }

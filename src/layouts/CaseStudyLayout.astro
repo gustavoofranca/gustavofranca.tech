@@ -20,10 +20,13 @@ const dict = t(locale);
 const slug = projectSlug(project.id);
 const names = await getStackNames(locale);
 
-// Sem data de fim, "atual" só vale para projeto no ar.
+// Sem data de fim, "atual" só vale para projeto no ar. Início e fim iguais (só o
+// ano, "2026") mostram a data uma vez, sem "2026 – 2026".
 const start = formatMonth(data.period.start, locale);
 const period = data.period.end
-  ? `${start} – ${formatMonth(data.period.end, locale)}`
+  ? data.period.end === data.period.start
+    ? start
+    : `${start} – ${formatMonth(data.period.end, locale)}`
   : data.status === "live"
     ? `${start} – ${dict.home.present}`
     : start;

@@ -3,11 +3,8 @@ import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { stackSchema } from "@/lib/stack";
 
-const month = z
-  .string()
-  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use o formato YYYY-MM.");
-// Na experiência, só o ano também vale ("2022"): é o que o Gustavo informou para
-// formação, Evolve e loja, e um mês inventado seria um fato falso no site.
+// Só o ano também vale ("2022"): quando o Gustavo informou só o ano (formação,
+// Evolve, loja, Conexão), um mês inventado seria um fato falso no site.
 const monthOrYear = z
   .string()
   .regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, "Use o formato YYYY-MM ou YYYY.");
@@ -29,7 +26,7 @@ const projects = defineCollection({
       kind: z.enum(["web", "api", "mobile"]),
       role: z.enum(["solo", "team"]),
       roleNote: z.string().optional(),
-      period: z.object({ start: month, end: month.optional() }),
+      period: z.object({ start: monthOrYear, end: monthOrYear.optional() }),
       stack: z.array(z.string()),
       status: z.enum(["live", "offline", "archived"]),
       featured: z.boolean(),
