@@ -66,6 +66,4 @@ The API is done; the web UI and the public demo at `checkpoint.gustavofranca.tec
 
 ## What I'd do differently
 
-{/* TODO(gustavo): confirmar esta seção (rascunho, em inglês) */}
-
 I'd rethink the per-account login lockout: five failed attempts lock the email for 15 minutes, and someone else can trigger that on purpose. I'd also tighten database permissions, since the role the app uses can still write to the migrations bookkeeping table.

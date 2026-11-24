@@ -32,18 +32,17 @@ Fiz a maior parte do app. Meu colega montou a base inicial, com as telas estáti
 
 ## Arquitetura
 
-![Diagrama: o navegador carrega o front-end em React, instalável como PWA, que conversa com o Supabase. Uma API em Express e TypeScript aparece tracejada, ainda a confirmar.](../../assets/projects/conexao-metodista/arquitetura.svg)
+![Diagrama: o navegador carrega o front-end em React, instalável como PWA, que conversa com o Supabase. As regras de acesso ficam no próprio banco.](../../assets/projects/conexao-metodista/arquitetura.svg)
 
 - **Front-end em React com Vite e Tailwind**, publicado como PWA: tem manifesto e service worker, então abre como app no celular.
-- **Supabase** como banco e serviço de dados, acessado pelo próprio front-end.
-- **API em Express e TypeScript (a confirmar).** O front publicado só faz chamadas ao Supabase, então o papel dessa API ainda precisa ser confirmado.
+- **Supabase para login, banco e regras de acesso.** O front-end fala direto com o Supabase, e quem pode ler ou escrever cada tabela é definido por políticas no próprio banco (Row Level Security). Assim o app não precisou de um servidor próprio.
 - **Mapa com Leaflet** e mapas do OpenStreetMap e CARTO, para mostrar as igrejas e células da cidade.
-
-TODO(gustavo): confirmar o diagrama e o porquê de cada decisão (o front publicado fala direto com o Supabase; qual é o papel da API Express?)
 
 ## Desafios e soluções
 
-TODO(gustavo): dois ou três desafios técnicos do Conexão que você resolveu, com a solução de cada um
+- **Contador de orações que não engana.** Cada pedido de oração mostra quantas pessoas oraram por ele. Para a mesma pessoa não somar duas vezes, o app guarda no aparelho os pedidos em que ela já votou. Com o app em uso apareceu um efeito colateral: num celular compartilhado, uma conta nova já via todos os pedidos como "Orei", porque herdava os votos de quem tinha usado antes. Passei a guardar esse registro separado por usuário, trocando junto quando a sessão muda.
+- **Visitante sem login.** O app precisava ser útil para quem ainda não tem conta, sem expor o que é só de membro. Liberei no banco a leitura pública do conteúdo da igreja (devocionais, eventos, avisos, grupos) e criei um componente que mostra as áreas de membro borradas, com um convite para entrar que devolve a pessoa à mesma página depois do login.
+- **Versículo do dia na data certa.** O versículo trocava às 21h, porque a data de "hoje" era calculada em UTC. Passei a montar a data no fuso do aparelho.
 
 ## Resultado
 
@@ -53,4 +52,4 @@ O app está no ar em [conexaometodista.com.br](https://www.conexaometodista.com.
 
 ## O que eu faria diferente
 
-TODO(gustavo): o que você faria diferente no Conexão Metodista
+Escreveria testes automatizados desde o começo: o projeto não tem nenhum, e erros como o dos votos entre contas só apareceram com o app em uso. Também colocaria o app nas mãos da comunidade mais cedo, porque a última rodada de trabalho foi corrigir o que os primeiros usuários relataram.
