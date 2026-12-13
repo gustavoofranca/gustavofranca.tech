@@ -6,6 +6,27 @@ import { expect, test, type Page } from "@playwright/test";
 
 const PAGES = ["/", "/sobre", "/projetos", "/projetos/lumina"];
 
+// Guarda no <html> o que a view transition animou na página que acabou de abrir:
+// data-reveal diz se houve transição; data-vt lista os pseudo-elementos animados.
+async function recordViewTransition(page: Page) {
+  await page.addInitScript(() => {
+    addEventListener("pagereveal", (event) => {
+      const { viewTransition } = event as PageRevealEvent;
+      document.documentElement.dataset["reveal"] = viewTransition
+        ? "transition"
+        : "plain";
+      void viewTransition?.ready.then(() => {
+        const names = document
+          .getAnimations()
+          .map((a) =>
+            a.effect instanceof KeyframeEffect ? a.effect.pseudoElement : null,
+          );
+        document.documentElement.dataset["vt"] = names.join(" ");
+      });
+    });
+  });
+}
+
 // Nome da animação no elemento (ou pseudo-elemento), "-" se ele não existe na página.
 async function animationOf(page: Page, selector: string, pseudo?: string) {
   return page.evaluate(
@@ -79,6 +100,26 @@ test.describe("com movimento reduzido", () => {
       expect(hidden).toBe(0);
     });
   }
+
+  // Sem isMobile: na emulação de celular a transição é abortada de qualquer jeito, e o
+  // teste passaria sem provar nada.
+  test.describe("ao abrir um projeto", () => {
+    test.use({ isMobile: false, hasTouch: false });
+
+    test("o clique no cartão troca de página sem transição", async ({
+      page,
+    }) => {
+      await recordViewTransition(page);
+      await page.goto("/projetos");
+      await page.getByTestId("project-card").first().locator("h3 a").click();
+      await expect(page.getByTestId("case-cover")).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-reveal",
+        "plain",
+      );
+      await expect(page.locator("html")).not.toHaveAttribute("data-vt");
+    });
+  });
 });
 
 // Mouse de verdade: força um contexto de desktop também no projeto "mobile".
@@ -112,6 +153,52 @@ test.describe("com mouse e sem movimento reduzido", () => {
     expect(await light("--light-y")).toMatch(/^23[01]px$/);
     await expect(card.locator("img")).toHaveCSS("scale", "1.03");
     expect(violations).toEqual([]);
+  });
+
+  // A capa do cartão vira a capa do estudo de caso (ADR 0005). Enter é o mesmo caminho
+  // do clique: os dois deixam o foco no link.
+  for (const path of ["/projetos", "/en/projects"]) {
+    for (const how of ["clique", "Enter"] as const) {
+      test(`${path}: a capa acompanha a troca de página (${how})`, async ({
+        page,
+      }) => {
+        await recordViewTransition(page);
+        await page.goto(path);
+        const link = page.getByTestId("project-card").first().locator("h3 a");
+        if (how === "clique") {
+          await link.click();
+        } else {
+          await link.focus();
+          await page.keyboard.press("Enter");
+        }
+        await expect(page.locator("html")).toHaveAttribute(
+          "data-vt",
+          /::view-transition-group\(project-cover\)/,
+        );
+      });
+    }
+  }
+
+  // Nome repetido na página faz o navegador pular a transição inteira.
+  test("só o cartão com o link em foco leva o nome da capa", async ({
+    page,
+  }) => {
+    await page.goto("/projetos");
+    const named = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("body *")].flatMap((el) =>
+          getComputedStyle(el).viewTransitionName === "project-cover"
+            ? [el.closest("article")?.querySelector("h3")?.textContent?.trim()]
+            : [],
+        ),
+      );
+    expect(await named()).toEqual([]);
+
+    const second = page.getByTestId("project-card").nth(1);
+    await second.locator("h3 a").focus();
+    expect(await named()).toEqual([
+      (await second.locator("h3").textContent())?.trim(),
+    ]);
   });
 
   test("a barra de leitura existe só nos estudos de caso", async ({ page }) => {

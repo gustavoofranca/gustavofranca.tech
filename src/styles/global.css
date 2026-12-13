@@ -103,6 +103,18 @@
   ::view-transition-new(site-header) {
     animation: none;
   }
+
+  /* Só o cartão do link em foco (clique, toque ou Enter) leva o nome: nome repetido na
+     página faria o navegador pular a transição. O Safari não foca link no clique: lá
+     fica o crossfade de sempre. docs/adr/0005-capa-clique-e-envio.md */
+  .project-card:has(a:focus) [data-cover-frame] {
+    view-transition-name: project-cover;
+  }
+
+  ::view-transition-group(project-cover) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-out-expo);
+  }
 }
 
 /* S2: linha do tempo que acende ao rolar (home e Sobre). Sem suporte ou com movimento

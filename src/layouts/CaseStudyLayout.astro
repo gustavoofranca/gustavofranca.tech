@@ -1,4 +1,5 @@
 ---
+import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import ProjectLinks from "@/components/projects/ProjectLinks.astro";
 import ReadingProgress from "@/components/projects/ReadingProgress.astro";
@@ -62,6 +63,25 @@ const meta = [
     <header class="max-w-[70ch]">
       <h1 class="text-4xl font-semibold tracking-tight">{data.title}</h1>
       <p class="mt-3 text-lg text-muted">{data.summary}</p>
+
+      {/* Depois do título e do resumo: no celular o título segue sendo o primeiro a
+          ser lido e a capa ainda cabe na primeira tela. Destino da transição do
+          cartão (ADR 0005); é o LCP provável, por isso eager. */}
+      <div
+        data-testid="case-cover"
+        class="mt-8 aspect-16/10 overflow-hidden rounded-(--radius-card) border border-line bg-surface [view-transition-name:project-cover]"
+      >
+        <Picture
+          src={data.cover}
+          alt={data.coverAlt}
+          formats={["avif", "webp"]}
+          widths={[400, 800, 1200]}
+          sizes="(min-width: 768px) 44rem, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="h-full w-full object-cover object-top"
+        />
+      </div>
 
       <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         {meta.map((item) => (

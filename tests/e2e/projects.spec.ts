@@ -27,6 +27,21 @@ test("lista com 5 cartões e o arquivo acadêmico", async ({ page }) => {
   ).toHaveAttribute("href", "https://github.com/gustavoofranca/Desafio-museu");
 });
 
+// A capa é o LCP provável do estudo de caso e o destino da transição do cartão: a
+// moldura reserva 16:10 mesmo com a imagem ainda por chegar (CLS).
+for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
+  test(`${path}: a capa aparece no topo e reserva o espaço sem a imagem`, async ({
+    page,
+  }) => {
+    await page.route(/\.(avif|webp|png)$/, (route) => route.abort());
+    await page.goto(path);
+    const cover = page.getByTestId("case-cover");
+    const box = await cover.boundingBox();
+    expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(1.6, 1);
+    await expect(cover.locator("img")).toHaveAttribute("fetchpriority", "high");
+  });
+}
+
 test("os cartões da lista carregam data-kind e data-stack do projeto", async ({
   page,
 }) => {
