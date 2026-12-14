@@ -64,8 +64,14 @@ const meta = [
       <h1 class="text-4xl font-semibold tracking-tight">{data.title}</h1>
       <p class="mt-3 text-lg text-muted">{data.summary}</p>
 
+      {/* Demo e Código antes da capa: é o que o recrutador procura, e abaixo dela
+          saíam da primeira tela. */}
+      <div class="mt-6">
+        <ProjectLinks links={data.links} locale={locale} />
+      </div>
+
       {/* Depois do título e do resumo: no celular o título segue sendo o primeiro a
-          ser lido e a capa ainda cabe na primeira tela. Destino da transição do
+          ser lido e a capa começa na primeira tela. Destino da transição do
           cartão (ADR 0005); é o LCP provável, por isso eager. */}
       <div
         data-testid="case-cover"
@@ -112,10 +118,6 @@ const meta = [
           </li>
         ))}
       </ul>
-
-      <div class="mt-6">
-        <ProjectLinks links={data.links} locale={locale} />
-      </div>
     </header>
 
     {/* O corpo do MDX já traz o diagrama de arquitetura: não renderizar de novo. */}

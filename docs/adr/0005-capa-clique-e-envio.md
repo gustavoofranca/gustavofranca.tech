@@ -11,7 +11,7 @@ O ADR 0004 deixou o movimento restrito a hover, foco e scroll. Faltava ligar o c
 
 Três efeitos em CSS nativo, sem JS novo, cada um desligado com movimento reduzido:
 
-1. **Capa (V2):** o estudo de caso ganha a capa depois do título e do resumo. O cartão cujo link tem o foco e essa moldura levam `view-transition-name: project-cover`, na view transition entre documentos que o site já declara.
+1. **Capa (V2):** o estudo de caso ganha a capa depois do título, do resumo e dos botões Demo e Código (abaixo dela, os botões saíam da primeira tela; decisão do Gustavo em 2026-12-13). O cartão cujo link tem o foco e essa moldura levam `view-transition-name: project-cover`, na view transition entre documentos que o site já declara.
 2. **Clique (P1):** utilitário `pressable`, `scale` 0,97 em `:active` nos botões.
 3. **Envio (E1):** a mensagem de sucesso entra com `@starting-style` (`opacity` e `translate`); a de erro aparece na hora.
 
@@ -21,7 +21,7 @@ Durações e curva só pelos tokens (`--duration-fast`, `--duration-base`, `--ea
 
 - **`pageswap` com JS para nomear o cartão na saída:** cobriria a volta e o Safari, mas põe script em toda página para um detalhe. Sem o script, a volta depende do cache de voltar (bfcache): se a lista é restaurada dele, o foco continua no link e a capa faz o caminho inverso (visto no Chromium em 2026-12-13); se recarrega, o foco se perde e a capa só esmaece. Os dois casos são aceitos.
 - **Um nome por projeto com `attr()`:** `attr()` em `view-transition-name` não tem suporte amplo, e um nome por cartão pelo HTML pediria `style=""`, que a CSP bloqueia.
-- **Capa acima do título:** no celular empurraria o título para baixo; ele deve ser a primeira coisa lida, e a capa ainda cabe na primeira tela.
+- **Capa acima do título:** no celular empurraria o título para baixo; ele deve ser a primeira coisa lida, e a capa ainda começa na primeira tela.
 
 ## Consequências
 

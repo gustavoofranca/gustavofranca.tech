@@ -42,6 +42,22 @@ for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
   });
 }
 
+// Demo e Código são o que o recrutador procura: ficam antes da capa, na primeira tela.
+for (const path of ["/projetos/lumina", "/en/projects/checkpoint"]) {
+  test(`${path}: os links do projeto vêm antes da capa, na primeira tela`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const links = page.getByRole("list", {
+      name: /^(Links do projeto|Project links)$/,
+    });
+    await expect(links).toBeInViewport({ ratio: 1 });
+    const linksBox = await links.boundingBox();
+    const coverBox = await page.getByTestId("case-cover").boundingBox();
+    expect(linksBox?.y).toBeLessThan(coverBox?.y ?? 0);
+  });
+}
+
 test("os cartões da lista carregam data-kind e data-stack do projeto", async ({
   page,
 }) => {
