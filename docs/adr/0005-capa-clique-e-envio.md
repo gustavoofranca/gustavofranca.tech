@@ -19,7 +19,7 @@ Durações e curva só pelos tokens (`--duration-fast`, `--duration-base`, `--ea
 
 ## Alternativas consideradas
 
-- **`pageswap` com JS para nomear o cartão na saída:** cobriria a volta e o Safari, mas põe script em toda página para um detalhe. Na volta a capa só esmaece com a página, porque o foco no cartão se perde ao recarregar; isso é aceito.
+- **`pageswap` com JS para nomear o cartão na saída:** cobriria a volta e o Safari, mas põe script em toda página para um detalhe. Sem o script, a volta depende do cache de voltar (bfcache): se a lista é restaurada dele, o foco continua no link e a capa faz o caminho inverso (visto no Chromium em 2026-12-13); se recarrega, o foco se perde e a capa só esmaece. Os dois casos são aceitos.
 - **Um nome por projeto com `attr()`:** `attr()` em `view-transition-name` não tem suporte amplo, e um nome por cartão pelo HTML pediria `style=""`, que a CSP bloqueia.
 - **Capa acima do título:** no celular empurraria o título para baixo; ele deve ser a primeira coisa lida, e a capa ainda cabe na primeira tela.
 
