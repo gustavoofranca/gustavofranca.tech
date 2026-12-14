@@ -540,3 +540,57 @@ test.describe("clique nos botões", () => {
     await release(page);
   });
 });
+
+// Camadas do Lumina (ADR 0006): a pilha começa quase fechada, abre com a rolagem e
+// fecha ao voltar. A animação é da cena (view-timeline), então só anda com a cena na
+// janela; sem animação por rolagem ou com movimento reduzido, fica aberta e parada.
+const LAYERS_VIEWPORTS = [
+  { width: 1280, height: 800, open: 120 },
+  { width: 360, height: 780, open: 96 },
+] as const;
+
+// Rola até o centro da cena ficar a `fraction` da altura da janela e devolve o
+// translateZ (m43) da placa de cima.
+async function liftAt(page: Page, fraction: number) {
+  await page.getByTestId("layers-scene").evaluate((scene, f) => {
+    const box = scene.getBoundingClientRect();
+    window.scrollBy(0, box.top + box.height / 2 - f * window.innerHeight);
+  }, fraction);
+  const layer = page.getByTestId("layer").first();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+  return layer.evaluate(
+    (el) => new DOMMatrix(getComputedStyle(el).transform).m43,
+  );
+}
+
+test.describe("camadas do Lumina", () => {
+  test.use({ isMobile: false, hasTouch: false });
+
+  for (const { width, height, open } of LAYERS_VIEWPORTS) {
+    test.describe(`${width}px`, () => {
+      test.use({ viewport: { width, height } });
+
+      test("abrem ao rolar e fecham ao voltar", async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await page.goto("/");
+        expect(await liftAt(page, 0.95)).toBeLessThan(20);
+        await expect.poll(() => liftAt(page, 0.5)).toBeCloseTo(open, 0);
+        await expect.poll(() => liftAt(page, 0.95)).toBeLessThan(20);
+      });
+
+      test("com movimento reduzido ficam abertas e paradas", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/");
+        expect(await liftAt(page, 0.95)).toBeCloseTo(open, 0);
+        expect(await liftAt(page, 0.5)).toBeCloseTo(open, 0);
+        const animated = await page
+          .getByTestId("layer")
+          .first()
+          .evaluate((el) => getComputedStyle(el).animationName);
+        expect(animated).toBe("none");
+      });
+    });
+  }
+});
