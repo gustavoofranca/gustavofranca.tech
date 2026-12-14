@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // Movimento e interação (docs/adr/0004-movimento-e-interacao.md). O reset global de
 // movimento reduzido não alcança scroll-driven, view transitions nem a luz movida por
@@ -460,5 +460,83 @@ test.describe("no toque", () => {
     await card.hover({ position: { x: 70, y: 230 } });
     expect(await card.getAttribute("style")).toBeNull();
     await expect(card.locator("img")).toHaveCSS("scale", "none");
+  });
+});
+
+// Resposta ao clique (utilitário `pressable`). O mouse sai do botão antes de soltar: o
+// teste não navega nem envia.
+const PRESSABLE = [
+  {
+    path: "/",
+    name: "botão principal do hero",
+    find: (page: Page) => page.getByRole("link", { name: "Ver projetos" }),
+  },
+  {
+    path: "/projetos",
+    name: "primeiro botão do filtro",
+    find: (page: Page) =>
+      page.getByRole("group", { name: "Tipo" }).getByRole("button").first(),
+  },
+  {
+    path: "/contato",
+    name: "Enviar mensagem",
+    find: (page: Page) => page.getByRole("button", { name: "Enviar mensagem" }),
+  },
+];
+
+// Segura o botão do mouse sobre o elemento e espera a transição acabar: sem a espera,
+// um `scale: none` passaria antes de o botão começar a encolher.
+async function press(page: Page, target: Locator) {
+  await target.hover();
+  await page.mouse.down();
+  await target.evaluate((el) =>
+    Promise.all(el.getAnimations().map((animation) => animation.finished)),
+  );
+}
+
+async function release(page: Page) {
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+}
+
+test.describe("clique nos botões", () => {
+  // Mouse de verdade também no projeto "mobile".
+  test.use({
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+  });
+
+  for (const { path, name, find } of PRESSABLE) {
+    test(`${path}: ${name} encolhe enquanto pressionado`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto(path);
+      const target = find(page);
+      await press(page, target);
+      await expect(target).toHaveCSS("scale", "0.97");
+      await release(page);
+      await expect(target).toHaveCSS("scale", "none");
+    });
+
+    test(`${path}: ${name} não se move com movimento reduzido`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(path);
+      const target = find(page);
+      await press(page, target);
+      await expect(target).toHaveCSS("scale", "none");
+      await release(page);
+    });
+  }
+
+  test("botão de envio desabilitado não encolhe", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/contato");
+    const send = page.getByRole("button", { name: "Enviar mensagem" });
+    await send.evaluate((el: HTMLButtonElement) => (el.disabled = true));
+    await press(page, send);
+    await expect(send).toHaveCSS("scale", "none");
+    await release(page);
   });
 });

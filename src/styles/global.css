@@ -12,6 +12,19 @@
   }
 }
 
+/* Botões respondem ao clique: substitui transition-colors + duration-fast. O encolher só
+   existe sem movimento reduzido. DESIGN.md > Movimento. */
+@utility pressable {
+  transition-property: color, background-color, border-color, scale;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out-expo);
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled) {
+      scale: 0.97;
+    }
+  }
+}
+
 /* Subconjuntos próprios (scripts/subset-fonts.mjs, npm run fonts:subset): só latim, pesos
    400–600 e os recursos OpenType de forma. Cortam ~36 KB das fontes que o Lighthouse conta
    antes da primeira pintura (docs/adr/0003-orcamento-de-performance.md). Peso novo fora de

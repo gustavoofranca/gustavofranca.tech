@@ -188,7 +188,7 @@ export function ContactForm({ locale, siteKey, action, labels }: Props) {
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex min-h-10 items-center justify-center self-start rounded-(--radius-control) bg-fg px-4 text-sm font-medium text-bg transition-colors duration-(--duration-fast) hover:bg-muted disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex min-h-10 pressable items-center justify-center self-start rounded-(--radius-control) bg-fg px-4 text-sm font-medium text-bg hover:bg-muted disabled:cursor-wait disabled:opacity-70"
         >
           {sending ? labels.sending : labels.send}
         </button>

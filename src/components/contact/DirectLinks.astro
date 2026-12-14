@@ -15,7 +15,7 @@ const whatsapp = getPublicEnv().PUBLIC_WHATSAPP;
 // Botões que só funcionam com JS somem sem ele (mesma regra do Header).
 const needsJs = "[html:not([data-theme])_&]:hidden";
 const buttonClass =
-  "inline-flex min-h-10 items-center rounded-(--radius-control) border border-line px-3 text-sm text-muted transition-colors duration-(--duration-fast) hover:border-faint hover:text-fg";
+  "inline-flex min-h-10 items-center rounded-(--radius-control) border border-line px-3 text-sm text-muted pressable hover:border-faint hover:text-fg";
 const linkClass =
   "inline-flex min-h-10 items-center rounded-(--radius-control) text-muted underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg hover:underline";
 ---
