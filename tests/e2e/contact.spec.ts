@@ -36,11 +36,8 @@ async function fillForm(page: Page) {
     .fill("<script>alert(1)</script> Olá! Vi o portfólio e quero conversar.");
 }
 
-// Abre /contato com o formulário preenchido e o token do widget pronto para enviar.
-async function prepareSubmit(page: Page) {
-  await page.goto("/contato");
-  await fillForm(page);
-  // Simula alguém que levou 10 s preenchendo (o mínimo é 3 s).
+// Simula alguém que levou 10 s preenchendo (o mínimo é 3 s) e espera o token do widget.
+async function markReady(page: Page) {
   await page
     .locator("#contact-started-at")
     .evaluate((input: HTMLInputElement) => {
@@ -50,6 +47,13 @@ async function prepareSubmit(page: Page) {
     /.+/,
     { timeout: 20_000 },
   );
+}
+
+// Abre /contato com o formulário preenchido e o token do widget pronto para enviar.
+async function prepareSubmit(page: Page) {
+  await page.goto("/contato");
+  await fillForm(page);
+  await markReady(page);
 }
 
 type TransitionWindow = Window & { statusTransitions: string[] };
@@ -142,14 +146,7 @@ test.describe("contato com JavaScript", () => {
     await page.getByLabel("Name").fill("Jane Doe");
     await page.getByLabel("Email").fill("jane@example.com");
     await page.getByLabel("Message").fill("Hi! I saw your portfolio.");
-    await page
-      .locator("#contact-started-at")
-      .evaluate((input: HTMLInputElement) => {
-        input.value = String(Date.now() - 10_000);
-      });
-    await expect(
-      page.locator('input[name="cf-turnstile-response"]'),
-    ).toHaveValue(/.+/, { timeout: 20_000 });
+    await markReady(page);
     await page.getByRole("button", { name: "Send message" }).click();
     await expect(
       page.getByRole("status").filter({ hasText: "Message sent" }),
