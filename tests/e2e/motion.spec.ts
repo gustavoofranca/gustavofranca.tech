@@ -546,6 +546,7 @@ test.describe("clique nos botões", () => {
 // janela; sem animação por rolagem ou com movimento reduzido, fica aberta e parada.
 const LAYERS_VIEWPORTS = [
   { width: 1280, height: 800, open: 120 },
+  { width: 768, height: 1024, open: 120 },
   { width: 360, height: 780, open: 96 },
 ] as const;
 
@@ -564,6 +565,8 @@ async function liftAt(page: Page, fraction: number) {
 }
 
 test.describe("camadas do Lumina", () => {
+  // Sem isMobile: o viewport de cada caso vem do teste, e a emulação de celular do
+  // projeto "mobile" ignoraria a largura pedida.
   test.use({ isMobile: false, hasTouch: false });
 
   for (const { width, height, open } of LAYERS_VIEWPORTS) {
@@ -573,9 +576,10 @@ test.describe("camadas do Lumina", () => {
       test("abrem ao rolar e fecham ao voltar", async ({ page }) => {
         await page.emulateMedia({ reducedMotion: "no-preference" });
         await page.goto("/");
-        expect(await liftAt(page, 0.95)).toBeLessThan(20);
+        // Fechada: 1,5 nível x 0,4 rem entre placas.
+        await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
         await expect.poll(() => liftAt(page, 0.5)).toBeCloseTo(open, 0);
-        await expect.poll(() => liftAt(page, 0.95)).toBeLessThan(20);
+        await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
       });
 
       test("com movimento reduzido ficam abertas e paradas", async ({
@@ -590,6 +594,41 @@ test.describe("camadas do Lumina", () => {
           .first()
           .evaluate((el) => getComputedStyle(el).animationName);
         expect(animated).toBe("none");
+      });
+
+      test("abertas, as quatro placas aparecem inteiras na janela", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/");
+        await liftAt(page, 0.5);
+        const scene = page.getByTestId("layers-scene");
+        // A cena não recorta: com overflow: clip as placas perdiam os cantos.
+        await expect(scene).toHaveCSS("overflow-x", "visible");
+        await expect(scene).toHaveCSS("overflow-y", "visible");
+        const rects = await page.getByTestId("layer").evaluateAll((plates) =>
+          plates.map((plate) => {
+            const { top, bottom, left, right } = plate.getBoundingClientRect();
+            return { top, bottom, left, right };
+          }),
+        );
+        expect(rects).toHaveLength(4);
+        // Do topo da pilha para a base, com folga entre as placas.
+        for (let i = 1; i < rects.length; i++) {
+          const [above, below] = [rects[i - 1], rects[i]];
+          expect(below!.top - above!.top).toBeGreaterThan(30);
+        }
+        for (const rect of rects) {
+          expect(rect.left).toBeGreaterThanOrEqual(0);
+          expect(rect.right).toBeLessThanOrEqual(width);
+          expect(rect.top).toBeGreaterThanOrEqual(0);
+          expect(rect.bottom).toBeLessThanOrEqual(height);
+        }
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
       });
     });
   }

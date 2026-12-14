@@ -3,7 +3,6 @@
   place-items: center;
   height: 25rem;
   perspective: 75rem;
-  overflow: clip;
   view-timeline-name: --layers;
 }
 .layers-stack {
@@ -22,7 +21,7 @@
   padding: 0.5rem 0.875rem;
   border: 1px solid var(--c);
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: color-mix(in srgb, var(--fg) 4%, var(--surface));
   color: var(--fg);
   font: 500 15px var(--font-mono);
   transform: translateZ(calc(var(--n) * var(--gap)));
@@ -42,7 +41,7 @@
   --n: -1.5;
 }
 .layers-plate:nth-child(2n) {
-  --c: color-mix(in srgb, var(--faint) 60%, transparent);
+  --c: var(--faint);
 }
 @media (min-width: 48rem) {
   .layers-scene {
@@ -58,7 +57,7 @@
   }
 }
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     .layers-stack,
     .layers-plate {
       animation-timing-function: linear;
