@@ -35,7 +35,10 @@ jobs:
       - run: npm run test:e2e
       # Lighthouse sobre dist/client com compressão (lighthouserc.json); orçamento em
       # .claude/rules/qualidade.md.
-      - run: npm run lhci
+      - id: lhci
+        run: npm run lhci
+      - if: failure() && steps.lhci.outcome == 'failure'
+        run: node scripts/lhci-report.mjs
 
   seguranca:
     runs-on: ubuntu-latest
