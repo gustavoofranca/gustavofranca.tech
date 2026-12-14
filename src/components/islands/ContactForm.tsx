@@ -192,7 +192,12 @@ export function ContactForm({ locale, siteKey, action, labels }: Props) {
         >
           {sending ? labels.sending : labels.send}
         </button>
-        <p role="status" className="text-sm font-medium text-fg empty:hidden">
+        {/* Entra suave: ao sair do `empty:hidden`, o @starting-style dá o ponto de partida.
+            O erro não transiciona, para ser lido na hora. */}
+        <p
+          role="status"
+          className="text-sm font-medium text-fg empty:hidden motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-out-expo) motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0"
+        >
           {status.kind === "sent" ? labels.success : ""}
         </p>
         <p
