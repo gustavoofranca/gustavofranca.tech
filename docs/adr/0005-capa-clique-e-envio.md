@@ -11,7 +11,7 @@ O ADR 0004 deixou o movimento restrito a hover, foco e scroll. Faltava ligar o c
 
 Três efeitos em CSS nativo, sem JS novo, cada um desligado com movimento reduzido:
 
-1. **Capa (V2):** o estudo de caso ganha a capa depois do título, do resumo e dos botões Demo e Código (abaixo dela, os botões saíam da primeira tela; decisão do Gustavo em 2026-12-13). O cartão cujo link tem o foco e essa moldura levam `view-transition-name: project-cover`, na view transition entre documentos que o site já declara.
+1. **Capa (V2):** o estudo de caso ganha a capa depois do título, do resumo e dos botões Demo e Código (abaixo dela, os botões saíam da primeira tela; decisão do Gustavo em 2026-12-13). Projeto com capa em arte (`coverIsArt` no frontmatter: Checkpoint, Prime Edu e Restaurant Management) abre sem ela, porque só repetiria o título e a stack; neles o cartão esmaece, até existir uma imagem real. O cartão cujo link tem o foco e essa moldura levam `view-transition-name: project-cover`, na view transition entre documentos que o site já declara.
 2. **Clique (P1):** utilitário `pressable`, `scale` 0,97 em `:active` nos botões.
 3. **Envio (E1):** a mensagem de sucesso entra com `@starting-style` (`opacity` e `translate`); a de erro aparece na hora.
 

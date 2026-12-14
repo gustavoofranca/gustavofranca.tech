@@ -43,7 +43,7 @@ for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
 }
 
 // Demo e Código são o que o recrutador procura: ficam antes da capa, na primeira tela.
-for (const path of ["/projetos/lumina", "/en/projects/checkpoint"]) {
+for (const path of ["/projetos/lumina", "/en/projects/conexao-metodista"]) {
   test(`${path}: os links do projeto vêm antes da capa, na primeira tela`, async ({
     page,
   }) => {
@@ -55,6 +55,21 @@ for (const path of ["/projetos/lumina", "/en/projects/checkpoint"]) {
     const linksBox = await links.boundingBox();
     const coverBox = await page.getByTestId("case-cover").boundingBox();
     expect(linksBox?.y).toBeLessThan(coverBox?.y ?? 0);
+  });
+}
+
+// Capa em arte só repete o título e a stack logo acima: fica no cartão, não na página.
+for (const path of [
+  "/projetos/checkpoint",
+  "/projetos/prime-edu",
+  "/en/projects/restaurant-management",
+]) {
+  test(`${path}: projeto com capa em arte abre sem a capa`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByTestId("case-cover")).toHaveCount(0);
   });
 }
 
