@@ -32,11 +32,14 @@ Regras sem exceção são aplicadas pelo próprio Claude Code, não por este tex
 - Responder em **português do Brasil**.
 - **Toda resposta termina com duas seções curtas:** `**O que foi feito**` (o que mudou de verdade, com links para os arquivos e o que foi verificado ou não) e `**Próximo passo**` (o que vem a seguir e se depende dele). Vale também para respostas curtas; nesse caso uma linha em cada.
 - Decisões de produto vão em perguntas de múltipla escolha clicáveis (AskUserQuestion), com a opção recomendada primeiro e marcada "(Recomendado)". Não decidir sozinho o que é escolha dele.
+- Pedido com vários itens: antes da resposta final, reler a mensagem original e conferir item por item. O que ficou de fora, ou foi feito só em parte, é dito na resposta, sem esperar ele perceber.
 - Mostrar o planejamento antes de construir. Fluxo: `superpowers:brainstorming` → spec → `superpowers:writing-plans` → `superpowers:subagent-driven-development` (um subagente por tarefa, revisão por tarefa) → revisão final → `superpowers:finishing-a-development-branch`.
 - Citar a fonte das decisões técnicas (docs oficiais, OWASP, WCAG, web.dev).
 - Verificação visual no navegador (`chrome-devtools-mcp`) contra o **build de produção** (`npm run build` + `npm run preview`), não contra o dev server: CSP, fontes e imagens otimizadas só existem no build.
 
 ## Skills por momento
+
+Obrigatório: uma etapa só termina depois de usar as skills da linha dela, sem o Gustavo precisar pedir. Quem escreve plano põe cada skill como passo; quem delega passa os nomes ao subagente. Se uma skill não se aplica ou falhou, diga qual e por quê. A resposta final lista as skills usadas.
 
 | Momento | Use |
 |---|---|
@@ -45,6 +48,7 @@ Regras sem exceção são aplicadas pelo próprio Claude Code, não por este tex
 | Função em `src/lib/` | `superpowers:test-driven-development` |
 | Bug | `superpowers:systematic-debugging` |
 | Criar ou mudar interface | `frontend-design` (direção), `impeccable` (crítica e polimento) |
+| Animação | `find-animation-opportunities` (o que vale animar), `animate` e `choreograph` (fazer), `animation-performance` (travou), `remove-animations` (sobrou). `review-animations` no fim. `estilo.md` › Movimento e o `DESIGN.md` prevalecem sobre elas |
 | Revisar interface | `web-design-guidelines` (Vercel), `chrome-devtools-mcp:a11y-debugging` |
 | Ilhas React | `vercel-react-best-practices` (ignorar as regras específicas de Next.js) |
 | Astro | `astro-best-practices`; docs atuais via `context7` |
@@ -52,7 +56,7 @@ Regras sem exceção são aplicadas pelo próprio Claude Code, não por este tex
 | Antes de PR | `code-review`, `simplify`; `security-review` em tudo que toca o formulário ou cabeçalhos |
 | Antes de dizer "pronto" | `superpowers:verification-before-completion` |
 
-Skills de terceiros do projeto ficam em `.claude/skills/` (fora do Git) e são restauradas pelo `skills-lock.json` com `npx skills experimental_install`. O `context7` é plugin com escopo de projeto (`.claude/settings.json`).
+Skills de terceiros do projeto ficam em `.claude/skills/` (fora do Git) e são restauradas pelo `skills-lock.json` com `npx skills experimental_install`. Depois de restaurar, tire `disable-model-invocation: true` de `.claude/skills/review-animations/SKILL.md`: o Gustavo quer que ela rode sozinha. O `context7` é plugin com escopo de projeto (`.claude/settings.json`).
 
 ## Comandos
 

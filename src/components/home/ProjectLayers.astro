@@ -1,0 +1,70 @@
+---
+import SectionTitle from "@/components/home/SectionTitle.astro";
+import { getStackNames } from "@/lib/content";
+import { t, type Locale } from "@/lib/i18n";
+import { routePath } from "@/lib/routes";
+import layers from "@/styles/inline/projectLayers.css?raw";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const names = await getStackNames(locale);
+
+// Do topo da pilha para a base, na mesma ordem da lista. A ordem é uma simplificação
+// (o Caddy serve o React e repassa a API); o diagrama completo está no estudo de caso.
+const LAYERS = [
+  { id: "react", text: dict.home.layers.react, bar: "border-accent" },
+  { id: "caddy", text: dict.home.layers.caddy, bar: "border-faint" },
+  { id: "flask", text: dict.home.layers.flask, bar: "border-accent-2" },
+  { id: "postgresql", text: dict.home.layers.postgresql, bar: "border-faint" },
+].map(({ id, text, bar }) => {
+  const name = names.get(id);
+  if (!name)
+    throw new Error(`ProjectLayers: "${id}" não existe em stack.json.`);
+  return { name, text, bar };
+});
+---
+
+<style is:inline set:html={layers} />
+
+{/* CSS em src/styles/inline (como o do hero): o scoped do Astro entraria no mesmo
+    arquivo do hero e da linha do tempo, e os três juntos passam dos 4 KB que o Astro
+    embute no HTML. Estado padrão = aberto e parado; ver ADR 0006. */}
+<section
+  aria-labelledby="layers-title"
+  class="mx-auto grid w-full max-w-5xl gap-8 px-4 pb-16 sm:px-6 md:grid-cols-[1fr_1.1fr] md:items-center md:pb-24"
+>
+  <div>
+    <SectionTitle id="layers-title" label={dict.sections.insideLumina} />
+    <ol role="list" class="mt-6 grid gap-5">
+      {LAYERS.map((layer) => (
+        <li class:list={["border-l-2 pl-4", layer.bar]}>
+          <b class="font-semibold">{layer.name}</b>
+          <p class="mt-0.5 leading-normal text-pretty text-muted">
+            {layer.text}
+          </p>
+        </li>
+      ))}
+    </ol>
+    <a
+      href={routePath("project", locale, "lumina")}
+      class="mt-6 inline-flex min-h-10 items-center rounded-(--radius-control) text-sm text-muted transition-colors duration-(--duration-fast) hover:text-fg"
+    >
+      {dict.home.layers.caseStudy}
+    </a>
+  </div>
+
+  {/* Decorativa: a lista ao lado diz tudo. */}
+  <div data-testid="layers-scene" aria-hidden="true" class="layers-scene">
+    <div class="layers-stack">
+      {LAYERS.map((layer) => (
+        <div data-testid="layer" class="layers-plate">
+          {layer.name}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

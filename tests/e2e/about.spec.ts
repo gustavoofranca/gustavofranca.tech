@@ -8,7 +8,7 @@ test("/sobre mostra formação, previsão e idiomas", async ({ page }) => {
   const main = page.locator("main");
   await expect(main).toContainText("Engenharia de Software");
   await expect(main).toContainText("Campo Real");
-  await expect(main).toContainText("2027");
+  await expect(main).toContainText("2026");
   await expect(main).toContainText("Inglês");
   await expect(main).toContainText("Espanhol");
 });
@@ -18,7 +18,7 @@ test("/en/about mostra os mesmos fatos em inglês", async ({ page }) => {
   const main = page.locator("main");
   await expect(main).toContainText("Software Engineering");
   await expect(main).toContainText("Campo Real");
-  await expect(main).toContainText("2027");
+  await expect(main).toContainText("2026");
   await expect(main).toContainText("English");
   await expect(main).toContainText("Spanish");
   // A organização também é traduzida (antes saía "incubadora da Campo Real" aqui).
@@ -47,7 +47,7 @@ for (const path of ["/sobre", "/en/about"]) {
 
 // Escopo na linha da graduação: "expected" e "prevista" já aparecem nos textos.
 // A expectativa sai do próprio término e do mês corrente (isFutureMonth), não de uma
-// data fixa: depois de 12/2027 o rótulo some e o teste continua valendo.
+// data fixa: depois de 12/2026 o rótulo some e o teste continua valendo.
 for (const [path, label] of [
   ["/sobre", "(previsão)"],
   ["/en/about", "(expected)"],

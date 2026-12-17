@@ -16,6 +16,47 @@ for (const [path, cta] of [
   });
 }
 
+// "Por dentro do Lumina": a lista diz tudo em HTML, a cena 3D é só decoração.
+for (const [path, title, link, href] of [
+  [
+    "/",
+    "por dentro do Lumina",
+    "Ver o estudo de caso do Lumina",
+    "/projetos/lumina",
+  ],
+  [
+    "/en/",
+    "inside Lumina",
+    "Read the Lumina case study",
+    "/en/projects/lumina",
+  ],
+] as const) {
+  test(`home ${path}: camadas do Lumina`, async ({ page }) => {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: title });
+    await expect(section.getByRole("listitem")).toHaveText([
+      /^React/,
+      /^Caddy/,
+      /^Flask/,
+      /^PostgreSQL/,
+    ]);
+    await expect(section.getByRole("link", { name: link })).toHaveAttribute(
+      "href",
+      href,
+    );
+    await expect(page.getByTestId("layers-scene")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    await expect(page.getByTestId("layer")).toHaveText([
+      "React",
+      "Caddy",
+      "Flask",
+      "PostgreSQL",
+    ]);
+  });
+}
+
 // A mini linha do tempo da home usa o mesmo período do Sobre: formatura no futuro
 // não pode aparecer como data fechada.
 for (const [path, label] of [

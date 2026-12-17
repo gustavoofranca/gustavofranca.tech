@@ -28,8 +28,8 @@ A direção visual está decidida: **Variante 1 — minimal escuro + terminal + 
 - Um momento orquestrado por página (o hero), não efeitos espalhados. Aurora se move devagar; o terminal digita uma vez e para.
 - Só `transform` e `opacity` em animação (nada que cause layout).
 - `prefers-reduced-motion: reduce` → tudo estático, conteúdo completo visível.
-- Conteúdo nunca começa com `opacity: 0` esperando JS ou scroll: a primeira pintura já mostra tudo.
-- Fora do hero, só resposta a hover, foco e scroll, e só os efeitos listados no `DESIGN.md` › Movimento (ADR 0004). Cada um desliga sozinho com movimento reduzido (o reset de `global.css` não alcança scroll-driven, view transition nem JS); hover dentro de `hover-fine:` / `(hover: hover) and (pointer: fine)`.
+- Conteúdo nunca começa com `opacity: 0` esperando JS ou scroll: a primeira pintura já mostra tudo. Exceção: mensagem que só existe depois de uma ação da pessoa (ADR 0005).
+- Fora do hero, só resposta a hover, foco, clique, envio e scroll, e só os efeitos listados no `DESIGN.md` › Movimento (ADR 0004 e 0005). Cada um desliga sozinho com movimento reduzido (o reset de `global.css` não alcança scroll-driven, view transition nem JS); hover dentro de `hover-fine:` / `(hover: hover) and (pointer: fine)`.
 - Animação de scroll em propriedades longas (`animation-name`, `animation-timeline`…), nunca no atalho `animation`: o minificador gera um valor que o Chrome rejeita.
 
 ## Componentes e padrões visuais

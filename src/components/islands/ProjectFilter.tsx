@@ -70,7 +70,7 @@ export function ProjectFilter({ items, kinds, stacks, labels }: Props) {
                 aria-pressed={pressed}
                 onClick={() => setKind(option.id)}
                 className={cn(
-                  "inline-flex min-h-10 items-center rounded-full border px-4 font-mono text-sm transition-colors duration-(--duration-fast)",
+                  "inline-flex min-h-10 pressable items-center rounded-full border px-4 font-mono text-sm",
                   pressed
                     ? "border-accent bg-surface text-fg"
                     : "border-line text-muted hover:text-fg",

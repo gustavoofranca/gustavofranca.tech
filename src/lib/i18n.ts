@@ -22,7 +22,9 @@ export function formatList(items: readonly string[], locale: Locale): string {
 
 // "2023-02" → "fev. 2023" (pt) / "Feb 2023" (en). Monta mês + ano à mão porque
 // o pt-BR do Intl insere "de" ("fev. de 2023"). UTC evita que o fuso desloque o mês.
+// Só o ano ("2022") sai como está: quando o Gustavo deu só o ano, o mês não é inventado.
 export function formatMonth(isoMonth: string, locale: Locale): string {
+  if (/^\d{4}$/.test(isoMonth)) return isoMonth;
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(isoMonth);
   if (!match) throw new Error(`formatMonth: mês inválido "${isoMonth}".`);
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1));

@@ -12,6 +12,19 @@
   }
 }
 
+/* Botões respondem ao clique: substitui transition-colors + duration-fast. O encolher só
+   existe sem movimento reduzido. DESIGN.md > Movimento. */
+@utility pressable {
+  transition-property: color, background-color, border-color, scale;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out-expo);
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled) {
+      scale: 0.97;
+    }
+  }
+}
+
 /* Subconjuntos próprios (scripts/subset-fonts.mjs, npm run fonts:subset): só latim, pesos
    400–600 e os recursos OpenType de forma. Cortam ~36 KB das fontes que o Lighthouse conta
    antes da primeira pintura (docs/adr/0003-orcamento-de-performance.md). Peso novo fora de
@@ -102,6 +115,18 @@
 
   ::view-transition-new(site-header) {
     animation: none;
+  }
+
+  /* Só o cartão do link em foco (clique, toque ou Enter) leva o nome: nome repetido na
+     página faria o navegador pular a transição. O Safari não foca link no clique: lá
+     fica o crossfade de sempre. docs/adr/0005-capa-clique-e-envio.md */
+  .project-card:has(a:focus) [data-cover-frame] {
+    view-transition-name: project-cover;
+  }
+
+  ::view-transition-group(project-cover) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-out-expo);
   }
 }
 

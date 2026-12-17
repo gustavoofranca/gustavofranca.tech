@@ -53,9 +53,17 @@ const en = {
     fullTimeline: "Full timeline",
     present: "present",
     contactText: "Have a role or a project in mind? Write to me.",
+    layers: {
+      react: "The interface the agency uses.",
+      caddy: "Automatic HTTPS and security headers, on my VPS.",
+      flask: "The API and a worker just for jobs.",
+      postgresql: "Managed database on Supabase.",
+      caseStudy: "Read the Lumina case study",
+    },
   },
   sections: {
     featuredProjects: "// featured projects",
+    insideLumina: "// inside Lumina",
     stack: "// stack",
     timeline: "// timeline",
     contact: "// contact",

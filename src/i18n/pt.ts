@@ -57,9 +57,17 @@ const pt = {
     fullTimeline: "Trajetória completa",
     present: "atual",
     contactText: "Tem uma vaga ou um projeto em mente? Me escreva.",
+    layers: {
+      react: "A interface que a agência usa.",
+      caddy: "HTTPS automático e cabeçalhos de segurança, no meu VPS.",
+      flask: "A API e um worker só para os jobs.",
+      postgresql: "Banco gerenciado no Supabase.",
+      caseStudy: "Ver o estudo de caso do Lumina",
+    },
   },
   sections: {
     featuredProjects: "// projetos em destaque",
+    insideLumina: "// por dentro do Lumina",
     stack: "// stack",
     timeline: "// trajetória",
     contact: "// contato",

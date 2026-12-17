@@ -16,16 +16,62 @@ async function waitForFilter(page: Page) {
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
 }
 
-test("lista com 6 cartões e o arquivo acadêmico", async ({ page }) => {
+test("lista com 5 cartões e o arquivo acadêmico", async ({ page }) => {
   await page.goto("/projetos");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projetos");
-  await expect(page.getByTestId("project-card")).toHaveCount(6);
+  await expect(page.getByTestId("project-card")).toHaveCount(5);
   const archive = page.getByRole("region", { name: "arquivo acadêmico" });
   await expect(archive.getByRole("listitem")).toHaveCount(11);
   await expect(
     archive.getByRole("link", { name: "Desafio-museu" }),
   ).toHaveAttribute("href", "https://github.com/gustavoofranca/Desafio-museu");
 });
+
+// A capa é o LCP provável do estudo de caso e o destino da transição do cartão: a
+// moldura reserva 16:10 mesmo com a imagem ainda por chegar (CLS).
+for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
+  test(`${path}: a capa aparece no topo e reserva o espaço sem a imagem`, async ({
+    page,
+  }) => {
+    await page.route(/\.(avif|webp|png)$/, (route) => route.abort());
+    await page.goto(path);
+    const cover = page.getByTestId("case-cover");
+    const box = await cover.boundingBox();
+    expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(1.6, 1);
+    await expect(cover.locator("img")).toHaveAttribute("fetchpriority", "high");
+  });
+}
+
+// Demo e Código são o que o recrutador procura: ficam antes da capa, na primeira tela.
+for (const path of ["/projetos/lumina", "/en/projects/conexao-metodista"]) {
+  test(`${path}: os links do projeto vêm antes da capa, na primeira tela`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const links = page.getByRole("list", {
+      name: /^(Links do projeto|Project links)$/,
+    });
+    await expect(links).toBeInViewport({ ratio: 1 });
+    const linksBox = await links.boundingBox();
+    const coverBox = await page.getByTestId("case-cover").boundingBox();
+    expect(linksBox?.y).toBeLessThan(coverBox?.y ?? 0);
+  });
+}
+
+// Capa em arte só repete o título e a stack logo acima: fica no cartão, não na página.
+for (const path of [
+  "/projetos/checkpoint",
+  "/projetos/prime-edu",
+  "/en/projects/restaurant-management",
+]) {
+  test(`${path}: projeto com capa em arte abre sem a capa`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByTestId("case-cover")).toHaveCount(0);
+  });
+}
 
 test("os cartões da lista carregam data-kind e data-stack do projeto", async ({
   page,
@@ -43,16 +89,16 @@ test("os cartões da lista carregam data-kind e data-stack do projeto", async ({
   await expect(checkpoint).toHaveAttribute("data-stack", /(^| )nestjs( |$)/);
 });
 
-test("lista em inglês tem os mesmos 6 cartões", async ({ page }) => {
+test("lista em inglês tem os mesmos 5 cartões", async ({ page }) => {
   await page.goto("/en/projects");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
-  await expect(page.getByTestId("project-card")).toHaveCount(6);
+  await expect(page.getByTestId("project-card")).toHaveCount(5);
   await expect(
     page.getByRole("region", { name: "academic archive" }),
   ).toBeVisible();
 });
 
-test("o filtro 'Mobile' deixa 1 cartão visível e 'Todos' devolve os 6", async ({
+test("o filtro 'Mobile' deixa 1 cartão visível e 'Todos' devolve os 5", async ({
   page,
 }) => {
   await page.goto("/projetos");
@@ -66,10 +112,10 @@ test("o filtro 'Mobile' deixa 1 cartão visível e 'Todos' devolve os 6", async 
     "aria-pressed",
     "true",
   );
-  await expect(page.getByRole("status")).toHaveText("Mostrando 1 de 6");
+  await expect(page.getByRole("status")).toHaveText("Mostrando 1 de 5");
 
   await page.getByRole("button", { name: "Todos" }).click();
-  await expect(visible).toHaveCount(6);
+  await expect(visible).toHaveCount(5);
 });
 
 test("filtro por tecnologia combina com o tipo e mostra o estado vazio", async ({
@@ -95,7 +141,7 @@ test.describe("sem JavaScript", () => {
 
   test("todos os cartões aparecem e o filtro some", async ({ page }) => {
     await page.goto("/projetos");
-    await expect(page.getByTestId("project-card")).toHaveCount(6);
+    await expect(page.getByTestId("project-card")).toHaveCount(5);
     for (const card of await page.getByTestId("project-card").all()) {
       await expect(card).toBeVisible();
     }

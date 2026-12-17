@@ -188,11 +188,16 @@ export function ContactForm({ locale, siteKey, action, labels }: Props) {
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex min-h-10 items-center justify-center self-start rounded-(--radius-control) bg-fg px-4 text-sm font-medium text-bg transition-colors duration-(--duration-fast) hover:bg-muted disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex min-h-10 pressable items-center justify-center self-start rounded-(--radius-control) bg-fg px-4 text-sm font-medium text-bg hover:bg-muted disabled:cursor-wait disabled:opacity-70"
         >
           {sending ? labels.sending : labels.send}
         </button>
-        <p role="status" className="text-sm font-medium text-fg empty:hidden">
+        {/* Entra suave: ao sair do `empty:hidden`, o @starting-style dá o ponto de partida.
+            O erro não transiciona, para ser lido na hora. */}
+        <p
+          role="status"
+          className="text-sm font-medium text-fg empty:hidden motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-out-expo) motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0"
+        >
           {status.kind === "sent" ? labels.success : ""}
         </p>
         <p

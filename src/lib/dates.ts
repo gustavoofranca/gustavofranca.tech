@@ -1,7 +1,10 @@
-// Término depois do mês atual é previsão (formatura, por exemplo). Ambos "YYYY-MM",
-// que ordenam como texto. `null` é "em andamento", não previsão.
+// Término depois do mês atual é previsão (formatura, por exemplo). "YYYY-MM" ordena
+// como texto; término só com o ano ("2026") vale até dezembro daquele ano.
+// `null` é "em andamento", não previsão.
 export function isFutureMonth(end: string | null, now: string): boolean {
-  return end !== null && end > now;
+  if (end === null) return false;
+  const lastMonth = /^\d{4}$/.test(end) ? `${end}-12` : end;
+  return lastMonth > now;
 }
 
 // Mês corrente em UTC, "YYYY-MM". A página é estática: o valor é o do momento do

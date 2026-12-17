@@ -33,7 +33,13 @@ describe("formatMonth", () => {
     expect(formatMonth("2024-12", "pt")).toBe("dez. 2024");
   });
 
+  it("só o ano vira só o ano, sem inventar mês", () => {
+    expect(formatMonth("2022", "pt")).toBe("2022");
+    expect(formatMonth("2026", "en")).toBe("2026");
+  });
+
   it("rejeita formato inválido", () => {
+    expect(() => formatMonth("22", "pt")).toThrow();
     expect(() => formatMonth("2023-13", "pt")).toThrow();
     expect(() => formatMonth("fev 2023", "pt")).toThrow();
   });

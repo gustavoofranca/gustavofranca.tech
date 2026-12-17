@@ -36,20 +36,56 @@ async function fillForm(page: Page) {
     .fill("<script>alert(1)</script> Olá! Vi o portfólio e quero conversar.");
 }
 
+// Simula alguém que levou 10 s preenchendo (o mínimo é 3 s) e espera o token do widget.
+async function markReady(page: Page) {
+  await page
+    .locator("#contact-started-at")
+    .evaluate((input: HTMLInputElement) => {
+      input.value = String(Date.now() - 10_000);
+    });
+  await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveValue(
+    /.+/,
+    { timeout: 20_000 },
+  );
+}
+
+// Abre /contato com o formulário preenchido e o token do widget pronto para enviar.
+async function prepareSubmit(page: Page) {
+  await page.goto("/contato");
+  await fillForm(page);
+  await markReady(page);
+}
+
+type TransitionWindow = Window & { statusTransitions: string[] };
+
+// Guarda cada transição que começar numa mensagem de status, como "papel:propriedade".
+async function recordStatusTransitions(page: Page) {
+  await page.evaluate(() => {
+    const list: string[] = [];
+    (window as unknown as TransitionWindow).statusTransitions = list;
+    document.addEventListener("transitionrun", (event) => {
+      const role = (event.target as Element).getAttribute("role");
+      if (role === "status" || role === "alert") {
+        list.push(`${role}:${event.propertyName}`);
+      }
+    });
+  });
+}
+
+// Espera dois quadros: uma transição que fosse começar já teria avisado.
+async function statusTransitions(page: Page) {
+  return page.evaluate(async () => {
+    await new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(done)),
+    );
+    return (window as unknown as TransitionWindow).statusTransitions;
+  });
+}
+
 test.describe("contato com JavaScript", () => {
   test("envio válido mostra 'Mensagem enviada'", async ({ page }) => {
     await routeApi(page);
-    await page.goto("/contato");
-    await fillForm(page);
-    // Simula alguém que levou 10 s preenchendo (o mínimo é 3 s).
-    await page
-      .locator("#contact-started-at")
-      .evaluate((input: HTMLInputElement) => {
-        input.value = String(Date.now() - 10_000);
-      });
-    await expect(
-      page.locator('input[name="cf-turnstile-response"]'),
-    ).toHaveValue(/.+/, { timeout: 20_000 });
+    await prepareSubmit(page);
 
     const response = page.waitForResponse("**/api/contato");
     await page.getByRole("button", { name: "Enviar mensagem" }).click();
@@ -60,6 +96,48 @@ test.describe("contato com JavaScript", () => {
     await expect(page.getByLabel("Nome")).toHaveValue("");
   });
 
+  test("a confirmação de envio entra suave", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await routeApi(page);
+    await prepareSubmit(page);
+    await recordStatusTransitions(page);
+    await page.getByRole("button", { name: "Enviar mensagem" }).click();
+
+    await expect
+      .poll(() => statusTransitions(page))
+      .toEqual(expect.arrayContaining(["status:opacity", "status:translate"]));
+  });
+
+  test("a mensagem de erro aparece sem transição", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.route("**/api/contato", (route) => route.abort());
+    await prepareSubmit(page);
+    await recordStatusTransitions(page);
+    await page.getByRole("button", { name: "Enviar mensagem" }).click();
+
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Não foi possível enviar" }),
+    ).toBeVisible();
+    expect(await statusTransitions(page)).not.toContainEqual(
+      expect.stringMatching(/^alert:/),
+    );
+  });
+
+  test("com movimento reduzido, a confirmação não se move", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await routeApi(page);
+    await prepareSubmit(page);
+    await recordStatusTransitions(page);
+    await page.getByRole("button", { name: "Enviar mensagem" }).click();
+
+    await expect(
+      page.getByRole("status").filter({ hasText: "Mensagem enviada" }),
+    ).toBeVisible();
+    expect(await statusTransitions(page)).toEqual([]);
+  });
+
   test("em inglês, a mesma rota responde no idioma da página", async ({
     page,
   }) => {
@@ -68,14 +146,7 @@ test.describe("contato com JavaScript", () => {
     await page.getByLabel("Name").fill("Jane Doe");
     await page.getByLabel("Email").fill("jane@example.com");
     await page.getByLabel("Message").fill("Hi! I saw your portfolio.");
-    await page
-      .locator("#contact-started-at")
-      .evaluate((input: HTMLInputElement) => {
-        input.value = String(Date.now() - 10_000);
-      });
-    await expect(
-      page.locator('input[name="cf-turnstile-response"]'),
-    ).toHaveValue(/.+/, { timeout: 20_000 });
+    await markReady(page);
     await page.getByRole("button", { name: "Send message" }).click();
     await expect(
       page.getByRole("status").filter({ hasText: "Message sent" }),

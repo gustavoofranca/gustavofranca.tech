@@ -3,9 +3,11 @@ import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { stackSchema } from "@/lib/stack";
 
-const month = z
+// Só o ano também vale ("2022"): quando o Gustavo informou só o ano (formação,
+// Evolve, loja, Conexão), um mês inventado seria um fato falso no site.
+const monthOrYear = z
   .string()
-  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use o formato YYYY-MM.");
+  .regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, "Use o formato YYYY-MM ou YYYY.");
 const bilingual = z.object({ pt: z.string(), en: z.string() });
 
 const projects = defineCollection({
@@ -24,7 +26,7 @@ const projects = defineCollection({
       kind: z.enum(["web", "api", "mobile"]),
       role: z.enum(["solo", "team"]),
       roleNote: z.string().optional(),
-      period: z.object({ start: month, end: month.optional() }),
+      period: z.object({ start: monthOrYear, end: monthOrYear.optional() }),
       stack: z.array(z.string()),
       status: z.enum(["live", "offline", "archived"]),
       featured: z.boolean(),
@@ -35,6 +37,9 @@ const projects = defineCollection({
       }),
       cover: image(),
       coverAlt: z.string(),
+      // Capa em arte (nome e stack, sem tela do projeto): aparece só no cartão. Ao
+      // trocar por imagem real, tire o campo e a página volta a mostrar a capa.
+      coverIsArt: z.boolean().default(false),
     }),
 });
 
@@ -46,8 +51,8 @@ const experience = defineCollection({
     // da Campo Real") precisa de tradução.
     org: bilingual,
     role: bilingual,
-    start: month,
-    end: month.nullable(),
+    start: monthOrYear,
+    end: monthOrYear.nullable(),
     description: bilingual,
     stack: z.array(z.string()),
   }),

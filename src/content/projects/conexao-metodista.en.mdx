@@ -6,7 +6,8 @@ kind: web
 role: team
 roleNote: "University outreach project, built as a pair"
 period:
-  start: "2026-01" # TODO(gustavo): data provisória; mês de início e de fim do Conexão Metodista
+  start: "2026"
+  end: "2026"
 stack: [react, vite, tailwind, typescript, supabase]
 status: live
 featured: true
@@ -27,22 +28,21 @@ The app is built for phones: tab navigation at the bottom, light and dark themes
 
 Built as a pair with a friend. The code lives in private repositories, so there's no link to it here.
 
-TODO(gustavo): o que exatamente foi feito por você (em inglês)
+I built most of the app. My teammate set up the initial base, with the static screens, and made some fixes to the dynamic parts; I did the rest.
 
 ## Architecture
 
-![Diagram: the browser loads the React front-end, installable as a PWA, which talks to Supabase. An Express and TypeScript API is drawn dashed, still to be confirmed.](../../assets/projects/conexao-metodista/arquitetura.svg)
+![Diagram: the browser loads the React front-end, installable as a PWA, which talks to Supabase. Access rules live in the database itself.](../../assets/projects/conexao-metodista/arquitetura.svg)
 
 - **React front-end with Vite and Tailwind**, shipped as a PWA: it has a manifest and a service worker, so it opens like an app on the phone.
-- **Supabase** as the database and data service, accessed by the front-end itself.
-- **Express and TypeScript API (to be confirmed).** The published front-end only calls Supabase, so this API's role still needs confirming.
+- **Supabase for sign-in, database and access rules.** The front-end talks to Supabase directly, and who can read or write each table is defined by policies in the database itself (Row Level Security). That way the app didn't need a server of its own.
 - **Map built with Leaflet**, using OpenStreetMap and CARTO tiles, to show the churches and small groups in the city.
-
-TODO(gustavo): confirmar o diagrama e o porquê de cada decisão (em inglês)
 
 ## Challenges and solutions
 
-TODO(gustavo): desafios técnicos do Conexão (em inglês)
+- **A prayer counter that doesn't lie.** Each prayer request shows how many people prayed for it. So the same person can't count twice, the app stores on the device which requests they already voted on. Once the app was in use, a side effect showed up: on a shared phone, a new account already saw every request marked "Prayed", because it inherited the votes of whoever used it before. I made that record per user, switching along with the session.
+- **Visitors without an account.** The app had to be useful to people without an account, without exposing members-only content. I opened public read access to the church content in the database (devotionals, events, notices, groups) and built a component that shows members-only areas blurred, with a sign-in prompt that brings the person back to the same page afterwards.
+- **Verse of the day on the right date.** The verse switched at 9 p.m., because "today" was computed in UTC. I now build the date in the device's time zone.
 
 ## Results
 
@@ -52,4 +52,4 @@ The app is live at [conexaometodista.com.br](https://www.conexaometodista.com.br
 
 ## What I'd do differently
 
-TODO(gustavo): o que você faria diferente no Conexão (em inglês)
+I'd write automated tests from the start: the project has none, and bugs like the votes leaking between accounts only surfaced once the app was in use. I'd also put the app in the community's hands sooner, since the last round of work was fixing what the first users reported.

@@ -1,10 +1,31 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // Movimento e interação (docs/adr/0004-movimento-e-interacao.md). O reset global de
 // movimento reduzido não alcança scroll-driven, view transitions nem a luz movida por
 // JS: cada efeito precisa desligar sozinho, e é isso que este arquivo confere.
 
 const PAGES = ["/", "/sobre", "/projetos", "/projetos/lumina"];
+
+// Guarda no <html> o que a view transition animou na página que acabou de abrir:
+// data-reveal diz se houve transição; data-vt lista os pseudo-elementos animados.
+async function recordViewTransition(page: Page) {
+  await page.addInitScript(() => {
+    addEventListener("pagereveal", (event) => {
+      const { viewTransition } = event as PageRevealEvent;
+      document.documentElement.dataset["reveal"] = viewTransition
+        ? "transition"
+        : "plain";
+      void viewTransition?.ready.then(() => {
+        const names = document
+          .getAnimations()
+          .map((a) =>
+            a.effect instanceof KeyframeEffect ? a.effect.pseudoElement : null,
+          );
+        document.documentElement.dataset["vt"] = names.join(" ");
+      });
+    });
+  });
+}
 
 // Nome da animação no elemento (ou pseudo-elemento), "-" se ele não existe na página.
 async function animationOf(page: Page, selector: string, pseudo?: string) {
@@ -79,6 +100,26 @@ test.describe("com movimento reduzido", () => {
       expect(hidden).toBe(0);
     });
   }
+
+  // Sem isMobile: na emulação de celular a transição é abortada de qualquer jeito, e o
+  // teste passaria sem provar nada.
+  test.describe("ao abrir um projeto", () => {
+    test.use({ isMobile: false, hasTouch: false });
+
+    test("o clique no cartão troca de página sem transição", async ({
+      page,
+    }) => {
+      await recordViewTransition(page);
+      await page.goto("/projetos");
+      await page.getByTestId("project-card").first().locator("h3 a").click();
+      await expect(page.getByTestId("case-cover")).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-reveal",
+        "plain",
+      );
+      await expect(page.locator("html")).not.toHaveAttribute("data-vt");
+    });
+  });
 });
 
 // Mouse de verdade: força um contexto de desktop também no projeto "mobile".
@@ -112,6 +153,52 @@ test.describe("com mouse e sem movimento reduzido", () => {
     expect(await light("--light-y")).toMatch(/^23[01]px$/);
     await expect(card.locator("img")).toHaveCSS("scale", "1.03");
     expect(violations).toEqual([]);
+  });
+
+  // A capa do cartão vira a capa do estudo de caso (ADR 0005). Enter é o mesmo caminho
+  // do clique: os dois deixam o foco no link.
+  for (const path of ["/projetos", "/en/projects"]) {
+    for (const how of ["clique", "Enter"] as const) {
+      test(`${path}: a capa acompanha a troca de página (${how})`, async ({
+        page,
+      }) => {
+        await recordViewTransition(page);
+        await page.goto(path);
+        const link = page.getByTestId("project-card").first().locator("h3 a");
+        if (how === "clique") {
+          await link.click();
+        } else {
+          await link.focus();
+          await page.keyboard.press("Enter");
+        }
+        await expect(page.locator("html")).toHaveAttribute(
+          "data-vt",
+          /::view-transition-group\(project-cover\)/,
+        );
+      });
+    }
+  }
+
+  // Nome repetido na página faz o navegador pular a transição inteira.
+  test("só o cartão com o link em foco leva o nome da capa", async ({
+    page,
+  }) => {
+    await page.goto("/projetos");
+    const named = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("body *")].flatMap((el) =>
+          getComputedStyle(el).viewTransitionName === "project-cover"
+            ? [el.closest("article")?.querySelector("h3")?.textContent?.trim()]
+            : [],
+        ),
+      );
+    expect(await named()).toEqual([]);
+
+    const second = page.getByTestId("project-card").nth(1);
+    await second.locator("h3 a").focus();
+    expect(await named()).toEqual([
+      (await second.locator("h3").textContent())?.trim(),
+    ]);
   });
 
   test("a barra de leitura existe só nos estudos de caso", async ({ page }) => {
@@ -374,4 +461,175 @@ test.describe("no toque", () => {
     expect(await card.getAttribute("style")).toBeNull();
     await expect(card.locator("img")).toHaveCSS("scale", "none");
   });
+});
+
+// Resposta ao clique (utilitário `pressable`). O mouse sai do botão antes de soltar: o
+// teste não navega nem envia.
+const PRESSABLE = [
+  {
+    path: "/",
+    name: "botão principal do hero",
+    find: (page: Page) => page.getByRole("link", { name: "Ver projetos" }),
+  },
+  {
+    path: "/projetos",
+    name: "primeiro botão do filtro",
+    find: (page: Page) =>
+      page.getByRole("group", { name: "Tipo" }).getByRole("button").first(),
+  },
+  {
+    path: "/contato",
+    name: "Enviar mensagem",
+    find: (page: Page) => page.getByRole("button", { name: "Enviar mensagem" }),
+  },
+];
+
+// Segura o botão do mouse sobre o elemento e espera a transição acabar: sem a espera,
+// um `scale: none` passaria antes de o botão começar a encolher.
+async function press(page: Page, target: Locator) {
+  await target.hover();
+  await page.mouse.down();
+  await target.evaluate((el) =>
+    Promise.all(el.getAnimations().map((animation) => animation.finished)),
+  );
+}
+
+async function release(page: Page) {
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+}
+
+test.describe("clique nos botões", () => {
+  // Mouse de verdade também no projeto "mobile".
+  test.use({
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+  });
+
+  for (const { path, name, find } of PRESSABLE) {
+    test(`${path}: ${name} encolhe enquanto pressionado`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto(path);
+      const target = find(page);
+      await press(page, target);
+      await expect(target).toHaveCSS("scale", "0.97");
+      await release(page);
+      await expect(target).toHaveCSS("scale", "none");
+    });
+
+    test(`${path}: ${name} não se move com movimento reduzido`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(path);
+      const target = find(page);
+      await press(page, target);
+      await expect(target).toHaveCSS("scale", "none");
+      await release(page);
+    });
+  }
+
+  test("botão de envio desabilitado não encolhe", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/contato");
+    const send = page.getByRole("button", { name: "Enviar mensagem" });
+    await send.evaluate((el: HTMLButtonElement) => (el.disabled = true));
+    await press(page, send);
+    await expect(send).toHaveCSS("scale", "none");
+    await release(page);
+  });
+});
+
+// Camadas do Lumina (ADR 0006): a pilha começa quase fechada, abre com a rolagem e
+// fecha ao voltar. A animação é da cena (view-timeline), então só anda com a cena na
+// janela; sem animação por rolagem ou com movimento reduzido, fica aberta e parada.
+const LAYERS_VIEWPORTS = [
+  { width: 1280, height: 800, open: 120 },
+  { width: 768, height: 1024, open: 120 },
+  { width: 360, height: 780, open: 96 },
+] as const;
+
+// Rola até o centro da cena ficar a `fraction` da altura da janela e devolve o
+// translateZ (m43) da placa de cima.
+async function liftAt(page: Page, fraction: number) {
+  await page.getByTestId("layers-scene").evaluate((scene, f) => {
+    const box = scene.getBoundingClientRect();
+    window.scrollBy(0, box.top + box.height / 2 - f * window.innerHeight);
+  }, fraction);
+  const layer = page.getByTestId("layer").first();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+  return layer.evaluate(
+    (el) => new DOMMatrix(getComputedStyle(el).transform).m43,
+  );
+}
+
+test.describe("camadas do Lumina", () => {
+  // Sem isMobile: o viewport de cada caso vem do teste, e a emulação de celular do
+  // projeto "mobile" ignoraria a largura pedida.
+  test.use({ isMobile: false, hasTouch: false });
+
+  for (const { width, height, open } of LAYERS_VIEWPORTS) {
+    test.describe(`${width}px`, () => {
+      test.use({ viewport: { width, height } });
+
+      test("abrem ao rolar e fecham ao voltar", async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await page.goto("/");
+        // Fechada: 1,5 nível x 0,4 rem entre placas.
+        await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
+        await expect.poll(() => liftAt(page, 0.5)).toBeCloseTo(open, 0);
+        await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
+      });
+
+      test("com movimento reduzido ficam abertas e paradas", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/");
+        expect(await liftAt(page, 0.95)).toBeCloseTo(open, 0);
+        expect(await liftAt(page, 0.5)).toBeCloseTo(open, 0);
+        const animated = await page
+          .getByTestId("layer")
+          .first()
+          .evaluate((el) => getComputedStyle(el).animationName);
+        expect(animated).toBe("none");
+      });
+
+      test("abertas, as quatro placas aparecem inteiras na janela", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/");
+        await liftAt(page, 0.5);
+        const scene = page.getByTestId("layers-scene");
+        // A cena não recorta: com overflow: clip as placas perdiam os cantos.
+        await expect(scene).toHaveCSS("overflow-x", "visible");
+        await expect(scene).toHaveCSS("overflow-y", "visible");
+        const rects = await page.getByTestId("layer").evaluateAll((plates) =>
+          plates.map((plate) => {
+            const { top, bottom, left, right } = plate.getBoundingClientRect();
+            return { top, bottom, left, right };
+          }),
+        );
+        expect(rects).toHaveLength(4);
+        // Do topo da pilha para a base, com folga entre as placas.
+        for (let i = 1; i < rects.length; i++) {
+          const [above, below] = [rects[i - 1], rects[i]];
+          expect(below!.top - above!.top).toBeGreaterThan(30);
+        }
+        for (const rect of rects) {
+          expect(rect.left).toBeGreaterThanOrEqual(0);
+          expect(rect.right).toBeLessThanOrEqual(width);
+          expect(rect.top).toBeGreaterThanOrEqual(0);
+          expect(rect.bottom).toBeLessThanOrEqual(height);
+        }
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+      });
+    });
+  }
 });

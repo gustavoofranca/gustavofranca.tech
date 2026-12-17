@@ -15,6 +15,7 @@ links:
     - "https://github.com/gustavoofranca/Checkpoint-NestJS"
 cover: ../../assets/projects/checkpoint/cover.png
 coverAlt: "Checkpoint cover with the project name and its stack: NestJS, TypeScript, Prisma, PostgreSQL, Redis, BullMQ and Docker."
+coverIsArt: true
 ---
 
 ## Context
@@ -25,9 +26,7 @@ The goal is to show, in a codebase small enough to read in under an hour, the ha
 
 ## My role
 
-Solo project: specification, architecture, implementation, tests and documentation.
-
-{/* TODO(gustavo): confirmar «solo project» e o uso de agente de IA (em inglês) */}
+Solo project. I used an AI agent as a coding assistant; the specification, architecture and review were mine, and the rules the agent followed are documented in the repository.
 
 ## Architecture
 
@@ -65,7 +64,5 @@ The cache uses versioned keys (`games:v{n}:...`): invalidating means bumping the
 The API is done; the web UI and the public demo at `checkpoint.gustavofranca.tech` are next.
 
 ## What I'd do differently
-
-{/* TODO(gustavo): confirmar esta seção (rascunho, em inglês) */}
 
 I'd rethink the per-account login lockout: five failed attempts lock the email for 15 minutes, and someone else can trigger that on purpose. I'd also tighten database permissions, since the role the app uses can still write to the migrations bookkeeping table.

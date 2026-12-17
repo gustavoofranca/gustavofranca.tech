@@ -17,8 +17,9 @@ const expected = isFutureMonth(end, currentMonthUtc());
 <time datetime={start} data-role="start">
   {formatMonth(start, locale)}
 </time>
-{" – "}
-{end ? (
+{/* Início e fim no mesmo ano informado só com o ano ("2022"): sem "2022 – 2022". */}
+{end === start ? null : " – "}
+{end === start ? null : end ? (
   <>
     <time datetime={end} data-role="end">
       {formatMonth(end, locale)}
