@@ -34,9 +34,14 @@ jobs:
       - run: npx playwright install --with-deps
       - run: npm run test:e2e
       # Lighthouse sobre dist/client com compressão (lighthouserc.json); orçamento em
-      # .claude/rules/qualidade.md.
+      # .claude/rules/qualidade.md. Mede com o chrome-headless-shell do Playwright, o mesmo
+      # navegador que definiu o limite do LCP: no Chrome do runner o número é outro (ADR 0003).
       - id: lhci
-        run: npm run lhci
+        run: |
+          CHROME_PATH="$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell -print -quit)"
+          test -x "$CHROME_PATH"
+          export CHROME_PATH
+          npm run lhci
       - if: failure() && steps.lhci.outcome == 'failure'
         run: node scripts/lhci-report.mjs
 

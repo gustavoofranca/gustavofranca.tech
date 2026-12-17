@@ -22,7 +22,7 @@ De verdade:
 
 ## Decisão
 
-- **Lighthouse CI sobre `dist/client` com o servidor estático do próprio LHCI** (`staticDistDir`), que comprime como o Caddy. URLs com barra final (`/sobre/`), porque esse servidor redireciona `/sobre` para `/sobre/`. Na máquina do Gustavo, rodar com `CHROME_PATH` apontando para o `chrome-headless-shell` do Playwright (README). No CI (Ubuntu) usa o Chrome do runner.
+- **Lighthouse CI sobre `dist/client` com o servidor estático do próprio LHCI** (`staticDistDir`), que comprime como o Caddy. URLs com barra final (`/sobre/`), porque esse servidor redireciona `/sobre` para `/sobre/`. Na máquina do Gustavo, rodar com `CHROME_PATH` apontando para o `chrome-headless-shell` do Playwright (README). No CI (Ubuntu) também é o `chrome-headless-shell`, desde 2026-12-14 (decisão do Gustavo): o LCP simulado depende do que termina de baixar antes da primeira pintura, e com o Chrome do runner a home dava 1584 ms e `/contato` 1954 ms, contra 1455 ms e cerca de 1064 ms no headless shell. O limite de 1,5 s não mudou.
 - **Botão de tema sem React** (`src/components/ThemeToggle.astro` + `<script>` com `toggleTheme`). Ele não tem estado: o tema vive no `data-theme` do `<html>`.
 - **Diretiva `client:afterload`** (`src/directives/afterLoad.ts`, registrada no `astro.config.mjs`): hidrata depois do evento `load`, quando o navegador fica ocioso. Usada só pela paleta, que abre por atalho ou clique.
 - **Fallback com métricas da Inter** (`Inter Fallback`: Arial/Liberation Sans com `size-adjust`, `ascent-override` e `descent-override`), em `global.css`. CLS do Sobre: 0,06 → 0.
