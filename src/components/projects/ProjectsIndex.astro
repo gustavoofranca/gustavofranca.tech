@@ -41,7 +41,7 @@ const stacks = [...names]
   <section aria-labelledby="projects-title" class="mt-12">
     <SectionTitle id="projects-title" label={dict.sections.allProjects} />
     {/* Sem JS o filtro não funciona: some junto com os outros controles de JS. */}
-    <div class="mt-4 [html:not([data-theme])_&]:hidden">
+    <div class="mt-4 [html:not([data-js])_&]:hidden">
       <ProjectFilter
         client:visible
         items={items}

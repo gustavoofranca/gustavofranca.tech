@@ -168,7 +168,7 @@ test.describe("content security policy", () => {
     }
   });
 
-  test("abrir a paleta e trocar o tema não viola a CSP", async ({ page }) => {
+  test("abrir a paleta não viola a CSP", async ({ page }) => {
     const violations = await watchViolations(page);
     await page.goto("/");
     await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
@@ -182,7 +182,6 @@ test.describe("content security policy", () => {
     }).toPass();
     await expect(page.getByRole("combobox")).toBeFocused();
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: /tema/i }).click();
     await page.waitForLoadState("networkidle");
     expect(await violations()).toEqual([]);
   });

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import pt from "@/i18n/pt";
+import en from "@/i18n/en";
 import {
+  NAME_FONT_TEXT,
   codePointsInHtml,
   codePointsInText,
   formatCodePoint,
@@ -68,5 +71,16 @@ describe("formatCodePoint", () => {
   it("mostra o código e o caractere", () => {
     expect(formatCodePoint(0x2318)).toBe("U+2318 (⌘)");
     expect(formatCodePoint(0x1f600)).toBe("U+1F600 (😀)");
+  });
+});
+
+describe("NAME_FONT_TEXT", () => {
+  it("cobre as letras do nome do site nos dois idiomas (menos o espaço)", () => {
+    for (const siteName of [pt.meta.siteName, en.meta.siteName]) {
+      const letters = siteName.replaceAll(" ", "");
+      for (const char of letters) {
+        expect(NAME_FONT_TEXT).toContain(char);
+      }
+    }
   });
 });

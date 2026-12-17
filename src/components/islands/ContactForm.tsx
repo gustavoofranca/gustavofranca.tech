@@ -181,14 +181,14 @@ export function ContactForm({ locale, siteKey, action, labels }: Props) {
       {/* Altura reservada (65 px é a do widget) para não empurrar o botão quando ele aparece. */}
       <div
         ref={widgetRef}
-        className="min-h-[65px] [html:not([data-theme])_&]:hidden"
+        className="min-h-[65px] [html:not([data-js])_&]:hidden"
       />
 
       <div className="flex flex-col gap-3">
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex min-h-10 pressable items-center justify-center self-start rounded-(--radius-control) bg-fg px-4 text-sm font-medium text-bg hover:bg-muted disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex min-h-10 pressable items-center justify-center self-start bg-accent px-4 text-sm font-semibold text-on-accent disabled:cursor-wait disabled:opacity-70 hover-fine:bg-accent-strong"
         >
           {sending ? labels.sending : labels.send}
         </button>

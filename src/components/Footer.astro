@@ -12,14 +12,14 @@ const { locale } = Astro.props;
 const dict = t(locale);
 const year = new Date().getFullYear();
 const linkClass =
-  "inline-flex min-h-10 items-center rounded-(--radius-control) text-muted transition-colors duration-(--duration-fast) hover:text-fg";
+  "inline-flex min-h-10 items-center text-muted transition-colors duration-(--duration-fast) hover:text-fg";
 ---
 
 <footer class="border-t border-line">
-  <div class="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+  <div class="flex w-full flex-col gap-2 px-[clamp(1rem,3.4vw,3.25rem)] py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
     <p>
       {`© ${year} ${dict.meta.siteName}. ${dict.footer.rights}`}{" "}
-      <span class="text-faint">{dict.footer.builtWith}</span>
+      <span>{dict.footer.builtWith}</span>
     </p>
     <ul class="flex items-center gap-4">
       <li>

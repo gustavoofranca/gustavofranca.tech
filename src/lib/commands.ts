@@ -3,9 +3,7 @@ import { alternatePath, routePath } from "@/lib/routes";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export type CommandAction =
-  | { type: "navigate"; href: string }
-  | { type: "theme" }
-  | { type: "copy"; text: string };
+  { type: "navigate"; href: string } | { type: "copy"; text: string };
 
 export type Command = {
   id: string;
@@ -66,13 +64,6 @@ export function buildCommands(
         href: routePath("project", locale, project.slug),
       },
     })),
-    {
-      id: "action-theme",
-      group: "actions",
-      label: dict.palette.actions.toggleTheme,
-      keywords: ["theme", "tema", "dark", "light", "escuro", "claro"],
-      run: { type: "theme" },
-    },
     {
       id: "action-language",
       group: "actions",

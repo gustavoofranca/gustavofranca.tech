@@ -13,7 +13,7 @@ const { locale } = Astro.props;
 const dict = t(locale);
 const whatsapp = getPublicEnv().PUBLIC_WHATSAPP;
 // Botões que só funcionam com JS somem sem ele (mesma regra do Header).
-const needsJs = "[html:not([data-theme])_&]:hidden";
+const needsJs = "[html:not([data-js])_&]:hidden";
 const buttonClass =
   "inline-flex min-h-10 items-center rounded-(--radius-control) border border-line px-3 text-sm text-muted pressable hover:border-faint hover:text-fg";
 const linkClass =

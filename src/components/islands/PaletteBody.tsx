@@ -10,7 +10,6 @@ import {
 import { t, type Locale } from "@/lib/i18n";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { paletteInputClass } from "@/components/islands/paletteStyles";
-import { toggleTheme } from "@/lib/theme";
 
 type Props = {
   locale: Locale;
@@ -72,9 +71,6 @@ export function PaletteBody({
     if (action.type === "navigate") {
       if (action.href === pathname) onClose();
       else window.location.assign(action.href);
-    } else if (action.type === "theme") {
-      toggleTheme();
-      onClose();
     } else {
       navigator.clipboard.writeText(action.text).then(
         () => setStatus(dict.copied),

@@ -15,7 +15,7 @@ const dict = t(locale);
 // Decidido no build (a página é estática): o build roda na raiz do projeto.
 const showCv = hasCv(join(process.cwd(), "public"));
 const buttonClass =
-  "inline-flex min-h-10 items-center rounded-(--radius-control) px-4 text-sm font-medium pressable";
+  "inline-flex min-h-10 items-center px-4 text-sm font-semibold pressable";
 ---
 
 <section aria-labelledby="hero-title" class="relative isolate overflow-hidden">
@@ -31,7 +31,7 @@ const buttonClass =
       </p>
       <h1
         id="hero-title"
-        class="mt-5 text-4xl font-semibold tracking-tight lg:text-6xl"
+        class="mt-5 font-(family-name:--font-name) text-4xl font-extrabold tracking-tight lg:text-6xl"
       >
         {dict.meta.siteName}
       </h1>
@@ -48,7 +48,10 @@ const buttonClass =
       <div class="mt-8 flex flex-wrap gap-3">
         <a
           href={routePath("projects", locale)}
-          class:list={[buttonClass, "bg-fg text-bg hover:bg-muted"]}
+          class:list={[
+            buttonClass,
+            "bg-accent text-on-accent hover-fine:bg-accent-strong",
+          ]}
         >
           {dict.hero.seeProjects}
         </a>
@@ -56,10 +59,7 @@ const buttonClass =
           <a
             href={CV_HREF}
             download
-            class:list={[
-              buttonClass,
-              "border border-line text-fg hover:border-faint",
-            ]}
+            class:list={[buttonClass, "border-2 border-fg text-fg"]}
           >
             {dict.hero.downloadCv}
           </a>

@@ -29,9 +29,6 @@ const pt = {
     about: "Sobre",
     contact: "Contato",
   },
-  theme: {
-    toggle: "Alternar tema",
-  },
   language: {
     switchLabel: "Mudar idioma",
     pt: "Português",
@@ -202,7 +199,7 @@ const pt = {
       {
         heading: "Cookies",
         paragraphs: [
-          "Este site não grava cookies. A sua escolha de tema (claro ou escuro) fica guardada só no seu navegador, e some quando você limpa os dados do site. O Turnstile, do Cloudflare, é um serviço de terceiro que carrega só na página de contato e segue a política de privacidade dele.",
+          "Este site não grava cookies e não guarda nada no seu navegador. O Turnstile, do Cloudflare, é um serviço de terceiro que carrega só na página de contato e segue a política de privacidade dele.",
         ],
       },
       {
@@ -235,7 +232,6 @@ const pt = {
       actions: "Ações",
     },
     actions: {
-      toggleTheme: "Alternar tema",
       switchLanguage: "Mudar para English",
       copyEmail: "Copiar e-mail",
       hireMe: "Contratar o Gustavo",

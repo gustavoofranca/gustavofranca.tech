@@ -1,6 +1,7 @@
 // Cobertura das fontes no build (npm run audit:fonts, depois do npm run build): todo
 // caractere do HTML de dist/client e do JS das ilhas (a paleta monta textos no navegador)
-// precisa estar no cmap de cada .woff2 publicado. Falha listando o que falta; aí é
+// precisa estar no cmap de cada .woff2 publicado (menos o do nome, que só cobre as
+// letras de NAME_FONT_TEXT). Falha listando o que falta; aí é
 // ampliar o subconjunto em scripts/subset-fonts.mjs e rodar npm run fonts:subset.
 // Importa o .ts direto: o Node 24 remove os tipos sozinho.
 // docs/adr/0003-orcamento-de-performance.md
@@ -10,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { Blob, Face } from "harfbuzzjs";
 import subsetFont from "subset-font";
 import {
+  NAME_FONT_TEXT,
   SYSTEM_FALLBACK_CODE_POINTS,
   codePointsInHtml,
   codePointsInText,
@@ -56,10 +58,15 @@ for (const file of scripts) {
     used.add(codePoint);
 }
 
+// A fonte do nome só tem as letras do nome (o resto da página cai na fonte do texto):
+// ela precisa cobrir NAME_FONT_TEXT, e não o texto do site inteiro.
+const nameLetters = codePointsInText(NAME_FONT_TEXT);
+const isNameFont = (file) => file.includes("archivo-nome");
+
 let failures = 0;
 for (const font of fonts) {
   const missing = missingCodePoints(
-    used,
+    isNameFont(font) ? nameLetters : used,
     await cmapOf(font),
     SYSTEM_FALLBACK_CODE_POINTS,
   );

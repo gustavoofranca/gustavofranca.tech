@@ -14,9 +14,9 @@ const repos = links.repo ?? [];
 const repoName = (url: string) => url.split("/").filter(Boolean).at(-1) ?? url;
 
 const base =
-  "inline-flex min-h-10 items-center gap-2 rounded-(--radius-control) px-4 text-sm font-medium pressable";
-const primary = `${base} bg-fg text-bg hover:bg-accent`;
-const outline = `${base} border border-line text-fg hover:border-accent`;
+  "inline-flex min-h-10 items-center gap-2 rounded-(--radius-control) px-4 text-sm font-semibold pressable";
+const primary = `${base} bg-accent text-on-accent hover-fine:bg-accent-strong`;
+const outline = `${base} border-2 border-fg text-fg`;
 ---
 
 {(links.demo || repos.length > 0) && (

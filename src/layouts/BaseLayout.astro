@@ -1,11 +1,12 @@
 ---
 import { CommandPalette } from "@/components/islands/CommandPalette";
+import JsFlag from "@/components/JsFlag.astro";
 import Seo from "@/components/Seo.astro";
 import Shell from "@/components/Shell.astro";
-import ThemeScript from "@/components/ThemeScript.astro";
 import type { Locale } from "@/i18n/locales";
 import { getProjects, projectSlug } from "@/lib/content";
 import { t } from "@/lib/i18n";
+import nameFont from "@/assets/fonts/archivo-nome-wdth-62-125.woff2?url";
 import "@/styles/global.css";
 
 interface Props {
@@ -16,11 +17,13 @@ interface Props {
   ogImage?: string;
   jsonLd?: object[];
   noindex?: boolean;
+  // Só a home usa a fonte do nome (o h1): pré-carregar nas outras páginas seria banda perdida.
+  preloadNameFont?: boolean;
   // A 404 monta o próprio cabeçalho e rodapé nos dois idiomas.
   shell?: boolean;
 }
 
-const { locale, shell = true, ...seo } = Astro.props;
+const { locale, shell = true, preloadNameFont = false, ...seo } = Astro.props;
 const htmlLang = locale === "pt" ? "pt-BR" : "en";
 const paletteProjects = shell
   ? (await getProjects(locale)).map((project) => ({
@@ -36,10 +39,19 @@ const paletteProjects = shell
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {preloadNameFont && (
+      <link
+        rel="preload"
+        as="font"
+        type="font/woff2"
+        href={nameFont}
+        crossorigin=""
+      />
+    )}
     <Seo locale={locale} {...seo} />
   </head>
   <body class="flex min-h-dvh flex-col bg-bg font-sans text-fg antialiased">
-    <ThemeScript />
+    <JsFlag />
     {shell ? (
       <>
         <Shell locale={locale} path={seo.path}>

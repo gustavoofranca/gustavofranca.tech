@@ -27,9 +27,6 @@ const en = {
     about: "About",
     contact: "Contact",
   },
-  theme: {
-    toggle: "Toggle theme",
-  },
   language: {
     switchLabel: "Change language",
     pt: "Português",
@@ -185,7 +182,7 @@ const en = {
       {
         heading: "Cookies",
         paragraphs: [
-          "This site sets no cookies. Your theme choice (light or dark) is kept only in your browser, and goes away when you clear the site's data. Cloudflare Turnstile is a third-party service that loads only on the contact page and follows its own privacy policy.",
+          "This site sets no cookies and stores nothing in your browser. Cloudflare Turnstile is a third-party service that loads only on the contact page and follows its own privacy policy.",
         ],
       },
       {
@@ -218,7 +215,6 @@ const en = {
       actions: "Actions",
     },
     actions: {
-      toggleTheme: "Toggle theme",
       switchLanguage: "Switch to Português",
       copyEmail: "Copy email",
       hireMe: "Hire Gustavo",

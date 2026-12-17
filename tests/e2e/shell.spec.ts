@@ -13,6 +13,16 @@ test.describe("cabeçalho e acessibilidade básica", () => {
     await expect(page.locator("#conteudo")).toBeFocused();
   });
 
+  test("o link da home mostra o nome e não existe botão de tema", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.locator("header").getByRole("link", { name: /Gustavo França/ }),
+    ).toHaveText("Gustavo França");
+    await expect(page.getByRole("button", { name: /tema/i })).toHaveCount(0);
+  });
+
   test("<html lang> segue o idioma da página", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");

@@ -26,11 +26,10 @@ describe("buildCommands", () => {
     expect(lumina?.run).toEqual({ type: "navigate", href: "/projetos/lumina" });
   });
 
-  it("tem as ações de tema, idioma e copiar e-mail", () => {
+  it("tem as ações de idioma e copiar e-mail, e nenhuma de tema", () => {
     const actions = pt.filter((c) => c.group === "actions");
     expect(actions.map((c) => c.run)).toEqual(
       expect.arrayContaining([
-        { type: "theme" },
         { type: "navigate", href: "/en/" },
         { type: "copy", text: "contato@gustavofranca.tech" },
       ]),
@@ -46,10 +45,16 @@ describe("buildCommands", () => {
 
   it("usa os textos do idioma e caminhos do idioma", () => {
     const en = buildCommands("en", "/en/", projects);
-    expect(en.find((c) => c.run.type === "theme")?.label).toBe("Toggle theme");
+    expect(en.find((c) => c.id === "action-language")?.label).toBe(
+      "Switch to Português",
+    );
     expect(hrefs(en)).toEqual(
       expect.arrayContaining(["/en/projects", "/en/about", "/en/contact"]),
     );
+  });
+
+  it("não tem comando de tema (o site é só branco)", () => {
+    expect(pt.some((c) => c.id === "action-theme")).toBe(false);
   });
 
   it("não repete ids", () => {
@@ -96,15 +101,15 @@ describe("scoreCommand", () => {
   });
 
   it("não acha por letras soltas (sem busca difusa)", () => {
-    expect(scoreCommand(find("nav-contact"), "tema")).toBe(0);
+    expect(scoreCommand(find("nav-contact"), "idioma")).toBe(0);
   });
 
   it("começo do rótulo vale mais que meio do rótulo, que vale mais que palavra-chave", () => {
-    const theme = find("action-theme");
-    const start = scoreCommand(theme, "altern");
-    const word = scoreCommand(theme, "tema");
-    const middle = scoreCommand(theme, "nar");
-    const keyword = scoreCommand(theme, "dark");
+    const language = find("action-language");
+    const start = scoreCommand(language, "mudar");
+    const word = scoreCommand(language, "engl");
+    const middle = scoreCommand(language, "ngl");
+    const keyword = scoreCommand(language, "portug");
     expect(start).toBeGreaterThan(word);
     expect(word).toBeGreaterThan(middle);
     expect(middle).toBeGreaterThan(keyword);

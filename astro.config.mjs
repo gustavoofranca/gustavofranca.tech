@@ -108,5 +108,11 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Fonte nunca vira data: URI no CSS (a CSP não libera data: em font-src) e o
+      // arquivo do nome (3,4 KB) fica abaixo do limite padrão de 4 KB, que o embutiria.
+      assetsInlineLimit: (file) =>
+        file.endsWith(".woff2") ? false : undefined,
+    },
   },
 });
