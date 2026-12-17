@@ -1,0 +1,272 @@
+/* Projetos da home (ProjectCarousel.astro). A base é uma lista que rola na horizontal.
+   Com JavaScript, movimento normal e tela alta o bastante, a cena fica presa (sticky) e
+   a rolagem da página passa pelos projetos; a distância vem da faixa [data-carousel-track],
+   só com CSS, para a página não mudar de altura quando o script chega. */
+.work {
+  --pad: clamp(1rem, 3.4vw, 3.25rem);
+  position: relative;
+  /* Item de flex/grid do <main>: sem isto a lista larga estica a página. */
+  min-width: 0;
+}
+
+.work-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-block: clamp(1rem, 3.4vh, 2.4rem) 0.75rem;
+}
+
+.work-skip {
+  position: absolute;
+  z-index: 5;
+  top: 0.5rem;
+  left: var(--pad);
+  padding: 0.75rem 1rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+  translate: 0 -200%;
+}
+
+.work-skip:focus {
+  translate: none;
+}
+
+.work-title {
+  padding-inline: var(--pad);
+  font-size: clamp(2.75rem, 5.4vw, 6.5rem);
+  font-weight: 800;
+  font-stretch: 88%;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.work-list {
+  /* Contém os .sr-only dos links (posição absoluta): sem isto eles escapam do corte da
+     lista e alargam a página. */
+  position: relative;
+  display: flex;
+  min-width: 0;
+  gap: 1rem;
+  padding: 0.5rem var(--pad);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--pad);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.work-list:focus-visible {
+  outline-offset: -4px;
+}
+
+.work-item {
+  display: flex;
+  flex: 0 0 min(86vw, 56rem);
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 0;
+  scroll-snap-align: start;
+}
+
+/* A capa encolhe na altura quando a tela é baixa (a largura não muda) e o texto abaixo
+   fica inteiro. */
+.work-cover {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 6rem;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.work-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.work-art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: clamp(0.75rem, 2.5vw, 1.75rem);
+}
+
+.work-art-title {
+  font-size: clamp(1.75rem, 5.2vw, 3.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.work-art-tech {
+  font-size: clamp(0.8125rem, 1.4vw, 1rem);
+  font-weight: 600;
+}
+
+.work-info {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.5rem 2rem;
+}
+
+@media (min-width: 760px) {
+  .work-info {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  }
+}
+
+.work-name {
+  font-size: clamp(1.25rem, 2.2vw, 2.2rem);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.work-summary {
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.work-button,
+.work-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  min-height: 3rem;
+  padding-inline: 1.1rem;
+  border: 2px solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.work-repo {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.work-button-main {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.work-controls button {
+  padding-inline: 0;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-button:hover,
+  .work-controls button:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .work-button-main:hover {
+    border-color: var(--fg);
+    background: var(--fg);
+  }
+}
+
+.work-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-inline: var(--pad);
+}
+
+.work-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.work-counter {
+  margin-left: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-controls[hidden],
+.work-canvas[hidden] {
+  display: none;
+}
+
+.work-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.work-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.work-after {
+  outline: none;
+}
+
+.work-track {
+  display: none;
+}
+
+/* Cena presa: JavaScript ligado, movimento normal, tela de pelo menos 540 px de altura,
+   dois ou mais projetos e sem `data-carousel-flat` (o script marca quando não há WebGL).
+   Fora disso fica a lista de altura natural, sem faixa extra. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+  html[data-js]
+    .work[data-count]:not([data-count="1"]):not([data-carousel-flat]) {
+    .work-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+    }
+
+    .work-list {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+
+    .work-track {
+      display: flex;
+      flex-direction: column;
+      max-height: 300svh;
+      padding-bottom: 27svh;
+    }
+
+    .work-track > span {
+      flex: 0 1 55svh;
+    }
+  }
+}

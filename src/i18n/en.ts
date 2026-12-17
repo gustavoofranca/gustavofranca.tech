@@ -53,8 +53,17 @@ const en = {
       caseStudy: "Read the Lumina case study",
     },
   },
+  carousel: {
+    title: "Projects",
+    viewProject: "View project",
+    viewAll: "View all projects",
+    skip: "Skip projects",
+    previous: "Previous project",
+    next: "Next project",
+    // {n} and {total} are replaced in the browser.
+    counter: "{n} of {total}",
+  },
   sections: {
-    featuredProjects: "// featured projects",
     insideLumina: "// inside Lumina",
     stack: "// stack",
     timeline: "// timeline",

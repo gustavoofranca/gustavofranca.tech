@@ -138,7 +138,7 @@ test.describe("com mouse e sem movimento reduzido", () => {
         violations.push(message.text());
       }
     });
-    await page.goto("/");
+    await page.goto("/projetos");
     const card = page.getByTestId("project-card").first();
     await card.scrollIntoViewIfNeeded();
     await card.hover({ position: { x: 40, y: 200 } });
@@ -294,7 +294,7 @@ test.describe("com mouse e sem movimento reduzido", () => {
   test("depois do mouse, o foco do teclado mostra a luz parada no topo", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/projetos");
     const card = page.getByTestId("project-card").nth(1);
     await card.scrollIntoViewIfNeeded();
     await card.hover({ position: { x: 40, y: 200 } });
@@ -396,7 +396,7 @@ test.describe("no toque", () => {
   test("passar o ponteiro no cartão não acende a luz nem dá zoom", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/projetos");
     const card = page.getByTestId("project-card").first();
     await card.scrollIntoViewIfNeeded();
     await card.hover({ position: { x: 40, y: 200 } });

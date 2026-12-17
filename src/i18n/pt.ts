@@ -56,8 +56,17 @@ const pt = {
       caseStudy: "Ver o estudo de caso do Lumina",
     },
   },
+  carousel: {
+    title: "Projetos",
+    viewProject: "Ver projeto",
+    viewAll: "Ver todos os projetos",
+    skip: "Pular projetos",
+    previous: "Projeto anterior",
+    next: "Próximo projeto",
+    // {n} e {total} são trocados no navegador.
+    counter: "{n} de {total}",
+  },
   sections: {
-    featuredProjects: "// projetos em destaque",
     insideLumina: "// por dentro do Lumina",
     stack: "// stack",
     timeline: "// trajetória",

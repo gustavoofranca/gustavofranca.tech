@@ -1,10 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { expectExpectedLabel } from "./helpers/period";
+import { projectsOf } from "./helpers/projects";
 
-for (const [path, cta] of [
-  ["/", "Ver projetos"],
-  ["/en/", "View projects"],
+for (const [path, cta, locale] of [
+  ["/", "Ver projetos", "pt"],
+  ["/en/", "View projects", "en"],
 ] as const) {
   test(`home ${path}`, async ({ page }) => {
     await page.goto(path);
@@ -12,7 +13,14 @@ for (const [path, cta] of [
       "Gustavo França",
     );
     await expect(page.getByRole("link", { name: cta })).toBeVisible();
-    await expect(page.getByTestId("project-card")).toHaveCount(3);
+    await expect(page.getByRole("link", { name: cta }).first()).toHaveAttribute(
+      "href",
+      "#projetos",
+    );
+    // Todos os projetos do conteúdo, não só os destaques.
+    await expect(page.locator("[data-carousel-item]")).toHaveCount(
+      projectsOf(locale).length,
+    );
   });
 }
 
