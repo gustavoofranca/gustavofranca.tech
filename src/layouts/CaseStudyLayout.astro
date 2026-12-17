@@ -132,7 +132,17 @@ const meta = [
         href={routePath("projects", locale)}
         class="inline-flex min-h-10 items-center gap-2 rounded-(--radius-control) text-sm text-muted transition-colors duration-(--duration-fast) hover:text-fg"
       >
-        <span aria-hidden="true">←</span>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M20 12H5M11 5l-7 7 7 7" />
+        </svg>
         {dict.home.allProjects}
       </a>
     </p>

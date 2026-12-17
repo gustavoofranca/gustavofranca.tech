@@ -89,7 +89,26 @@ const needsJs = "[html:not([data-js])_&]:hidden";
           {/* Nome pelo texto oculto, não por aria-label: o "⌘K" visível é símbolo e
               não casaria com o nome (WCAG 2.5.3); o atalho vai em aria-keyshortcuts. */}
           <span class="sr-only">{dict.palette.open}</span>
-          <kbd aria-hidden="true">⌘K</kbd>
+          <kbd
+            aria-hidden="true"
+            class="inline-flex items-center gap-0.5 font-sans"
+          >
+            {/* ⌘ (U+2318) não existe nas fontes: SVG do mesmo símbolo em vez do caractere. */}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
+            </svg>
+            K
+          </kbd>
         </button>
       )}
     </div>

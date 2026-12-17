@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as fontCoverage from "@/lib/fontCoverage";
 import pt from "@/i18n/pt";
 import en from "@/i18n/en";
 import {
@@ -60,10 +61,12 @@ describe("missingCodePoints", () => {
     );
   });
 
-  it("ignora o que foi aceito como fonte do sistema", () => {
-    expect(
-      missingCodePoints([0x2318, 0x2014], covered, new Set([0x2318])),
-    ).toEqual([0x2014]);
+  it("não aceita exceção: ⌘ e outros fora das fontes sempre falham", () => {
+    // Fonte do sistema custa ~500 ms na primeira pintura no Windows; a saída é SVG.
+    expect("SYSTEM_FALLBACK_CODE_POINTS" in fontCoverage).toBe(false);
+    expect(missingCodePoints([0x2318, 0x2190, 0x2011], covered)).toEqual([
+      0x2011, 0x2190, 0x2318,
+    ]);
   });
 });
 

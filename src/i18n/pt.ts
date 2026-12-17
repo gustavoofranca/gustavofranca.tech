@@ -36,8 +36,8 @@ const pt = {
   },
   hero: {
     available: "disponível para oportunidades",
-    // \u2011 é hífen inseparável: a linha não quebra em "full-/stack".
-    role: "Desenvolvedor full\u2011stack: web, APIs e mobile.",
+    // "full-stack" não quebra no hífen: o Hero o embrulha em nowrap.
+    role: "Desenvolvedor full-stack: web, APIs e mobile.",
     seeProjects: "Ver projetos",
     downloadCv: "Baixar CV",
     talkToMe: "Falar comigo",

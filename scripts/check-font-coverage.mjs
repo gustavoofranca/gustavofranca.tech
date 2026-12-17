@@ -12,7 +12,6 @@ import { Blob, Face } from "harfbuzzjs";
 import subsetFont from "subset-font";
 import {
   NAME_FONT_TEXT,
-  SYSTEM_FALLBACK_CODE_POINTS,
   codePointsInHtml,
   codePointsInText,
   formatCodePoint,
@@ -68,7 +67,6 @@ for (const font of fonts) {
   const missing = missingCodePoints(
     isNameFont(font) ? nameLetters : used,
     await cmapOf(font),
-    SYSTEM_FALLBACK_CODE_POINTS,
   );
   if (missing.length === 0) continue;
   failures += missing.length;
