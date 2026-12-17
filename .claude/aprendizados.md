@@ -7,6 +7,7 @@ Registro da regra dos 3 (ver `.claude/rules/erros-recorrentes.md`). Uma linha po
 | Padrão | Contagem | Ocorrências (data, contexto) |
 |---|---|---|
 | Contar pendências com saída cortada (`grep ... \| head`) e afirmar o total | 1 | 2026-11-10: disse ao Gustavo que eram 9 `TODO(gustavo)`; o `scripts/content-todos.mjs` mostrou mais 22 nos estudos de caso. Contar pelo script oficial, nunca por lista truncada |
+| Enviar mudança no CI sem conferir o que difere no Linux do runner | 1 | 2026-12-16: a troca do navegador do Lighthouse passou no Windows e quebrou no Ubuntu (nenhum relatório gerado; causa provável: sandbox do Chrome). |
 
 ## Promovidas
 
