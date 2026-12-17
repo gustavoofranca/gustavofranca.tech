@@ -36,12 +36,16 @@ jobs:
       # Lighthouse sobre dist/client com compressão (lighthouserc.json); orçamento em
       # .claude/rules/qualidade.md. Mede com o chrome-headless-shell do Playwright, o mesmo
       # navegador que definiu o limite do LCP: no Chrome do runner o número é outro (ADR 0003).
+      # --no-sandbox: o Ubuntu 24.04 só libera o sandbox para navegadores com perfil AppArmor.
+      # Só abre o nosso build, numa máquina descartável; o Playwright também roda assim.
+      # https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
       - id: lhci
         run: |
           CHROME_PATH="$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell -print -quit)"
           test -x "$CHROME_PATH"
           export CHROME_PATH
-          npm run lhci
+          set -o pipefail
+          npm run lhci -- --collect.settings.chromeFlags="--no-sandbox" 2>&1 | tee lhci.log
       - if: failure() && steps.lhci.outcome == 'failure'
         run: node scripts/lhci-report.mjs
 

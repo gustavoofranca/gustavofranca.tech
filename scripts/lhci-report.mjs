@@ -22,6 +22,10 @@ const lines = [
       `${path(finalDisplayedUrl)}: LCP ${Math.round(audits["largest-contentful-paint"].numericValue)} ms, Performance ${categories.performance.score}`,
   ),
   reports[0]?.environment.hostUserAgent ?? "Nenhum relatório do Lighthouse.",
+  // Sem relatório, o motivo só está na saída do comando.
+  ...(reports.length === 0 && existsSync("lhci.log")
+    ? readFileSync("lhci.log", "utf8").trim().split("\n").slice(-25)
+    : []),
 ];
 // %0A é a quebra de linha dos comandos de workflow do GitHub Actions.
 console.log(`::error title=Lighthouse::${lines.join("%0A")}`);
