@@ -39,11 +39,6 @@ const en = {
     downloadCv: "Download CV",
     talkToMe: "Get in touch",
   },
-  terminal: {
-    title: "gustavo@franca: ~",
-    firstCommand: "cat stack.json",
-    secondCommand: "open lumina --live",
-  },
   home: {
     allProjects: "All projects",
     fullStack: "See full stack",

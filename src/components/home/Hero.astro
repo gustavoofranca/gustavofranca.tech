@@ -1,10 +1,12 @@
 ---
 import { join } from "node:path";
-import Aurora from "@/components/home/Aurora.astro";
-import HeroTerminal from "@/components/home/HeroTerminal.astro";
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import { CV_HREF, hasCv } from "@/lib/cv";
+import { HERO_NAME } from "@/lib/heroName";
 import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
+import "@/styles/heroName.css";
 
 interface Props {
   locale: Locale;
@@ -15,89 +17,87 @@ const dict = t(locale);
 // Decidido no build (a página é estática): o build roda na raiz do projeto.
 const showCv = hasCv(join(process.cwd(), "public"));
 const buttonClass =
-  "inline-flex min-h-10 items-center px-4 text-sm font-semibold pressable";
+  "inline-flex min-h-12 items-center border-2 px-5 font-semibold pressable";
+const letters = [...HERO_NAME];
+
+// A foto entra largando um arquivo `hero.{avif,webp,jpg,png}` em src/assets/. Sem ele,
+// o bloco fica liso. Decorativa (alt vazio): o nome já diz quem é.
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/hero.{avif,webp,jpg,png}",
+  { eager: true },
+);
+const photo = Object.values(photos)[0]?.default;
 ---
 
-<section aria-labelledby="hero-title" class="relative isolate overflow-hidden">
-  <Aurora />
-  <div class="mx-auto grid w-full max-w-5xl items-center gap-12 px-4 pt-16 pb-14 sm:px-6 md:grid-cols-[1.1fr_1fr] md:gap-8 md:pt-24 md:pb-20">
-    <div class="min-w-0">
-      <p class="inline-flex items-center gap-2 rounded-full border border-line bg-bg/80 px-3 py-1 font-mono text-sm text-muted">
-        <span
-          aria-hidden="true"
-          class="available-dot relative size-2 rounded-full bg-accent-2 shadow-[0_0_8px_var(--accent-2)]"
-        ></span>
-        {dict.hero.available}
-      </p>
-      <h1
-        id="hero-title"
-        class="mt-5 font-(family-name:--font-name) text-4xl font-extrabold tracking-tight lg:text-6xl"
+<section aria-labelledby="hero-title" class="hero" data-testid="hero">
+  <div class="hero-intro">
+    <p class="text-sm font-semibold text-muted">{dict.hero.available}</p>
+    <p class="hero-tagline">{dict.hero.role}</p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a
+        href={routePath("projects", locale)}
+        class:list={[
+          buttonClass,
+          "border-accent bg-accent text-on-accent hover-fine:border-fg hover-fine:bg-fg",
+        ]}
       >
-        {dict.meta.siteName}
-      </h1>
-      {/* NÃO trocar por text-faint. Contraste medido por pixel sobre a aurora (texto
-          transparente, página fotografada, pior caso WCAG por caixa de linha), PT e EN,
-          dois temas, 360 a 1280 px, aurora parada e no fim da deriva:
-          text-muted: mínimo 5,06:1 (claro, 412 px, deriva), acima dos 4,5:1 do AA;
-          text-faint: 3,9:1 em 18 px, abaixo do mínimo (WCAG 1.4.3, texto normal).
-          Em ≥ 768 px (24 px, texto grande) o limite é 3:1. Sem teste versionado: a
-          medição depende de renderizar a aurora animada. */}
-      <p class="mt-3 text-lg text-balance text-muted md:text-2xl">
-        {dict.hero.role}
-      </p>
-      <div class="mt-8 flex flex-wrap gap-3">
+        {dict.hero.seeProjects}
+      </a>
+      {showCv ? (
         <a
-          href={routePath("projects", locale)}
+          href={CV_HREF}
+          download
           class:list={[
             buttonClass,
-            "bg-accent text-on-accent hover-fine:bg-accent-strong",
+            "border-fg bg-bg text-fg hover-fine:bg-fg hover-fine:text-bg",
           ]}
         >
-          {dict.hero.seeProjects}
+          {dict.hero.downloadCv}
         </a>
-        {showCv && (
-          <a
-            href={CV_HREF}
-            download
-            class:list={[buttonClass, "border-2 border-fg text-fg"]}
-          >
-            {dict.hero.downloadCv}
-          </a>
-        )}
+      ) : (
+        <a
+          href={routePath("contact", locale)}
+          class:list={[
+            buttonClass,
+            "border-fg bg-bg text-fg hover-fine:bg-fg hover-fine:text-bg",
+          ]}
+        >
+          {dict.hero.talkToMe}
+        </a>
+      )}
+    </div>
+  </div>
+
+  <div class="hero-stage">
+    {/* O nome inteiro só para leitor de tela e busca; "Gustavo" gigante é desenho. */}
+    <h1 id="hero-title" class="sr-only">
+      {dict.meta.siteName}
+    </h1>
+    <div class="hero-name" aria-hidden="true" data-hero-name>
+      {letters.map((letter) => (
+        <span>{letter}</span>
+      ))}
+    </div>
+    <div class="hero-block" aria-hidden="true" data-hero-block>
+      {photo && (
+        <Image
+          src={photo}
+          alt=""
+          class="hero-photo"
+          widths={[480, 800]}
+          sizes="(min-width: 760px) 25vw, 42vw"
+          loading="eager"
+        />
+      )}
+      <div class="hero-name hero-name-on-block">
+        {letters.map((letter) => (
+          <span>{letter}</span>
+        ))}
       </div>
     </div>
-    <HeroTerminal locale={locale} />
   </div>
 </section>
 
-<style>
-  /* I3: um anel sai do ponto "disponível" 3 vezes (3,6 s) e para, antes dos 5 s da
-     WCAG 2.2.2. Começa depois de a aurora arrancar, para não competir com ela. Sem a
-     animação, o anel não existe (opacidade 0) e fica o brilho de sempre. */
-  .available-dot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--accent-2);
-    opacity: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .available-dot::after {
-      animation: available-pulse var(--duration-pulse) var(--ease-out-expo)
-        600ms 3;
-    }
-  }
-
-  @keyframes available-pulse {
-    from {
-      opacity: 0.6;
-      transform: scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: scale(2.4);
-    }
-  }
-</style>
+<script>
+  import "@/scripts/heroName";
+</script>

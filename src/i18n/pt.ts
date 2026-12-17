@@ -42,12 +42,6 @@ const pt = {
     downloadCv: "Baixar CV",
     talkToMe: "Falar comigo",
   },
-  // Saída de terminal: igual nos dois idiomas, decorativa (aria-hidden).
-  terminal: {
-    title: "gustavo@franca: ~",
-    firstCommand: "cat stack.json",
-    secondCommand: "open lumina --live",
-  },
   home: {
     allProjects: "Todos os projetos",
     fullStack: "Ver stack completa",

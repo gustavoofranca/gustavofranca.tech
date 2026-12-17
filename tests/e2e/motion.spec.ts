@@ -66,8 +66,6 @@ test.describe("com movimento reduzido", () => {
         expect(duration).toBeLessThanOrEqual(0.01);
       }
       for (const [selector, pseudo] of [
-        [".aurora"],
-        [".available-dot", "::after"],
         ["ol.timeline", "::before"],
         [".timeline-dot", "::after"],
         ["[data-testid=reading-progress]"],
@@ -218,48 +216,45 @@ test.describe("com mouse e sem movimento reduzido", () => {
     }
   });
 
-  test("o ponto 'disponível' pulsa um número finito de vezes", async ({
+  test("o nome do topo alarga sob o bloco com o mouse e a altura não varia", async ({
     page,
   }) => {
-    await page.goto("/");
-    const timing = await page.evaluate(() => {
-      const style = getComputedStyle(
-        document.querySelector(".available-dot") ?? document.body,
-        "::after",
-      );
-      return [style.animationName, style.animationIterationCount];
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (/content security policy/i.test(message.text())) {
+        violations.push(message.text());
+      }
     });
-    expect(timing).toEqual(["available-pulse", "3"]);
+    await page.goto("/");
+    const hero = page.getByTestId("hero");
+    const last = page.locator("[data-hero-name] > span").last();
+    const stretch = () =>
+      last.evaluate((el) => getComputedStyle(el).fontStretch);
+    const before = await stretch();
+    const height = (await hero.boundingBox())!.height;
+    await page.mouse.move(40, 300);
+    await page.mouse.move(1200, 300, { steps: 8 });
+    await expect.poll(stretch).not.toBe(before);
+    await expect
+      .poll(async () => parseFloat(await stretch()))
+      .toBeGreaterThan(100);
+    expect((await hero.boundingBox())!.height).toBe(height);
+    expect(violations).toEqual([]);
   });
 
-  test("a sequência automática do terminal pisca o cursor uma vez e acaba antes de 5 s", async ({
+  test("o nome do topo não se move com movimento reduzido", async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    // Fim de cada animação da sequência (atraso + duração × repetições), em ms. O
-    // piscar do hover é do ::before e não conta: é disparado pelo usuário.
-    const timings = await page.getByTestId("hero-terminal").evaluate((el) =>
-      el
-        .getAnimations({ subtree: true })
-        .filter(
-          (a): a is CSSAnimation =>
-            a instanceof CSSAnimation &&
-            ["type", "appear", "blink"].includes(a.animationName),
-        )
-        .map((a) => {
-          const timing = a.effect?.getTiming();
-          return {
-            name: a.animationName,
-            iterations: Number(timing?.iterations),
-            end:
-              Number(timing?.delay ?? 0) +
-              Number(timing?.duration ?? 0) * Number(timing?.iterations ?? 1),
-          };
-        }),
-    );
-    const blink = timings.filter((timing) => timing.name === "blink");
-    expect(blink.map((timing) => timing.iterations)).toEqual([1]);
-    expect(Math.max(...timings.map((timing) => timing.end))).toBeLessThan(5000);
+    const last = page.locator("[data-hero-name] > span").last();
+    const stretch = () =>
+      last.evaluate((el) => getComputedStyle(el).fontStretch);
+    const before = await stretch();
+    await page.mouse.move(40, 300);
+    await page.mouse.move(1200, 300, { steps: 8 });
+    await page.waitForTimeout(400);
+    expect(await stretch()).toBe(before);
   });
 
   test("na stack, o número da área e a borda da pílula acendem em accent com o mouse", async ({
@@ -294,58 +289,6 @@ test.describe("com mouse e sem movimento reduzido", () => {
     expect(await animationOf(page, ".timeline-dot", "::after")).toBe(
       "timeline-light",
     );
-  });
-
-  test("o hover no terminal pisca o cursor sem recomeçar a digitação nem mostrá-lo antes", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const terminal = page.getByTestId("hero-terminal");
-    // Início de cada animação da sequência (digitação e entradas), por alvo e nome.
-    const sequence = () =>
-      terminal.evaluate((el) =>
-        el
-          .getAnimations({ subtree: true })
-          .filter(
-            (a): a is CSSAnimation =>
-              a instanceof CSSAnimation &&
-              ["type", "appear"].includes(a.animationName),
-          )
-          .map((a) => {
-            const target =
-              a.effect instanceof KeyframeEffect ? a.effect.target : null;
-            return `${target?.className ?? "?"}|${a.animationName}|${String(a.startTime)}`;
-          }),
-      );
-    const before = await sequence();
-    expect(before.length).toBeGreaterThan(0);
-
-    await terminal.hover();
-    const state = await page.locator(".cursor").evaluate((cursor) => {
-      const own = cursor
-        .getAnimations()
-        .find((a) => a instanceof CSSAnimation && a.animationName === "appear");
-      const delay = Number(own?.effect?.getTiming().delay ?? 0);
-      return {
-        // O cursor ainda espera a digitação acabar: tem que continuar invisível.
-        waiting: own !== undefined && Number(own.currentTime ?? 0) < delay,
-        opacity: getComputedStyle(cursor).opacity,
-        blink: cursor
-          .getAnimations({ subtree: true })
-          .some(
-            (a) =>
-              a instanceof CSSAnimation &&
-              a.animationName === "blink" &&
-              a.effect instanceof KeyframeEffect &&
-              a.effect.pseudoElement === "::before",
-          ),
-      };
-    });
-    expect(state.blink).toBe(true);
-    expect(state.waiting ? state.opacity : "0").toBe("0");
-
-    // Nada da sequência recomeçou: o que ainda roda tem o mesmo início de antes.
-    for (const entry of await sequence()) expect(before).toContain(entry);
   });
 
   test("depois do mouse, o foco do teclado mostra a luz parada no topo", async ({

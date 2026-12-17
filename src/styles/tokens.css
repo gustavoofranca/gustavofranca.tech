@@ -19,9 +19,6 @@
   --accent-2: var(--accent); /* sai na Tarefa 8 */
   --live: var(--accent); /* sai na Tarefa 8 */
   --code-string: var(--fg); /* sai na Tarefa 8 */
-  --aurora-1: transparent; /* sai na Tarefa 8 */
-  --aurora-2: transparent; /* sai na Tarefa 8 */
-  --grid-line: transparent; /* sai na Tarefa 8 */
   --glow-accent: transparent; /* sai na Tarefa 8 */
   --shadow-terminal: none; /* sai na Tarefa 8 */
 
@@ -30,19 +27,9 @@
   --level-basic: #1f8a34; /* sai na Tarefa 5 */
   --level-intermediate: #c26a00; /* sai na Tarefa 5 */
   --level-advanced: #d63a31; /* sai na Tarefa 5 */
-  /* Botões de janela do macOS no terminal do hero (hover). Decorativos (aria-hidden). */
-  --window-close: #ff5f57; /* sai na Tarefa 2 */
-  --window-minimize: #febc2e; /* sai na Tarefa 2 */
-  --window-zoom: #28c840; /* sai na Tarefa 2 */
 
   --duration-fast: 150ms;
   --duration-base: 250ms;
-  /* Tempo por caractere digitado no terminal do hero e deriva única da aurora
-     (abaixo de 5 s: WCAG 2.2.2). */
-  --duration-type: 65ms;
-  --duration-aurora: 4.5s;
-  /* Um ciclo do pulso do selo "disponível" (3 ciclos e para: WCAG 2.2.2). */
-  --duration-pulse: 1.2s;
   /* Desaceleração das chegadas (hover, luz). */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
