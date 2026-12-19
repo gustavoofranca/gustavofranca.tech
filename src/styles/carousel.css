@@ -270,3 +270,174 @@
     }
   }
 }
+
+/* Cena ligada (src/scripts/carousel): o canvas pinta as capas curvas e o `li` do projeto
+   atual vira o texto abaixo da capa. Os outros `li` ficam `inert` e fora da tela; a
+   imagem real do `li` só some da vista (o leitor de tela ainda a encontra). As medidas da
+   cena (--cw, --ch, --ct) vêm do script pelo CSSOM. Sem cena presa (movimento reduzido ou
+   tela baixa) a seção ganha uma altura própria em vez de 100svh. */
+.work[data-carousel-state="on"] {
+  .work-pin {
+    display: block;
+    height: min(100svh, 860px);
+    min-height: 600px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .work-title {
+    position: absolute;
+    z-index: 2;
+    top: clamp(1rem, 3.4vh, 2.4rem);
+    left: 0;
+    pointer-events: none;
+  }
+
+  .work-canvas {
+    display: block;
+  }
+
+  .work-list {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    padding: 0;
+    overflow: visible;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .work-list.is-dragging {
+    cursor: grabbing;
+  }
+
+  .work-list:focus-visible {
+    outline: none;
+  }
+
+  .work-list:focus-visible::after {
+    content: "";
+    position: absolute;
+    top: var(--ct);
+    left: 50%;
+    width: var(--cw);
+    height: var(--ch);
+    outline: 4px solid var(--focus);
+    outline-offset: 4px;
+    translate: -50% 0;
+  }
+
+  .work-item {
+    position: absolute;
+    top: calc(var(--ct) + var(--ch) + 1.25rem);
+    left: 50%;
+    display: block;
+    width: min(var(--cw), calc(100% - 2 * var(--pad)));
+    translate: -50% 0;
+    pointer-events: none;
+  }
+
+  @media (min-width: 760px) {
+    .work-info {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    }
+  }
+
+  /* Botões em duas colunas: com Demo e dois repositórios a lista não passa de duas
+     linhas, e o nome do repositório quebra dentro do botão em vez de empurrar outro. */
+  .work-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .work-button {
+    min-width: 0;
+    flex-wrap: wrap;
+    padding-block: 0.4rem;
+    text-align: center;
+  }
+
+  .work-repo {
+    margin-left: 0.4rem;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .work-item:not([data-current]) {
+    display: none;
+  }
+
+  .work-item a {
+    pointer-events: auto;
+  }
+
+  /* Fora da vista, mas na árvore de acessibilidade: o nome da imagem vale para quem lê. */
+  .work-cover {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    border: 0;
+    aspect-ratio: auto;
+    clip-path: inset(50%);
+  }
+
+  .work-foot {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding-bottom: 0.75rem;
+    pointer-events: none;
+  }
+
+  .work-foot > *,
+  .work-foot button {
+    pointer-events: auto;
+  }
+
+  /* Celular: setas ao lado do título (o rodapé da cena é todo do texto do projeto). */
+  @media (max-width: 759px) {
+    .work-foot {
+      display: contents;
+    }
+
+    .work-controls {
+      position: absolute;
+      z-index: 3;
+      top: calc(clamp(1rem, 3.4vh, 2.4rem) + 0.5rem);
+      right: var(--pad);
+      pointer-events: auto;
+    }
+
+    .work-counter {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .work-all {
+      position: absolute;
+      z-index: 3;
+      bottom: 0.5rem;
+      left: var(--pad);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+  html[data-js]
+    .work[data-count]:not([data-count="1"]):not(
+      [data-carousel-flat]
+    )[data-carousel-state="on"]
+    .work-pin {
+    height: 100svh;
+    min-height: 0;
+  }
+}
