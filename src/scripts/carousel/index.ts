@@ -46,6 +46,7 @@ export function start(section: HTMLElement): () => void {
     "[data-carousel-controls]",
   );
   const counter = section.querySelector<HTMLElement>("[data-carousel-counter]");
+  const bar = section.querySelector<HTMLElement>("[data-carousel-bar]");
   const items = [...list.querySelectorAll<HTMLElement>("[data-carousel-item]")];
   const count = items.length;
   if (count < 2) throw new Error("carrossel: menos de dois projetos");
@@ -142,7 +143,7 @@ export function start(section: HTMLElement): () => void {
     height = pin.clientHeight;
     const mobile = width < 760;
     const info = mobile ? 330 : 250;
-    const top = mobile ? 92 : Math.min(104, height * 0.14);
+    const top = mobile ? 108 : Math.min(104, height * 0.14);
     cardWidth = mobile
       ? Math.min(width * 0.82, (height - top - info) * 1.6)
       : Math.min(width * 0.54, (height - top - info - 24) * 1.6, 1180);
@@ -180,6 +181,7 @@ export function start(section: HTMLElement): () => void {
       .replace("{n}", String(index + 1))
       .replace("{total}", String(count));
     if (counter) counter.textContent = label;
+    bar?.style.setProperty("transform", `scaleX(${(index + 1) / count})`);
     if (say) {
       live.textContent = `${items[index]?.dataset["title"] ?? ""}, ${label}`;
     }

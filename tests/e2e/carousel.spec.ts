@@ -806,3 +806,19 @@ test.describe("placa de vídeo", () => {
     expect(await extraHeight(page)).toBe(0);
   });
 });
+
+test("o botão próximo fica no mesmo lugar nos cinco projetos", async ({
+  page,
+}) => {
+  await openScene(page);
+  await toSectionTop(page);
+  const next = page.getByRole("button", { name: "Próximo projeto" });
+  const boxes: { x: number; y: number }[] = [];
+  for (let i = 0; i < projectsPt.length; i++) {
+    await expect.poll(() => currentIndex(page)).toBe(i);
+    const box = (await next.boundingBox())!;
+    boxes.push({ x: box.x, y: box.y });
+    await next.click();
+  }
+  for (const box of boxes) expect(box).toEqual(boxes[0]);
+});
