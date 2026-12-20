@@ -314,6 +314,13 @@
     user-select: none;
   }
 
+  /* O texto do projeto se seleciona; só a área da capa não. */
+  .work-info {
+    cursor: auto;
+    pointer-events: auto;
+    user-select: text;
+  }
+
   .work-list.is-dragging {
     cursor: grabbing;
   }
@@ -347,6 +354,35 @@
   @media (min-width: 760px) {
     .work-info {
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    }
+  }
+
+  /* Tela baixa (540 a 730 px): título da seção menor, folgas menores, e texto e controles
+     sobre fundo opaco, porque passam da largura da capa e podem cair sobre a curva dos
+     vizinhos (preto ou cor sobre branco, 4,5:1 ou mais). */
+  @media (min-width: 760px) and (max-height: 730px) {
+    .work-title {
+      top: 0.75rem;
+      font-size: clamp(2rem, 8svh, 3.5rem);
+    }
+
+    .work-info,
+    .work-controls,
+    .work-all {
+      background: var(--bg);
+    }
+
+    .work-info {
+      padding-block: 0.25rem;
+    }
+
+    .work-links {
+      margin-top: 0.5rem;
+    }
+
+    .work-all {
+      bottom: 0.5rem;
+      min-height: 2rem;
     }
   }
 
