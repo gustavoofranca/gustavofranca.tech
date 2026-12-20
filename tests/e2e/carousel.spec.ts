@@ -1,10 +1,38 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { positionToScroll } from "../../src/lib/carousel";
 import { projectsOf } from "./helpers/projects";
 
 // Projetos da home: a lista em HTML é a base; a cena presa é CSS (data-js, movimento
 // normal, altura mínima) e o efeito curvo WebGL liga por cima (src/scripts/carousel).
+
+// O produto pede contexto WebGL sem aceitar desenho por software
+// (failIfMajorPerformanceCaveat). O CI não tem placa de vídeo: aqui, só no navegador do
+// teste, a opção é retirada da chamada para a cena ligar mesmo assim. O produto não tem
+// gancho nenhum para isso.
+async function softwareGl(page: Page) {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext as (
+      ...args: unknown[]
+    ) => unknown;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      options?: unknown,
+    ) {
+      let rest = options;
+      if (options && typeof options === "object") {
+        const copy = { ...(options as Record<string, unknown>) };
+        delete copy["failIfMajorPerformanceCaveat"];
+        rest = copy;
+      }
+      return original.call(this, kind, rest);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+}
+
+test.beforeEach(async ({ page }) => softwareGl(page));
 
 const HOMES = [
   { path: "/", locale: "pt", base: "/projetos", skip: "Pular projetos" },
@@ -267,6 +295,23 @@ const currentIndex = (page: Page) =>
     ),
   );
 
+// A rolagem chega ao ponto do projeto (±2 px): topo da seção + passo medido do span.
+async function expectScrollAt(page: Page, index: number) {
+  const { top, step } = await page.evaluate(() => {
+    const section = document.querySelector<HTMLElement>("#projetos")!;
+    return {
+      top: section.getBoundingClientRect().top + scrollY,
+      step: section
+        .querySelector("[data-carousel-track] span")!
+        .getBoundingClientRect().height,
+    };
+  });
+  const expected = top + positionToScroll(index, step);
+  await expect
+    .poll(async () => Math.abs((await page.evaluate(() => scrollY)) - expected))
+    .toBeLessThanOrEqual(2);
+}
+
 const currentTitle = (page: Page) =>
   page.locator("[data-carousel-item][data-current] h3").innerText();
 
@@ -377,6 +422,7 @@ test.describe("cena curva", () => {
     );
     await page.getByRole("button", { name: "Projeto anterior" }).click();
     await expect.poll(() => currentIndex(page)).toBe(total - 1);
+    await expectScrollAt(page, total - 1);
     await expect(page.locator("[data-carousel-live]")).toContainText(
       `${total} de ${total}`,
     );
@@ -388,6 +434,10 @@ test.describe("cena curva", () => {
     expect(await currentIndex(page)).toBe(total - 1);
     await page.getByRole("button", { name: "Próximo projeto" }).click();
     await expect.poll(() => currentIndex(page)).toBe(0);
+    await expectScrollAt(page, 0);
+    await page.getByRole("button", { name: "Próximo projeto" }).click();
+    await expect.poll(() => currentIndex(page)).toBe(1);
+    await expectScrollAt(page, 1);
   });
 
   test("setas do teclado, arrasto e clique no vizinho trocam o projeto", async ({
@@ -446,7 +496,14 @@ test.describe("cena curva", () => {
     await expect.poll(() => currentIndex(page)).toBe(2);
     const before = await currentTitle(page);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+    const scrollBefore = await page.evaluate(() => scrollY);
     await page.reload();
+    // O navegador devolve a rolagem; só então o projeto do meio faz sentido.
+    await expect
+      .poll(async () =>
+        Math.abs((await page.evaluate(() => scrollY)) - scrollBefore),
+      )
+      .toBeLessThanOrEqual(2);
     await expect(page.locator("[data-carousel]")).toHaveAttribute(
       "data-carousel-state",
       "on",
@@ -454,28 +511,50 @@ test.describe("cena curva", () => {
     expect(await currentTitle(page)).toBe(before);
   });
 
-  test("Tab só alcança os links do projeto atual", async ({ page }) => {
-    await openScene(page);
-    await toSectionTop(page);
-    await page.locator(".work-skip").focus();
-    const startY = await page.evaluate(() => scrollY);
-    for (let i = 0; i < 14; i++) {
-      await page.keyboard.press("Tab");
-      const state = await page.evaluate(() => {
-        const active = document.activeElement;
-        const inside = !!active?.closest("#projetos");
-        const item = active?.closest("[data-carousel-item]");
-        return {
-          inside,
-          badItem: !!item && !item.hasAttribute("data-current"),
-          y: scrollY,
-        };
-      });
-      if (!state.inside) break;
-      expect(state.badItem).toBe(false);
-      expect(Math.abs(state.y - startY)).toBeLessThanOrEqual(1);
-    }
-  });
+  for (const [width, height] of [
+    [1280, 800],
+    [360, 640],
+  ] as const) {
+    test(`Tab só alcança os links do projeto atual em ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await openScene(page);
+      await toSectionTop(page);
+      await page.locator(".work-skip").focus();
+      const startY = await page.evaluate(() => scrollY);
+      const describeActive = () =>
+        page.evaluate(() => {
+          const active = document.activeElement as HTMLElement | null;
+          if (!active?.closest("#projetos")) return null;
+          if (active.hasAttribute("data-carousel-list")) return "lista";
+          return (
+            active.getAttribute("href") ?? active.getAttribute("aria-label")
+          );
+        });
+      const expected = await page.evaluate(() => [
+        "#depois-dos-projetos",
+        "lista",
+        ...[
+          ...document.querySelectorAll("[data-carousel-item][data-current] a"),
+        ].map((a) => a.getAttribute("href")),
+        "Projeto anterior",
+        "Próximo projeto",
+        document.querySelector(".work-all")!.getAttribute("href"),
+      ]);
+      const focused: (string | null)[] = [await describeActive()];
+      for (let i = 0; i < 20; i++) {
+        await page.keyboard.press("Tab");
+        const now = await describeActive();
+        if (now === null) break;
+        focused.push(now);
+        expect(
+          Math.abs((await page.evaluate(() => scrollY)) - startY),
+        ).toBeLessThanOrEqual(1);
+      }
+      expect(focused).toEqual(expected);
+    });
+  }
 
   test("mudar o tamanho da janela mantém o projeto", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -561,6 +640,24 @@ test.describe("cena curva", () => {
         if (!near(rgb, ACCENT, 14)) off++;
       }
       expect(off).toBe(0);
+      // O título foi mesmo desenhado: há letras claras no miolo da capa.
+      const middle = await pixels(page, {
+        x: box.left + box.width / 2 - box.cw * 0.35,
+        y: box.top + box.ct + box.ch * 0.3,
+        width: box.cw * 0.6,
+        height: box.ch * 0.55,
+      });
+      let light = 0;
+      for (let i = 0; i < middle.data.length; i += 3) {
+        if (
+          middle.data[i]! > 235 &&
+          middle.data[i + 1]! > 235 &&
+          middle.data[i + 2]! > 235
+        ) {
+          light++;
+        }
+      }
+      expect(light).toBeGreaterThan(300);
     });
   });
 
@@ -832,3 +929,269 @@ test("o botão próximo fica no mesmo lugar nos cinco projetos", async ({
   }
   for (const box of boxes) expect(box).toEqual(boxes[0]);
 });
+
+// ---------------------------------------------------------------------------------------
+// Revisão da Tarefa 4, rodada 1.
+
+test.describe("revisão: janela, entrada e textura", () => {
+  test("mudar só a altura (barra de endereço) não mexe na rolagem nem no projeto", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openScene(page);
+    await toSectionTop(page);
+    await page.locator("[data-carousel-list]").focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => currentIndex(page)).toBe(2);
+    await expectScrollAt(page, 2);
+    await page.evaluate(() => {
+      const w = window as unknown as { __scrollCalls: number };
+      w.__scrollCalls = 0;
+      const original = window.scrollTo.bind(window);
+      window.scrollTo = ((...args: unknown[]) => {
+        w.__scrollCalls++;
+        return (original as (...a: unknown[]) => void)(...args);
+      }) as typeof window.scrollTo;
+    });
+    const before = (await sceneBox(page)).cw;
+    await page.setViewportSize({ width: 1280, height: 740 });
+    await expect.poll(async () => (await sceneBox(page)).cw).not.toBe(before);
+    await frames(page, 4);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __scrollCalls: number }).__scrollCalls,
+      ),
+    ).toBe(0);
+    expect(await currentIndex(page)).toBe(2);
+  });
+
+  test("soltar o arrasto ao perder o foco da janela", async ({ page }) => {
+    await openScene(page);
+    await toSectionTop(page);
+    const box = await sceneBox(page);
+    const x = box.left + box.width / 2;
+    const y = box.top + box.ct + box.ch / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 120, y, { steps: 4 });
+    await expect(page.locator("[data-carousel-list]")).toHaveClass(
+      /is-dragging/,
+    );
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await expect(page.locator("[data-carousel-list]")).not.toHaveClass(
+      /is-dragging/,
+    );
+    await page.mouse.up();
+  });
+
+  test("ligar movimento reduzido com a cena ativa mantém o lugar da página", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openScene(page);
+    await page.locator("#contact-title").scrollIntoViewIfNeeded();
+    const top = () =>
+      page.evaluate(
+        () =>
+          document.querySelector("#contact-title")!.getBoundingClientRect().top,
+      );
+    const before = await top();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(() => extraHeight(page)).toBe(0);
+    await frames(page, 4);
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await expect(page.locator("[data-carousel]")).toHaveAttribute(
+      "data-carousel-state",
+      "on",
+    );
+  });
+
+  test("a janela da rolagem automática acaba em entrada do usuário", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openScene(page);
+    await toSectionTop(page);
+    await page.locator("[data-carousel-list]").focus({ timeout: 5000 });
+    // Antes da cena presa a rolagem pedida é suave (a janela de 1,5 s vale até chegar).
+    await page.evaluate(() => scrollBy(0, -400));
+    await page.keyboard.press("ArrowRight");
+    // O usuário assume a rolagem na hora: um wheel (sem interceptar) e um salto para longe.
+    await page.evaluate(() => {
+      window.dispatchEvent(new WheelEvent("wheel", { deltaY: 10 }));
+      const section = document.querySelector<HTMLElement>("#projetos")!;
+      const step = section
+        .querySelector("[data-carousel-track] span")!
+        .getBoundingClientRect().height;
+      scrollTo(0, section.getBoundingClientRect().top + scrollY + step * 3.25);
+    });
+    // O projeto acompanha o salto: sem o fim da janela, a rolagem seria tratada como
+    // automática e ignorada.
+    await expect.poll(() => currentIndex(page)).toBeGreaterThanOrEqual(3);
+  });
+
+  test("a textura que falha vira capa desenhada, sem promessa solta", async ({
+    page,
+  }) => {
+    const problems = watch(page);
+    await page.addInitScript(() => {
+      const original = WebGL2RenderingContext.prototype.texImage2D as (
+        ...args: unknown[]
+      ) => void;
+      let thrown = false;
+      WebGL2RenderingContext.prototype.texImage2D = function (
+        this: WebGL2RenderingContext,
+        ...args: unknown[]
+      ) {
+        if (!thrown && args.at(-1) instanceof HTMLImageElement) {
+          thrown = true;
+          throw new DOMException("textura recusada", "SecurityError");
+        }
+        return original.apply(this, args);
+      } as typeof WebGL2RenderingContext.prototype.texImage2D;
+    });
+    await openScene(page);
+    await toSectionTop(page);
+    await settled(page);
+    expect(problems).toEqual([]);
+  });
+
+  test("texto do projeto pode ser selecionado; a capa não", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openScene(page);
+    await toSectionTop(page);
+    const summary = page.locator(
+      "[data-carousel-item][data-current] .work-summary",
+    );
+    await summary.click({ clickCount: 3 });
+    const selected = await page.evaluate(
+      () => window.getSelection()?.toString().trim() ?? "",
+    );
+    expect(selected).toBe((await summary.innerText()).trim());
+    expect(selected.length).toBeGreaterThan(20);
+    const covers = await page.evaluate(
+      () =>
+        getComputedStyle(document.querySelector("[data-carousel-list]")!)
+          .userSelect,
+    );
+    expect(covers).toBe("none");
+  });
+
+  test("ir a outra página e voltar deixa a cena funcionando", async ({
+    page,
+  }) => {
+    await openScene(page);
+    await toSectionTop(page);
+    await page.goto("/sobre");
+    await page.goBack();
+    await expect(page.locator("[data-carousel]")).toHaveAttribute(
+      "data-carousel-state",
+      "on",
+    );
+    await page.locator("[data-carousel-list]").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => currentIndex(page)).not.toBe(0);
+  });
+});
+
+// Altura baixa: a cena continua, com a capa maior e o texto sobre fundo opaco.
+for (const [width, height] of [
+  [1366, 650],
+  [1280, 600],
+  [800, 540],
+] as const) {
+  test(`altura baixa ${width} × ${height}: nada cortado e texto sobre fundo opaco`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openScene(page);
+    await toSectionTop(page);
+    await settled(page);
+    const result = await page.evaluate(() => {
+      const pin = document
+        .querySelector("[data-carousel-pin]")!
+        .getBoundingClientRect();
+      const canvas = document.querySelector("[data-carousel-canvas]")!;
+      const current = document.querySelector(
+        "[data-carousel-item][data-current]",
+      )!;
+      const parts = {
+        nome: current.querySelector(".work-name")!,
+        resumo: current.querySelector(".work-summary")!,
+        links: current.querySelector(".work-links")!,
+        controles: document.querySelector("[data-carousel-controls]")!,
+        todos: document.querySelector(".work-all")!,
+      };
+      // O nome fica numa grade que estica a caixa; vale o espaço do texto.
+      const boxOf = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      };
+      const rects = Object.entries(parts).map(([name, el]) => ({
+        name,
+        r: name === "nome" ? boxOf(el) : el.getBoundingClientRect(),
+      }));
+      const cut = rects
+        .filter(
+          ({ r }) =>
+            r.bottom > pin.bottom + 0.5 ||
+            r.top < pin.top - 0.5 ||
+            r.left < -0.5 ||
+            r.right > innerWidth + 0.5,
+        )
+        .map(({ name }) => name);
+      const overlap: string[] = [];
+      for (let i = 0; i < rects.length; i++) {
+        for (let j = i + 1; j < rects.length; j++) {
+          const a = rects[i]!.r;
+          const b = rects[j]!.r;
+          const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (w > 1 && h > 1)
+            overlap.push(`${rects[i]!.name}+${rects[j]!.name}`);
+        }
+      }
+      // Em cada parte, a pilha de elementos sob alguns pontos tem um fundo opaco antes
+      // do canvas.
+      const opaque = (color: string) => {
+        const m = /rgba?\(([^)]+)\)/.exec(color);
+        if (!m) return false;
+        const [r, g, b, a = "1"] = m[1]!.split(",").map((v) => v.trim());
+        return a === "1" && r === "255" && g === "255" && b === "255";
+      };
+      const exposed: string[] = [];
+      for (const { name, r } of rects) {
+        const points = [
+          [0.5, 0.5],
+          [0.1, 0.2],
+          [0.9, 0.2],
+          [0.1, 0.8],
+          [0.9, 0.8],
+        ] as const;
+        for (const [fx, fy] of points) {
+          const stack = document.elementsFromPoint(
+            r.left + r.width * fx,
+            r.top + r.height * fy,
+          );
+          const canvasAt = stack.indexOf(canvas);
+          const above = canvasAt === -1 ? stack : stack.slice(0, canvasAt);
+          if (
+            !above.some((el) => opaque(getComputedStyle(el).backgroundColor))
+          ) {
+            exposed.push(name);
+            break;
+          }
+        }
+      }
+      return { cut, overlap, exposed, scrollH: pin.height, vh: innerHeight };
+    });
+    expect(result.scrollH).toBe(result.vh);
+    expect(result.cut).toEqual([]);
+    expect(result.overlap).toEqual([]);
+    expect(result.exposed).toEqual([]);
+  });
+}
