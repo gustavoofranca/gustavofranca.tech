@@ -74,8 +74,11 @@ void main() {
   vec2 d = vec2(c * .55, c);
   vec2 gx = dx * (1. + 2. * e), gy = dy * (1. + 2. * e);
   vec3 col = vec3(0.), w = vec3(0.);
+  // Prisma: nove amostras; cinco no celular (mesmo desenho, menos custo por pixel).
+  int taps = m > .5 ? 5 : 9;
   for (int i = 0; i < 9; i++) {
-    float t = float(i) / 8.;
+    if (i >= taps) break;
+    float t = float(i) / float(taps - 1);
     vec3 a = clamp(vec3(1. - 2. * t, 1. - abs(2. * t - 1.), 2. * t - 1.), 0., 1.) + .04;
     col += a * textureGrad(img, uv + d * (2. * t - 1.) * 1.5, gx, gy).rgb;
     w += a;

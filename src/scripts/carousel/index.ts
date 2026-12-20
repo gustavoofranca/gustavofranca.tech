@@ -86,6 +86,11 @@ export function start(section: HTMLElement): () => void {
   // Projeto a manter enquanto a janela muda de tamanho (a distância por passo muda).
   let keep: number | null = null;
   let lostTimer = 0;
+  // Escala da resolução do canvas: cai quando os quadros demoram (placa fraca ou desenho
+  // por software) e não volta, para não oscilar.
+  let quality = 1;
+  let slowSum = 0;
+  let slowCount = 0;
 
   const sources: (TexImageSource | undefined)[] = [];
   const covers = new Map<number, Promise<void>>();
@@ -163,7 +168,7 @@ export function start(section: HTMLElement): () => void {
       height,
       cardWidth,
       cardTop,
-      dpr: Math.min(devicePixelRatio || 1, 2),
+      dpr: Math.min(devicePixelRatio || 1, 2) * quality,
     });
   }
 
@@ -257,6 +262,7 @@ export function start(section: HTMLElement): () => void {
   function wake() {
     if (frame || !seen || !active) return;
     last = performance.now();
+    slowSum = slowCount = 0;
     frame = requestAnimationFrame(tick);
   }
 
@@ -266,8 +272,19 @@ export function start(section: HTMLElement): () => void {
 
   function tick(now: number) {
     // Mola 120 / 20; passo máximo de 32 ms para um quadro lento não explodir a conta.
-    const dt = Math.min(0.032, (now - last) / 1000);
+    const elapsed = now - last;
+    const dt = Math.min(0.032, elapsed / 1000);
     last = now;
+    if (elapsed < 500) {
+      slowSum += elapsed;
+      if (++slowCount === 8) {
+        if (slowSum / 8 > 45 && quality > 0.4) {
+          quality *= 0.7;
+          measure();
+        }
+        slowSum = slowCount = 0;
+      }
+    }
     if (reduced.matches) {
       pos = goal;
       vel = 0;
