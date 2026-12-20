@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { projectsOf } from "./helpers/projects";
 
-// Projetos da home: a lista em HTML é a base; a cena presa é só CSS (data-js, movimento
-// normal, altura mínima). O efeito WebGL vem em outra tarefa.
+// Projetos da home: a lista em HTML é a base; a cena presa é CSS (data-js, movimento
+// normal, altura mínima) e o efeito curvo WebGL liga por cima (src/scripts/carousel).
 
 const HOMES = [
   { path: "/", locale: "pt", base: "/projetos", skip: "Pular projetos" },

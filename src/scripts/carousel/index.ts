@@ -278,7 +278,7 @@ export function start(section: HTMLElement): () => void {
     if (elapsed < 500) {
       slowSum += elapsed;
       if (++slowCount === 4) {
-        if (slowSum / 4 > 45 && quality > 0.25) {
+        if (slowSum / 4 > 45 && quality > 0.5) {
           quality *= 0.7;
           measure();
         }
