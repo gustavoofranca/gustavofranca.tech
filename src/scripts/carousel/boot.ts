@@ -1,4 +1,4 @@
-import { flatten } from "./flat";
+import { flatten, holdView } from "./flat";
 
 // Entra na página (poucos bytes) e decide se o efeito curvo liga. O resto fica em
 // ./index e só baixa quando a seção está perto da tela. Em qualquer falha (sem WebGL 2,
@@ -24,6 +24,16 @@ function boot(section: HTMLElement) {
   } else {
     setTimeout(probe, 200);
   }
+
+  // Movimento reduzido ligado ou desligado com a página aberta: a faixa de rolagem some ou
+  // volta, e o visitante continua vendo o mesmo lugar.
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
+    "change",
+    () => {
+      const restore = holdView(section);
+      requestAnimationFrame(() => requestAnimationFrame(restore));
+    },
+  );
 
   let stop: (() => void) | undefined;
   section.addEventListener("carousel:fail", () => {
@@ -54,7 +64,9 @@ function boot(section: HTMLElement) {
 
 function webgl2Works(): boolean {
   try {
-    const gl = document.createElement("canvas").getContext("webgl2");
+    const gl = document
+      .createElement("canvas")
+      .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
     if (!gl) return false;
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     return true;

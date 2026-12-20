@@ -118,12 +118,14 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
 }
 
 // Devolve null se não há WebGL 2 ou os shaders não compilam: o carrossel segue em lista.
-// Desenho por software (CI sem placa de vídeo) vale: o efeito só fica mais lento.
+// Sem placa de vídeo (desenho por software) o navegador recusa o contexto por causa de
+// `failIfMajorPerformanceCaveat`: quadros de centenas de ms valem menos que a lista.
 export function createStage(canvas: HTMLCanvasElement): Stage | null {
   const gl = canvas.getContext("webgl2", {
     antialias: true,
     alpha: true,
     premultipliedAlpha: true,
+    failIfMajorPerformanceCaveat: true,
   });
   if (!gl) return null;
 

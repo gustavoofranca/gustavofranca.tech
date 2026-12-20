@@ -7,6 +7,7 @@ import {
 } from "@/lib/carousel";
 import { drawCover } from "./cover";
 import { CARD_GAP, createStage, type Stage } from "./gl";
+import { adaptQuality, QUALITY_WINDOW } from "./quality";
 
 // Liga a cena curva por cima da lista de projetos (ProjectCarousel.astro). O texto, os
 // links e a imagem de cada projeto continuam sendo o `li` real: só o atual aparece, os
@@ -86,11 +87,13 @@ export function start(section: HTMLElement): () => void {
   // Projeto a manter enquanto a janela muda de tamanho (a distância por passo muda).
   let keep: number | null = null;
   let lostTimer = 0;
-  // Escala da resolução do canvas: cai quando os quadros demoram (placa fraca ou desenho
-  // por software) e não volta, para não oscilar.
+  // Escala da resolução do canvas: cai quando a mediana dos quadros demora (placa fraca) e
+  // não volta, para não oscilar. Os primeiros quadros depois de acordar ou de subir uma
+  // textura não contam.
   let quality = 1;
-  let slowSum = 0;
-  let slowCount = 0;
+  let skipFrames = 0;
+  const recent: number[] = [];
+  let lastWidth = innerWidth;
 
   const sources: (TexImageSource | undefined)[] = [];
   const covers = new Map<number, Promise<void>>();
@@ -105,6 +108,17 @@ export function start(section: HTMLElement): () => void {
       document.fonts.load('500 40px "Archivo Variable"'),
     ]).catch(() => undefined));
 
+  // Sobe a textura; textura recusada (tamanho, contexto) não vira promessa rejeitada.
+  function upload(index: number, source: TexImageSource) {
+    try {
+      stage?.setTexture(index, source);
+      skipFrames = 3;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function loadCover(index: number) {
     const item = items[index];
     if (!item) return;
@@ -118,17 +132,18 @@ export function start(section: HTMLElement): () => void {
         source = null;
       }
     }
-    if (!source) {
+    if (signal.aborted) return;
+    if (!source || !upload(index, source)) {
       await loadFonts();
+      if (signal.aborted) return;
       source = drawCover(
         item.dataset["title"] ?? "",
         item.dataset["tech"] ?? "",
         accent,
       );
+      upload(index, source);
     }
-    if (signal.aborted) return;
     sources[index] = source;
-    stage?.setTexture(index, source);
     wake();
   }
 
@@ -148,10 +163,21 @@ export function start(section: HTMLElement): () => void {
     height = pin.clientHeight;
     const mobile = width < 760;
     const info = mobile ? 330 : 250;
-    const top = mobile ? 108 : Math.min(104, height * 0.14);
+    // Tela baixa (notebook com a barra do navegador): título e folgas menores dão altura
+    // à capa. O CSS reduz o título na mesma faixa.
+    const low = !mobile && height < 730;
+    const top = mobile
+      ? 108
+      : low
+        ? height * 0.115
+        : Math.min(104, height * 0.14);
     cardWidth = mobile
       ? Math.min(width * 0.82, (height - top - info) * 1.6)
-      : Math.min(width * 0.54, (height - top - info - 24) * 1.6, 1180);
+      : Math.min(
+          width * 0.54,
+          (height - top - info - (low ? 12 : 24)) * 1.6,
+          1180,
+        );
     cardWidth = Math.max(cardWidth, 160);
     cardHeight = cardWidth / 1.6;
     cardTop =
@@ -262,7 +288,8 @@ export function start(section: HTMLElement): () => void {
   function wake() {
     if (frame || !seen || !active) return;
     last = performance.now();
-    slowSum = slowCount = 0;
+    skipFrames = 3;
+    recent.length = 0;
     frame = requestAnimationFrame(tick);
   }
 
@@ -276,13 +303,15 @@ export function start(section: HTMLElement): () => void {
     const dt = Math.min(0.032, elapsed / 1000);
     last = now;
     if (elapsed < 500) {
-      slowSum += elapsed;
-      if (++slowCount === 4) {
-        if (slowSum / 4 > 45 && quality > 0.5) {
-          quality *= 0.7;
+      if (skipFrames > 0) {
+        skipFrames--;
+      } else if (recent.push(elapsed) === QUALITY_WINDOW) {
+        const next = adaptQuality(quality, recent);
+        recent.length = 0;
+        if (next !== quality) {
+          quality = next;
           measure();
         }
-        slowSum = slowCount = 0;
       }
     }
     if (reduced.matches) {
@@ -317,7 +346,7 @@ export function start(section: HTMLElement): () => void {
     "pointerdown",
     (event) => {
       if (event.button !== 0 || !event.isPrimary) return;
-      if ((event.target as Element).closest("a, button")) return;
+      if ((event.target as Element).closest("a, button, .work-info")) return;
       held = true;
       moved = 0;
       downX = lastX = event.clientX;
@@ -352,11 +381,11 @@ export function start(section: HTMLElement): () => void {
     { signal },
   );
 
-  function release(event: PointerEvent, cancelled: boolean) {
+  function release(event: PointerEvent | null, cancelled: boolean) {
     if (!held) return;
     held = false;
     list.classList.remove("is-dragging");
-    if (cancelled) {
+    if (cancelled || !event) {
       pos = startPos;
       syncFromScroll();
       wake();
@@ -394,6 +423,22 @@ export function start(section: HTMLElement): () => void {
   window.addEventListener("pointercancel", (event) => release(event, true), {
     signal,
   });
+  // Perdeu o ponteiro ou a janela: solta o arrasto em vez de ficar preso.
+  list.addEventListener("lostpointercapture", () => release(null, true), {
+    signal,
+  });
+  window.addEventListener("blur", () => release(null, true), { signal });
+  // Entrada do usuário assume a rolagem: acaba a janela da rolagem automática. Passivo e
+  // em captura (antes do keydown da lista, que pode pedir uma nova).
+  for (const type of ["wheel", "touchstart", "keydown"] as const) {
+    window.addEventListener(
+      type,
+      () => {
+        autoUntil = 0;
+      },
+      { passive: true, capture: true, signal },
+    );
+  }
 
   list.addEventListener(
     "keydown",
@@ -421,10 +466,18 @@ export function start(section: HTMLElement): () => void {
   // A distância por passo depende da altura da janela: ao mudar de tamanho, a rolagem é
   // refeita para o mesmo projeto continuar no centro.
   function settleResize() {
+    if (!active) return;
     const index = keep;
     keep = null;
     measure();
-    if (index !== null && pinned && railTop() <= 1) {
+    if (index === null) {
+      // Só a altura mudou (barra de endereço que recolhe): medidas e canvas novos, e a
+      // rolagem do visitante fica como está.
+      render();
+      wake();
+      return;
+    }
+    if (pinned && railTop() <= 1) {
       autoY = scrollY + railTop() + positionToScroll(index, step);
       autoUntil = performance.now() + 500;
       scrollTo({ top: autoY, behavior: "instant" });
@@ -440,20 +493,29 @@ export function start(section: HTMLElement): () => void {
     "resize",
     () => {
       if (!active) return;
-      keep ??= current;
+      // Só uma largura nova (girar o celular) refaz a rolagem; mudar a altura não.
+      if (innerWidth !== lastWidth) keep ??= current;
+      lastWidth = innerWidth;
       requestAnimationFrame(() => requestAnimationFrame(settleResize));
     },
     { signal },
   );
   window.addEventListener("scroll", onScroll, { passive: true, signal });
+  // A faixa de rolagem aparece ou some com o movimento reduzido; boot.ts cuida de manter
+  // o lugar da página (holdView) e aqui as medidas são refeitas depois do novo layout.
   reduced.addEventListener(
     "change",
     () => {
-      measure();
-      syncFromScroll();
-      pos = goal;
-      render();
-      wake();
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!active) return;
+          measure();
+          syncFromScroll();
+          pos = goal;
+          render();
+          wake();
+        }),
+      );
     },
     { signal },
   );
@@ -493,7 +555,7 @@ export function start(section: HTMLElement): () => void {
       }
       measure();
       sources.forEach((source, index) => {
-        if (source) stage?.setTexture(index, source);
+        if (source) upload(index, source);
       });
       render();
       wake();

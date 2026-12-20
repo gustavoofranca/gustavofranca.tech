@@ -1,24 +1,30 @@
-// Tira a cena presa da seção e deixa a lista de projetos valendo. Tirar a faixa de
-// rolagem encurta a página: se o visitante já passou dela, a página seria puxada para
-// cima; aqui o que ele está vendo fica onde estava. Se ele estava dentro da cena, a
-// seção sobe ao topo da tela, já como lista.
-export function flatten(section: HTMLElement) {
-  if (section.hasAttribute("data-carousel-flat")) return;
+// Mudar o layout da seção (tirar a cena presa, ligar o movimento reduzido) encurta ou
+// alonga a página. `holdView` anota onde o visitante está e devolve a função que, depois
+// da mudança, o põe no mesmo lugar: quem já passou da seção continua vendo o mesmo
+// trecho; quem estava dentro da cena vê o começo da seção.
+export function holdView(section: HTMLElement): () => void {
   const after = document.getElementById("depois-dos-projetos");
   const before = after?.getBoundingClientRect().top ?? 0;
-  const sectionTop = section.getBoundingClientRect().top;
-  const sectionBottom = section.getBoundingClientRect().bottom;
+  const { top, bottom } = section.getBoundingClientRect();
+  return () => {
+    if (!after || top >= 0) return;
+    if (bottom <= 0) {
+      const moved = after.getBoundingClientRect().top - before;
+      if (moved !== 0) scrollBy({ top: moved, behavior: "instant" });
+    } else {
+      scrollBy({
+        top: section.getBoundingClientRect().top,
+        behavior: "instant",
+      });
+    }
+  };
+}
 
+// Tira a cena presa da seção e deixa a lista de projetos valendo.
+export function flatten(section: HTMLElement) {
+  if (section.hasAttribute("data-carousel-flat")) return;
+  const restore = holdView(section);
   section.removeAttribute("data-carousel-state");
   section.setAttribute("data-carousel-flat", "");
-  if (!after || sectionTop >= 0) return;
-
-  if (sectionBottom <= 0) {
-    // Passou da seção: compensa o quanto o que vem depois subiu.
-    const moved = after.getBoundingClientRect().top - before;
-    if (moved !== 0) scrollBy({ top: moved, behavior: "instant" });
-  } else {
-    // Estava dentro da faixa: mostra o começo da lista.
-    scrollBy({ top: section.getBoundingClientRect().top, behavior: "instant" });
-  }
+  restore();
 }
