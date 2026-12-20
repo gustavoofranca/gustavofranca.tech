@@ -278,6 +278,9 @@
    tela baixa) a seção ganha uma altura própria em vez de 100svh. */
 .work[data-carousel-state="on"] {
   --name-size: clamp(1.25rem, 2.2vw, 2.2rem);
+  /* Largura do texto: a da capa, mas nunca estreita demais quando a tela é baixa e a capa
+     encolhe. */
+  --iw: min(max(var(--cw), 38rem), calc(100% - 2 * var(--pad)));
 
   .work-pin {
     display: block;
@@ -336,7 +339,7 @@
     top: calc(var(--ct) + var(--ch) + 1.25rem);
     left: 50%;
     display: block;
-    width: min(var(--cw), calc(100% - 2 * var(--pad)));
+    width: var(--iw);
     translate: -50% 0;
     pointer-events: none;
   }
@@ -404,7 +407,7 @@
     top: calc(
       var(--ct) + var(--ch) + 1.25rem + 2.2 * var(--name-size) + 0.5rem
     );
-    left: max(var(--pad), calc(50% - var(--cw) / 2));
+    left: calc(50% - var(--iw) / 2);
     display: grid;
     grid-template-areas:
       "count count"

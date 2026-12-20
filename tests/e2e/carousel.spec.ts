@@ -292,15 +292,22 @@ const sceneBox = (page: Page) =>
 // Tira capturas até duas seguidas saírem iguais: a mola assentou.
 async function settled(page: Page) {
   let previous: Buffer = Buffer.alloc(0);
+  const box = await sceneBox(page);
+  const clip = {
+    x: Math.round(box.left + box.width / 2 - box.cw / 2),
+    y: Math.round(box.top + box.ct),
+    width: Math.round(box.cw),
+    height: Math.round(box.ch),
+  };
   await expect
     .poll(
       async () => {
-        const shot = await page.screenshot();
+        const shot = await page.screenshot({ clip });
         const same = shot.equals(previous);
         previous = shot;
         return same;
       },
-      { timeout: 15_000 },
+      { timeout: 45_000 },
     )
     .toBe(true);
 }
@@ -330,6 +337,9 @@ const near = (a: number[], b: number[], tolerance = 10) =>
 const ACCENT = [208, 12, 80];
 
 test.describe("cena curva", () => {
+  // Sem placa de vídeo, o celular (resolução 2x) é lento: mais tempo, mesmas esperas.
+  test.beforeEach(() => test.slow());
+
   test("a rolagem passa pelos cinco e solta a página", async ({ page }) => {
     // Sem placa de vídeo cada quadro custa caro: são umas vinte rodadas de rolagem.
     test.setTimeout(180_000);
