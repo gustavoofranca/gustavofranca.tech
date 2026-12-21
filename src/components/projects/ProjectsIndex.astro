@@ -83,19 +83,23 @@ const stacks = [...names]
      opacity, e só sem movimento reduzido (o conteúdo fica inteiro à vista).
      https://developer.mozilla.org/en-US/docs/Web/CSS/:has */
   @media (prefers-reduced-motion: no-preference) {
+    /* Atraso só na volta a 1 (regra base); ao apagar, 0. Sem ele, passar o mouse de um
+       cartão ao vizinho, pelo vão entre eles, fazia a lista piscar. */
     .project-grid > li {
-      transition: opacity var(--duration-base) var(--ease-out-expo);
+      transition: opacity var(--duration-base) var(--ease-out-expo) 100ms;
     }
 
     /* :has() não aninha em :has(): o link em foco vale em qualquer lugar do li. */
     .project-grid:has(> li:not([hidden]) :global(a:focus-visible))
       > li:not(:has(:global(a:focus-visible))) {
+      transition-delay: 0ms;
       opacity: 0.45;
     }
 
     @media (hover: hover) and (pointer: fine) {
       .project-grid:has(> li:not([hidden]) :global(.project-card:hover))
         > li:not(:has(:global(.project-card:hover))) {
+        transition-delay: 0ms;
         opacity: 0.45;
       }
     }

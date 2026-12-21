@@ -246,6 +246,10 @@
 @media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
   html[data-js]
     .work[data-count]:not([data-count="1"]):not([data-carousel-flat]) {
+    /* Linha do tempo da seção presa: a barra de leitura (ReadingProgress) some com ela. */
+    view-timeline-name: --work-pinned;
+    view-timeline-axis: block;
+
     .work-pin {
       position: sticky;
       top: 0;

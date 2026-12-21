@@ -259,3 +259,17 @@ for (const [path, title, manifestoTitle] of [
     expect(text.split(" ").length).toBe(words);
   });
 }
+
+for (const path of ["/", "/en"]) {
+  test(`${path}: a faixa de números do Lumina mostra 3 itens`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const items = page.getByTestId("lumina-metric");
+    await expect(items).toHaveCount(3);
+    await expect(page.getByTestId("lumina-metrics").locator("dd")).toHaveCount(
+      3,
+    );
+    await expect(page.locator("main")).not.toContainText("TODO(gustavo)");
+  });
+}
