@@ -226,3 +226,45 @@ for (const width of [360, 768, 1280, 1920]) {
     ).toBe(true);
   });
 }
+
+// "Como eu trabalho" e a frase-manifesto (rascunhos do about.json).
+for (const [path, title, manifestoTitle] of [
+  ["/", "Como eu trabalho", "Manifesto"],
+  ["/en/", "How I work", "Manifesto"],
+] as const) {
+  test(`home ${path}: Como eu trabalho tem quatro princípios`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: title });
+    await expect(
+      section.getByRole("heading", { level: 2, name: title }),
+    ).toBeVisible();
+    await expect(section.getByTestId("principle")).toHaveCount(4);
+  });
+
+  test(`home ${path}: o manifesto aparece uma vez para o leitor de tela`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: manifestoTitle });
+    await expect(
+      section.getByRole("heading", { level: 2, name: manifestoTitle }),
+    ).toHaveCount(1);
+    const phrase = section.getByTestId("manifesto");
+    const visible = (await phrase.innerText()).replace(/\s+/g, " ").trim();
+    const lit = await phrase
+      .locator(".manifesto-lit")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("aria-hidden")));
+    expect(lit.length).toBeGreaterThan(3);
+    expect(lit.every((v) => v === "true")).toBe(true);
+    // Sem as camadas rubi (aria-hidden), sobra a frase uma só vez.
+    const accessible = await phrase.evaluate((el) => {
+      const clone = el.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll("[aria-hidden=true]").forEach((n) => n.remove());
+      return (clone.textContent ?? "").replace(/\s+/g, " ").trim();
+    });
+    expect(accessible.split(" ").length).toBe(lit.length);
+    expect(visible.length).toBeGreaterThan(0);
+  });
+}

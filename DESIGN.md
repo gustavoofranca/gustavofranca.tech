@@ -43,9 +43,11 @@ Visual branco: fundo branco, letra preta, rubi `#D00C50`, nome gigante no topo e
 1. **Topo:** nome completo no `h1` (leitor de tela e busca); "Gustavo" gigante é a parte visual, cruzando o bloco rubi. Com mouse, o bloco segue o ponteiro e as letras sob ele alargam e ficam brancas. A primeira pintura já sai completa em HTML e CSS. Selo "disponível para oportunidades" em texto simples. Botões "Ver projetos" (`#projetos`) e "Falar comigo". O bloco recebe a foto quando houver arquivo em `src/assets/`; sem ele, é liso.
 2. **Carrossel de projetos** (`ProjectCarousel.astro`, `src/scripts/carousel/`): lê todos os projetos de `src/content/projects/` na ordem de `order`. A base é a lista real de projetos em HTML (link, texto, imagem, rolando na horizontal). Com WebGL 2 em GPU de verdade, a cena curva entra por cima, presa com `position: sticky`, e a rolagem normal gira o carrossel (meia tela por projeto, no máximo 300 svh, uma parada por projeto). Vidro canelado nas bordas; o projeto do centro fica sempre limpo. Também: arrastar, setas do teclado, botões, clique no vizinho, link "Pular projetos". Um projeto: sem setas. Dois: para nas pontas. Três ou mais: dá a volta. Só o centro e os vizinhos baixam imagem. Sem WebGL, sem GPU (renderizador por software) ou qualquer falha: `data-carousel-flat`, a seção não prende e a lista continua. Movimento reduzido e tela baixa demais são decididos pelo CSS (`carousel.css`, `prefers-reduced-motion: no-preference and min-height: 540px`): a lista continua valendo; com GPU e movimento reduzido a cena liga, só não prende. Teto do chunk: 6 KB gzip (`npm run budget`).
 3. **Por dentro do Lumina:** bloco preto (`.on-ink`), de ponta a ponta, com as camadas em 3D (ADR 0006). É o único bloco escuro.
-4. **Stack:** linhas largas numeradas, sem cartão (ver abaixo).
-5. **Trajetória:** as três experiências mais recentes, em linhas com a linha do tempo.
-6. **Contato:** faixa rubi (`.on-accent`) com "Falar comigo", e-mail e "França" gigante.
+4. **Como eu trabalho:** quatro princípios em linhas largas numeradas 01–04, no padrão da Stack, sem cartão (`about.json` › `principles`).
+5. **Stack:** linhas largas numeradas, sem cartão (ver abaixo).
+6. **Trajetória:** as três experiências mais recentes, em linhas com a linha do tempo.
+7. **Frase-manifesto:** uma frase em letra grande (`about.json` › `manifesto`), na escala dos títulos de seção, com palavras que acendem em rubi com a rolagem.
+8. **Contato:** faixa rubi (`.on-accent`) com "Falar comigo", e-mail e "França" gigante.
 
 ## Outras páginas
 
@@ -95,6 +97,7 @@ Componente único, `StackSection.astro`, na home e no Sobre/About.
 | Sublinhado do menu      | Cabeçalho                       | `::after` de 1 px em `accent`, `scale-x` 0 → 1, 250 ms; sempre cheio na página atual (`aria-current`)                                             | Aparece sem transição / só a página atual            |
 | Zoom da capa            | Linha de projeto (`/projetos`)  | `scale` 1,03 na capa dentro de moldura com `overflow: hidden`, 250 ms; também no foco                                                             | Sem zoom / sem zoom                                  |
 | Linha do tempo acende   | Mini trajetória (home) e Sobre  | Linha `accent` cresce com `scaleY` (`animation-timeline: view()`); cada ponto acende (`opacity`)                                                  | Desenho de sempre / igual                            |
+| Frase-manifesto         | Home, antes do Contato          | Cada palavra tem camada rubi `aria-hidden` sobre o texto `muted`; `opacity` 0 → 1 com a `view()` da palavra (`entry 100% cover 45%`)              | Frase inteira em `fg`, sem camada                    |
 | Barra de leitura        | Estudos de caso e home          | 4 px no topo, `accent`, `scaleX` com `scroll(root)`                                                                                               | Não aparece                                          |
 | Foco na lista           | Lista de projetos (`/projetos`) | Com mouse sobre um cartão ou link em foco por teclado, os outros apagam para `opacity` 0,45; itens escondidos pelo filtro não contam              | Não apaga                                            |
 | Camadas do Lumina       | "Por dentro do Lumina"          | Quatro placas 3D abrem com `animation-timeline` da cena, só `transform` (ADR 0006)                                                                | Abertas e paradas                                    |

@@ -65,6 +65,7 @@ const en = {
   },
   sections: {
     howIWork: "How I work",
+    manifesto: "Manifesto",
     insideLumina: "Inside Lumina",
     timeline: "Timeline",
     allProjects: "Projects",

@@ -594,3 +594,30 @@ test.describe("camadas do Lumina", () => {
     });
   }
 });
+
+test.describe("frase-manifesto", () => {
+  test.describe("movimento normal", () => {
+    test.use({ reducedMotion: "no-preference" });
+    test("a camada rubi acende por palavra com a rolagem", async ({ page }) => {
+      await page.goto("/");
+      expect(await animationOf(page, ".manifesto-lit")).toBe("manifesto-light");
+    });
+  });
+
+  test.describe("movimento reduzido", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("a camada some e a frase fica inteira em --fg", async ({ page }) => {
+      await page.goto("/");
+      expect(await animationOf(page, ".manifesto-lit")).toBe("none");
+      const lit = page.locator(".manifesto-lit").first();
+      await expect(lit).toBeHidden();
+      const phrase = page.getByTestId("manifesto");
+      await phrase.scrollIntoViewIfNeeded();
+      await expect(phrase).toBeVisible();
+      await expect(phrase.locator(".manifesto-word").first()).toHaveCSS(
+        "color",
+        await page.evaluate(() => getComputedStyle(document.body).color),
+      );
+    });
+  });
+});

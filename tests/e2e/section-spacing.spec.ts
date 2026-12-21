@@ -39,18 +39,21 @@ for (const [locale, home, about] of [
   ["pt", "/", "/sobre"],
   ["en", "/en/", "/en/about"],
 ] as const) {
-  test(`${locale}: depois do bloco preto o título da stack tem o respiro inteiro`, async ({
+  test(`${locale}: depois do bloco preto o título de "Como eu trabalho" tem o respiro inteiro`, async ({
     page,
   }) => {
     await page.goto(home);
     const unit = await sectionY(page);
     expect(unit).toBeGreaterThan(0);
     const ink = await box(page, "section.on-ink");
-    const title = await box(page, "#stack-title");
+    const title = await box(page, "#how-i-work-title");
     const gap = title.y - (ink.y + ink.height);
     expect(gap).toBeGreaterThan(0);
     expect(gap).toBeGreaterThanOrEqual(unit - TOLERANCE);
-    expect(await padding(page, "section#stack", "Top")).toBeCloseTo(unit, 0);
+    expect(await padding(page, "section#como-eu-trabalho", "Top")).toBeCloseTo(
+      unit,
+      0,
+    );
   });
 
   test(`${locale}: home, entre a stack e a trajetória (brancas) o espaço é um só`, async ({

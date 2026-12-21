@@ -68,6 +68,7 @@ const pt = {
   },
   sections: {
     howIWork: "Como eu trabalho",
+    manifesto: "Manifesto",
     insideLumina: "Por dentro do Lumina",
     timeline: "Trajetória",
     allProjects: "Projetos",
