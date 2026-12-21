@@ -74,10 +74,17 @@ test.describe("todas as rotas", () => {
       ).toEqual([]);
 
       await page.setViewportSize({ width: 360, height: 740 });
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
+      // Tamanhos em unidades de container (cqw) só se recalculam no quadro seguinte à
+      // mudança de janela: lido na mesma tarefa do setViewportSize, o estouro é o do layout
+      // de 1280 px. O visitante sempre tem esse quadro; o poll espera por ele e continua
+      // reprovando se o estouro for de verdade (dura os 5 s).
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth - window.innerWidth,
+          ),
+        )
+        .toBeLessThanOrEqual(0);
     });
   }
 });
