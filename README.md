@@ -27,28 +27,30 @@ O pre-commit (lefthook) exige o [gitleaks](https://github.com/gitleaks/gitleaks)
 
 ## Comandos
 
-| Comando                | O que faz                                                                                       |
-| ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `npm run dev`          | Servidor de desenvolvimento em `http://localhost:4321`                                          |
-| `npm run build`        | Gera `dist/` (antes, lista os `TODO(gustavo)`; com `CONTENT_STRICT=true` falha se sobrar algum) |
-| `npm run preview`      | Serve o build (servidor Node do adapter)                                                        |
-| `npm run check`        | `astro check` + `tsc`                                                                           |
-| `npm run lint`         | ESLint + `prettier --check`                                                                     |
-| `npm run test`         | Vitest                                                                                          |
-| `npm run test:e2e`     | Playwright contra o build de produção (inclui a varredura de acessibilidade)                    |
-| `npm run audit:dist`   | Confere a CSP de cada HTML de `dist/client` (depois do build)                                   |
-| `npm run audit:fonts`  | Confere se as fontes publicadas têm glifo para todo caractere do build (depois do build)        |
-| `npm run fonts:subset` | Gera de novo os subconjuntos das fontes em `src/assets/fonts/` (só ao mudar caractere ou peso)  |
-| `npm run budget`       | JS da home, gzip, limite de 80 KB (depois do build)                                             |
-| `npm run lhci`         | Lighthouse CI em quatro páginas, com o orçamento (depois do build)                              |
-| `npm run audit:deps`   | `npm audit` em duas camadas (ver Segurança)                                                     |
+| Comando                  | O que faz                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`            | Servidor de desenvolvimento em `http://localhost:4321`                                                                          |
+| `npm run build`          | Gera `dist/` (antes, lista os `TODO(gustavo)`; com `CONTENT_STRICT=true` falha se sobrar algum)                                 |
+| `npm run preview`        | Serve o build (servidor Node do adapter)                                                                                        |
+| `npm run check`          | `astro check` + `tsc`                                                                                                           |
+| `npm run lint`           | ESLint + `prettier --check`                                                                                                     |
+| `npm run test`           | Vitest                                                                                                                          |
+| `npm run test:e2e`       | Playwright contra o build de produção (inclui a varredura de acessibilidade)                                                    |
+| `npm run audit:dist`     | Confere a CSP de cada HTML de `dist/client` (depois do build)                                                                   |
+| `npm run audit:fonts`    | Confere se as fontes publicadas têm glifo para todo caractere do build (depois do build)                                        |
+| `npm run fonts:subset`   | Gera de novo os subconjuntos das fontes em `src/assets/fonts/` (só ao mudar caractere ou peso)                                  |
+| `npm run budget`         | JS da home, gzip, limite de 80 KB (depois do build)                                                                             |
+| `npm run lhci`           | Lighthouse CI em quatro páginas, com o orçamento (depois do build)                                                              |
+| `npm run covers`         | Gera `src/assets/projects/<slug>/cover.png` (1440x900) a partir de `scripts/covers/<slug>.html`; rode ao mudar uma capa de arte |
+| `npm run covers:capture` | Captura as telas públicas do Conexão Metodista pela rede (`scripts/covers/assets/`); manual, fora do CI                         |
+| `npm run audit:deps`     | `npm audit` em duas camadas (ver Segurança)                                                                                     |
 
 Verificação completa antes de commitar: `check`, `lint`, `test`, `build`, `audit:dist`, `audit:fonts`, `budget`, `test:e2e`, `lhci`. O CI (`.github/workflows/ci.yml`) roda a mesma sequência e o `audit:deps`.
 
 ## Como adicionar um projeto
 
 1. Escolha o slug (vira a URL: `/projetos/<slug>` e `/en/projects/<slug>`).
-2. Coloque os prints em `src/assets/projects/<slug>/`: `cover.png` (16:10, aparece no cartão e no topo do estudo de caso) e o que mais o estudo usar (diagrama em SVG, print de celular).
+2. Coloque os prints em `src/assets/projects/<slug>/`: `cover.png` (16:10, aparece no cartão e no topo do estudo de caso) e o que mais o estudo usar (diagrama em SVG, print de celular). Sem print real, a capa de arte sai de `scripts/covers/<slug>.html` com `npm run covers`.
 3. Crie `src/content/projects/<slug>.pt.mdx` copiando o frontmatter de um projeto existente (`lumina.pt.mdx`). Campos validados em `src/content.config.ts`:
    - `title`, `summary` (até 160 caracteres), `locale: pt`;
    - `kind` (`web`, `api`, `mobile`), `role` (`solo` ou `team`) e `roleNote` opcional;
@@ -56,7 +58,8 @@ Verificação completa antes de commitar: `check`, `lint`, `test`, `build`, `aud
    - `stack`: ids que existem em `src/content/stack.json` (id desconhecido derruba o build);
    - `status` (`live` mostra o selo "no ar", `offline`, `archived`);
    - `featured` (no máximo 3 por idioma aparecem na home) e `order` (posição na lista);
-   - `links.demo` e `links.repo` (lista), ambos opcionais e validados como URL;
+   - `links.app` (sistema em produção, botão "Acessar o app", mostrado antes dos outros), `links.demo` e `links.repo`, todos opcionais e validados como URL;
+   - `metrics` e `metricsTodo` opcionais (números em destaque; hoje só o Lumina, e o `metricsTodo` leva o TODO do gate de produção);
    - `cover` (caminho relativo para o print) e `coverAlt` (descreve o que aparece na imagem).
 4. Escreva o corpo na ordem fixa de `.claude/rules/conteudo.md`: contexto, meu papel, arquitetura (com o porquê), desafios, resultado, o que faria diferente. Nada sobre o Gustavo é inventado: o que faltar vira `TODO(gustavo): <o que falta>`.
 5. Crie `<slug>.en.mdx` com o mesmo frontmatter (`locale: en`) e o texto traduzido. O build exige o par PT/EN.
