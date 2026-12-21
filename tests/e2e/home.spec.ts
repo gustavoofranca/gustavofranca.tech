@@ -252,19 +252,10 @@ for (const [path, title, manifestoTitle] of [
       section.getByRole("heading", { level: 2, name: manifestoTitle }),
     ).toHaveCount(1);
     const phrase = section.getByTestId("manifesto");
-    const visible = (await phrase.innerText()).replace(/\s+/g, " ").trim();
-    const lit = await phrase
-      .locator(".manifesto-lit")
-      .evaluateAll((els) => els.map((e) => e.getAttribute("aria-hidden")));
-    expect(lit.length).toBeGreaterThan(3);
-    expect(lit.every((v) => v === "true")).toBe(true);
-    // Sem as camadas rubi (aria-hidden), sobra a frase uma só vez.
-    const accessible = await phrase.evaluate((el) => {
-      const clone = el.cloneNode(true) as HTMLElement;
-      clone.querySelectorAll("[aria-hidden=true]").forEach((n) => n.remove());
-      return (clone.textContent ?? "").replace(/\s+/g, " ").trim();
-    });
-    expect(accessible.split(" ").length).toBe(lit.length);
-    expect(visible.length).toBeGreaterThan(0);
+    // innerText sem tirar nada: a frase aparece uma única vez (cópia e Ctrl+F).
+    const text = (await phrase.innerText()).replace(/\s+/g, " ").trim();
+    const words = await phrase.locator(".manifesto-word").count();
+    expect(words).toBeGreaterThan(3);
+    expect(text.split(" ").length).toBe(words);
   });
 }

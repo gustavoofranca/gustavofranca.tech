@@ -600,7 +600,9 @@ test.describe("frase-manifesto", () => {
     test.use({ reducedMotion: "no-preference" });
     test("a camada rubi acende por palavra com a rolagem", async ({ page }) => {
       await page.goto("/");
-      expect(await animationOf(page, ".manifesto-lit")).toBe("manifesto-light");
+      expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
+        "manifesto-light",
+      );
     });
   });
 
@@ -608,9 +610,18 @@ test.describe("frase-manifesto", () => {
     test.use({ reducedMotion: "reduce" });
     test("a camada some e a frase fica inteira em --fg", async ({ page }) => {
       await page.goto("/");
-      expect(await animationOf(page, ".manifesto-lit")).toBe("none");
-      const lit = page.locator(".manifesto-lit").first();
-      await expect(lit).toBeHidden();
+      expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
+        "none",
+      );
+      expect(
+        await page.evaluate(
+          () =>
+            getComputedStyle(
+              document.querySelector(".manifesto-word")!,
+              "::after",
+            ).content,
+        ),
+      ).toBe("none");
       const phrase = page.getByTestId("manifesto");
       await phrase.scrollIntoViewIfNeeded();
       await expect(phrase).toBeVisible();
