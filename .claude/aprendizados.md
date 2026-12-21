@@ -8,6 +8,8 @@ Registro da regra dos 3 (ver `.claude/rules/erros-recorrentes.md`). Uma linha po
 |---|---|---|
 | Contar pendências com saída cortada (`grep ... \| head`) e afirmar o total | 1 | 2026-11-10: disse ao Gustavo que eram 9 `TODO(gustavo)`; o `scripts/content-todos.mjs` mostrou mais 22 nos estudos de caso. Contar pelo script oficial, nunca por lista truncada |
 | Enviar mudança no CI sem conferir o que difere no Linux do runner | 1 | 2026-12-16: a troca do navegador do Lighthouse passou no Windows e quebrou no Ubuntu (nenhum relatório gerado; causa provável: sandbox do Chrome). |
+| Aumentar alvo/tamanho de elemento posicionado (`bottom`/`absolute`) sem compensar a posição | 1 | 2026-12-21: `.work-all` foi de 2rem a 2,5rem na tela baixa e passou a cobrir os links do projeto (CI do 2221f20, teste 800 × 540). Ao crescer um elemento ancorado embaixo, conferir o que fica acima dele |
+| Encerrar a vez com pergunta e parar, quando o Gustavo já autorizou decidir pela recomendada | 1 | 2026-12-21: terminei com "Começo a proposta?" e o trabalho ficou parado ~5 h. Com autonomia dada, seguir pela recomendada e só registrar a decisão |
 
 ## Promovidas
 
