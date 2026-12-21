@@ -98,7 +98,9 @@
      encolhida de uma vez) o Chrome ainda desenha títulos em vw e placas com o tamanho da
      largura anterior, e a página estoura 15 a 31 px por um quadro: aparecia uma barra
      lateral. `clip` (diferente de `hidden`) não cria rolagem nem quebra o `sticky`. O
-     scrollWidth continua acusando estouro de verdade: a11y-and-layout.spec.ts mede ele. */
+     scrollWidth continua acusando estouro de verdade: a11y-and-layout.spec.ts mede ele.
+     Não ponha `overflow` no `html` junto: com ele a regra do body deixa de propagar para a
+     viewport e muda o comportamento. */
   body {
     overflow-x: clip;
   }

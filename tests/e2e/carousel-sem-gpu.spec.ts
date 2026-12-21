@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { projectsOf } from "./helpers/projects";
+import { drawsBySoftware } from "./helpers/renderer";
 
 // Sem o helper do carousel.spec.ts: o navegador do teste recusa contexto WebGL que pede
 // `failIfMajorPerformanceCaveat` (é o que faz um navegador sem placa de vídeo). O produto
@@ -52,17 +53,8 @@ test("renderizador por software (SwiftShader) aceito pelo navegador: lista, faix
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  const renderer = await page.evaluate(() => {
-    const gl = document
-      .createElement("canvas")
-      .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    return gl && info
-      ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
-      : "";
-  });
   test.skip(
-    !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer),
+    !(await drawsBySoftware(page)),
     "este navegador tem placa de vídeo de verdade",
   );
   const section = page.locator("[data-carousel]");
@@ -91,6 +83,10 @@ test("rolar antes do navegador ficar livre também não liga a cena por software
         scrollY,
     );
   });
+  test.skip(
+    !(await drawsBySoftware(page)),
+    "este navegador tem placa de vídeo de verdade",
+  );
   const section = page.locator("[data-carousel]");
   await expect(section).toHaveAttribute("data-carousel-flat", "");
   await page.waitForTimeout(1500);

@@ -69,23 +69,28 @@ function boot(section: HTMLElement) {
 }
 
 function webgl2Works(): boolean {
+  let gl: WebGL2RenderingContext | null = null;
   try {
-    const gl = document
+    gl = document
       .createElement("canvas")
       .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
     if (!gl) return false;
     // `failIfMajorPerformanceCaveat` nem sempre recusa o desenho por software: o Chrome sem
     // placa de vídeo (headless, máquina virtual, CI) aceita o SwiftShader e a cena sairia
     // com quadros de 60 a 280 ms, travando a thread. O nome do renderizador denuncia.
+    // Sem `WEBGL_debug_renderer_info` (Firefox com resistFingerprinting e alguns Safari) o
+    // nome vem vazio e só o `failIfMajorPerformanceCaveat` protege.
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     const renderer = info
       ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
       : "";
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
     return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(
       renderer,
     );
   } catch {
     return false;
+  } finally {
+    // Também quando getParameter lança: o contexto de teste não fica ocupando a placa.
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   }
 }

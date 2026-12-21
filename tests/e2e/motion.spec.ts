@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { drawsBySoftware } from "./helpers/renderer";
 
 // Movimento e interação (docs/adr/0004-movimento-e-interacao.md). O reset global de
 // movimento reduzido não alcança scroll-driven nem view transitions:
@@ -479,12 +480,15 @@ test.describe("camadas do Lumina", () => {
       test("abrem ao rolar e fecham ao voltar", async ({ page }) => {
         await page.emulateMedia({ reducedMotion: "no-preference" });
         await page.goto("/");
-        // A home vira lista (sem placa de vídeo) logo depois do load; esperar isso evita que a
-        // altura da página mude no meio da medição.
-        await expect(page.locator("[data-carousel]")).toHaveAttribute(
-          "data-carousel-flat",
-          "",
-        );
+        // Sem placa de vídeo (desenho por software) a home vira lista logo depois do load;
+        // esperar isso evita que a altura da página mude no meio da medição. Com placa, a
+        // cena fica e não há o que esperar.
+        if (await drawsBySoftware(page)) {
+          await expect(page.locator("[data-carousel]")).toHaveAttribute(
+            "data-carousel-flat",
+            "",
+          );
+        }
         // Fechada: 1,5 nível x 0,4 rem entre placas.
         await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
         await expect.poll(() => liftAt(page, 0.5)).toBeCloseTo(open, 0);
