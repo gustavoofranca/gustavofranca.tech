@@ -1,7 +1,7 @@
 # 0005. Capa no estudo de caso, resposta ao clique e confirmação de envio
 
 - **Data:** 2026-12-13
-- **Status:** aceita
+- **Status:** aceita. Nota (ADR 0007): o cartão de projeto virou linha (`ProjectRow`); a transição da capa vale em `/projetos` → estudo de caso e não existe no carrossel da home, onde a imagem está dentro do WebGL.
 
 ## Contexto
 

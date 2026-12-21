@@ -6,6 +6,7 @@ import Shell from "@/components/Shell.astro";
 import type { Locale } from "@/i18n/locales";
 import { getProjects, projectSlug } from "@/lib/content";
 import { t } from "@/lib/i18n";
+import textFont from "@/assets/fonts/archivo-latin-wght-400-800.woff2?url";
 import nameFont from "@/assets/fonts/archivo-nome-wdth-62-125.woff2?url";
 import "@/styles/global.css";
 
@@ -17,7 +18,9 @@ interface Props {
   ogImage?: string;
   jsonLd?: object[];
   noindex?: boolean;
-  // Só a home usa a fonte do nome (o h1): pré-carregar nas outras páginas seria banda perdida.
+  // Só a home pré-carrega as duas fontes (nome e texto): sem isso o texto só pedia a fonte
+  // depois do CSS e o LCP simulado da home ficava em 1509 ms (limite 1500); com o preload
+  // fica em ~1430 ms. Nas outras páginas seria banda perdida (ADR 0007).
   preloadNameFont?: boolean;
   // A 404 monta o próprio cabeçalho e rodapé nos dois idiomas.
   shell?: boolean;
@@ -40,13 +43,22 @@ const paletteProjects = shell
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {preloadNameFont && (
-      <link
-        rel="preload"
-        as="font"
-        type="font/woff2"
-        href={nameFont}
-        crossorigin=""
-      />
+      <>
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href={nameFont}
+          crossorigin=""
+        />
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href={textFont}
+          crossorigin=""
+        />
+      </>
     )}
     <Seo locale={locale} {...seo} />
   </head>

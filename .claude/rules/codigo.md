@@ -19,7 +19,7 @@ paths:
 - Componentes em `PascalCase.astro` / `PascalCase.tsx`; funções e arquivos de `lib/` em `camelCase.ts`; rotas seguem a URL (`projetos/[slug].astro`).
 
 ## Astro primeiro, React só para interação
-- Componente novo é `.astro` por padrão. Vira React (`src/components/islands/`) só se tiver estado ou evento no navegador: terminal do hero, paleta ⌘K, formulário, seletor de tema/idioma.
+- Componente novo é `.astro` por padrão. Vira React (`src/components/islands/`) só se tiver estado ou evento no navegador: paleta ⌘K e formulário.
 - Hidratação explícita e a mais tardia possível: `client:visible` > `client:idle` > `client:load` (este último só com justificativa no comentário). Nunca `client:only` sem fallback de conteúdo.
 - Toda página é pré-renderizada. A única rota de servidor é `src/pages/api/contato.ts` (`export const prerender = false`).
 - Nada de busca de dados no navegador para conteúdo que existe no build.

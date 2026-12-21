@@ -1,6 +1,7 @@
 # 0003. Orçamento de performance: como medir e o que mudou para cumprir
 
 - **Data:** 2026-10-30
+- **Nota (2026-12-21, visual branco, ADR 0007):** as fontes agora são a Archivo em dois arquivos (texto em 400–800, 25,7 KB; nome com eixo de largura, 3,4 KB) e a JetBrains Mono só em código (27,4 KB, fora da home); a home tem teto de 52 KB de fonte. O carrossel em WebGL tem teto próprio de 6 KB gzip, conferido por `npm run budget`. O botão de tema e o `data-theme` não existem mais. Os números e a Inter abaixo são históricos.
 - **Status:** aceita. O LCP das quatro páginas passa desde os subconjuntos de fonte (ver Consequências), com pouca folga na home.
 
 ## Contexto

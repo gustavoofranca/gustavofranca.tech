@@ -13,7 +13,7 @@ Nenhuma tarefa está pronta sem rodar e ver passar: `npm run check`, `npm run li
 
 ## Testes
 - **Unit (Vitest):** toda função de `src/lib/` com TDD: teste falhando primeiro, depois o código.
-- **E2E (Playwright):** fluxos principais nos dois idiomas: home, lista e estudo de caso, ⌘K, troca de tema e idioma, formulário (SMTP falso), 404.
+- **E2E (Playwright):** fluxos principais nos dois idiomas: home, carrossel (com e sem GPU), lista e estudo de caso, ⌘K, troca de idioma, formulário (SMTP falso), 404.
 - **Acessibilidade:** `@axe-core/playwright` em todas as páginas; zero violações `serious`/`critical`.
 - Teste novo para todo bug corrigido (reproduz primeiro, depois corrige).
 - Sem `test.skip`/`only` no commit.
@@ -29,13 +29,13 @@ Nenhuma tarefa está pronta sem rodar e ver passar: `npm run check`, `npm run li
 | CLS | < 0,05 |
 
 - Imagem acima da dobra com `loading="eager"` e `fetchpriority="high"`; o resto lazy.
-- Sem WebGL na aurora (CSS); sem fonte de CDN externa.
+- WebGL só no carrossel da home, escrito à mão, baixado sob demanda, teto de 6 KB gzip (`npm run budget`); sem GPU, a lista simples vale. Fontes da home ≤ 52 KB; sem fonte de CDN externa.
 
 ## Acessibilidade (WCAG 2.2 AA)
 - HTML semântico (landmarks, um `h1` por página, hierarquia de títulos sem pular nível).
 - Tudo operável por teclado, na ordem visual; "Pular para o conteúdo" no topo.
-- Contraste AA nos **dois** temas (texto 4.5:1, componentes 3:1).
-- Terminal animado com `aria-hidden="true"`; o conteúdo real está no HTML ao lado.
+- Contraste AA (texto 4.5:1, componentes 3:1); o site tem um tema só. Rubi sobre preto só em forma ou texto grande.
+- Nome gigante e cena do carrossel com `aria-hidden="true"`; o conteúdo real (`h1`, lista de projetos) está no HTML. Nível da stack nunca só por cor.
 - Alvo de toque ≥ 24×24 px; `lang` correto por página; formulário com `label` e erro ligado ao campo (`aria-describedby`).
 
 ## SEO e compartilhamento

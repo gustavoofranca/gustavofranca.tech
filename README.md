@@ -1,12 +1,12 @@
 # Portfólio — gustavofranca.tech
 
-Portfólio de desenvolvedor do Gustavo Henrique França: home com hero em terminal, projetos com estudos de caso, página sobre, contato com formulário e paleta de comandos (⌘K). Bilíngue: PT na raiz, EN em `/en`.
+Portfólio de desenvolvedor do Gustavo Henrique França: home com nome gigante e carrossel curvo de projetos, projetos com estudos de caso, página sobre, contato com formulário e paleta de comandos (⌘K). Bilíngue: PT na raiz, EN em `/en`.
 
 ## Stack
 
 - **Astro 7** com saída estática: toda página é pré-renderizada. A única rota de servidor é `/api/contato`, atendida pelo `@astrojs/node` (standalone). [ADR 0001](docs/adr/0001-astro-com-ilhas-react.md)
 - **React 19** só nas ilhas com estado (paleta, formulário, filtro de projetos), hidratadas o mais tarde possível.
-- **Tailwind 4** com tokens em `src/styles/tokens.css` (dois temas). Identidade visual em [`DESIGN.md`](DESIGN.md).
+- **Tailwind 4** com tokens em `src/styles/tokens.css` (um tema só: branco, preto e rubi). Identidade visual em [`DESIGN.md`](DESIGN.md).
 - Conteúdo em coleções do Astro (MDX e JSON) com schema Zod em `src/content.config.ts`.
 - E-mail por SMTP (nodemailer), anti-spam com Cloudflare Turnstile, honeypot, tempo mínimo e limite por IP.
 - Testes: Vitest (unidade), Playwright + axe (e2e e acessibilidade), Lighthouse CI (orçamento).
@@ -69,7 +69,7 @@ Regras em [`.claude/rules/qualidade.md`](.claude/rules/qualidade.md); decisões 
 
 - **Acessibilidade:** `tests/e2e/a11y-and-layout.spec.ts` percorre todas as rotas PT e EN (e as duas 404) nos temas escuro e claro: axe sem violação séria ou crítica, exatamente um `h1` e nada de rolagem horizontal em 360 px.
 - **JS da home:** `npm run budget` soma o que a home carrega sem interação (scripts inline, módulos, ilhas e seus imports estáticos); `import()` dinâmico, como o corpo da paleta, fica de fora.
-- **Fontes:** Inter e JetBrains Mono saem de subconjuntos próprios em `src/assets/fonts/` (latim, pesos 400–600, só os recursos OpenType de forma), gerados por `npm run fonts:subset` a partir do `@fontsource-variable` e versionados com a licença OFL ao lado. Peso fora de 400–600 ou caractere novo fora do Latim-1 e da Pontuação Geral: ampliar `scripts/subset-fonts.mjs`, gerar de novo e ajustar o `font-weight` do `@font-face` em `global.css`. O `npm run audit:fonts` falha listando o caractere sem glifo. [ADR 0003](docs/adr/0003-orcamento-de-performance.md)
+- **Fontes:** Archivo (texto e nome, dois arquivos) e JetBrains Mono (só código) saem de subconjuntos próprios em `src/assets/fonts/` (latim, Archivo em 400–800, Mono em 400–600, só os recursos OpenType de forma), gerados por `npm run fonts:subset` a partir do `@fontsource-variable` e versionados com a licença OFL ao lado. Peso fora desses intervalos ou caractere novo fora do Latim-1 e da Pontuação Geral: ampliar `scripts/subset-fonts.mjs`, gerar de novo e ajustar o `font-weight` do `@font-face` em `global.css`. O `npm run audit:fonts` falha listando o caractere sem glifo. [ADR 0003](docs/adr/0003-orcamento-de-performance.md)
 - **Lighthouse:** `lighthouserc.json` mede `/`, `/projetos/lumina`, `/sobre` e `/contato` no perfil mobile padrão (4G simulado), mediana de 3 execuções, sobre `dist/client` servido com compressão (como o Caddy faz em produção).
 - **Lighthouse no Windows com antivírus:** o Kaspersky injeta um script em toda página aberta pelo `chrome.exe` e estraga a medição. Use o `chrome-headless-shell` do Playwright:
 

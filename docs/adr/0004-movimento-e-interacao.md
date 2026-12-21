@@ -1,7 +1,7 @@
 # 0004. Movimento e interação: CSS nativo, um script de 0,5 KB e cada efeito com o seu desligamento
 
 - **Data:** 2026-10-31
-- **Status:** aceita
+- **Status:** aceita. **Substituída em parte pelo ADR 0007 (visual branco):** saíram a aurora, o terminal, o pulso do selo, a luz do cartão e o tema escuro; ficam o sublinhado do menu, a barra de leitura, a linha do tempo, as camadas do Lumina, a transição entre páginas e o desligamento de cada efeito. Veja `DESIGN.md` › Movimento para a lista atual.
 
 ## Contexto
 
