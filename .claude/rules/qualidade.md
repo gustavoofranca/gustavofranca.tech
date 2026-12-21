@@ -16,7 +16,7 @@ Nenhuma tarefa está pronta sem rodar e ver passar: `npm run check`, `npm run li
 - **E2E (Playwright):** fluxos principais nos dois idiomas: home, carrossel (com e sem GPU), lista e estudo de caso, ⌘K, troca de idioma, formulário (SMTP falso), 404.
 - **Acessibilidade:** `@axe-core/playwright` em todas as páginas; zero violações `serious`/`critical`.
 - Teste novo para todo bug corrigido (reproduz primeiro, depois corrige).
-- Sem `test.skip`/`only` no commit.
+- Sem `test.skip`/`only` incondicional no commit; skip condicionado ao ambiente (ex.: GPU real) só com o motivo no texto.
 
 ## Orçamento de performance (falha o CI se estourar)
 | Métrica | Limite |

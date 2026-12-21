@@ -52,6 +52,12 @@
           {
             "maxNumericValue": 0.05
           }
+        ],
+        "resource-summary:font:size": [
+          "error",
+          {
+            "maxNumericValue": 53248
+          }
         ]
       }
     },

@@ -83,6 +83,7 @@ test.describe("404", () => {
     const res = await page.goto("/nao-existe");
     expect(res?.status()).toBe(404);
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+    await expect(page).toHaveTitle(/Página não encontrada/);
     await expect(
       page.getByRole("heading", { name: "Página não encontrada" }),
     ).toBeVisible();
@@ -98,6 +99,7 @@ test.describe("404", () => {
     const res = await page.goto("/en/nao-existe");
     expect(res?.status()).toBe(404);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveTitle(/Page not found/);
     await expect(
       page.getByRole("heading", { name: "Page not found" }),
     ).toBeVisible();

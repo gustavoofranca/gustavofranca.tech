@@ -301,3 +301,17 @@ for (const path of [...LIST_PATHS, ...CASE_PATHS]) {
     ).toEqual([]);
   });
 }
+
+// `.on-accent` fica em @layer base: o utilitário `hover-fine:bg-accent-strong` precisa vencê-lo.
+test("faixa Próximo projeto escurece com o mouse sobre ela", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "sem hover: o Pixel 7 emula toque, não mouse fino");
+  await page.goto("/projetos/lumina");
+  const band = page.getByRole("link", { name: /Próximo projeto/ });
+  await band.scrollIntoViewIfNeeded();
+  await expect(band).toHaveCSS("background-color", "rgb(208, 12, 80)");
+  await band.hover();
+  await expect(band).toHaveCSS("background-color", "rgb(144, 12, 62)");
+});

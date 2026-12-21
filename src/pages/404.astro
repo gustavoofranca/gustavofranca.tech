@@ -28,6 +28,7 @@ const linkClass =
       <div
         data-locale={locale}
         lang={locale === "pt" ? "pt-BR" : "en"}
+        data-title={text.notFound.title}
         hidden={locale !== "pt"}
         class="flex flex-1 flex-col"
       >
@@ -38,7 +39,10 @@ const linkClass =
               as="h1"
               label={text.notFound.title}
             />
-            <p class="mt-6 text-xl font-semibold break-words" data-path />
+            <p
+              class="mt-6 text-xl font-semibold break-words empty:hidden"
+              data-path
+            />
             <p class="mt-4 max-w-prose text-xl text-muted">
               {text.notFound.description}
             </p>

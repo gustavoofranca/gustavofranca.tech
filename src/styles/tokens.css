@@ -19,25 +19,29 @@
 }
 
 /* Blocos de cor própria: redefinem os tokens para tudo o que estiver dentro, então
-   texto, linha e foco já saem com o contraste certo. */
-.on-ink {
-  --bg: #000000;
-  --fg: #ffffff;
-  --muted: #b8b8c0;
-  --line: #3a3a40;
-  --focus: #ffffff;
-  background-color: var(--bg);
-  color: var(--fg);
-}
+   texto, linha e foco já saem com o contraste certo.
+   Em @layer base de propósito: fora de camada, estas regras venceriam qualquer utilitário
+   posto no mesmo elemento (ex.: hover-fine:bg-accent-strong na faixa .on-accent). */
+@layer base {
+  .on-ink {
+    --bg: #000000;
+    --fg: #ffffff;
+    --muted: #b8b8c0;
+    --line: #3a3a40;
+    --focus: #ffffff;
+    background-color: var(--bg);
+    color: var(--fg);
+  }
 
-.on-accent {
-  --bg: var(--accent);
-  --fg: #ffffff;
-  --muted: #ffffff;
-  --line: rgb(255 255 255 / 0.4);
-  --focus: #ffffff;
-  background-color: var(--bg);
-  color: var(--fg);
+  .on-accent {
+    --bg: var(--accent);
+    --fg: #ffffff;
+    --muted: #ffffff;
+    --line: rgb(255 255 255 / 0.4);
+    --focus: #ffffff;
+    background-color: var(--bg);
+    color: var(--fg);
+  }
 }
 
 /* `inline` faz as utilitárias apontarem para as variáveis acima, que mudam por bloco. */

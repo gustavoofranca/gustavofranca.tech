@@ -15,6 +15,7 @@ A direção visual está decidida: **visual branco** (branco, preto e rubi, nome
 - Token novo só com motivo, e registrado no `DESIGN.md`.
 
 ## Tailwind
+- CSS fora de camada vence qualquer utilitário: regra global nova vai em `@layer` (`.on-ink` e `.on-accent` estão em `@layer base`). Exceção justificada: `section-y + section-y` em `global.css`.
 - Classes utilitárias no markup; `@apply` só em estilos de conteúdo MDX (`prose`) e em casos raros justificados.
 - Ordem de classes pelo `prettier-plugin-tailwindcss`.
 - Classes condicionais com `clsx` + `tailwind-merge` (`cn()` em `src/lib/cn.ts`).

@@ -21,12 +21,12 @@ interface Props {
   // Só a home pré-carrega as duas fontes (nome e texto): sem isso o texto só pedia a fonte
   // depois do CSS e o LCP simulado da home ficava em 1509 ms (limite 1500); com o preload
   // fica em ~1430 ms. Nas outras páginas seria banda perdida (ADR 0007).
-  preloadNameFont?: boolean;
+  preloadFonts?: boolean;
   // A 404 monta o próprio cabeçalho e rodapé nos dois idiomas.
   shell?: boolean;
 }
 
-const { locale, shell = true, preloadNameFont = false, ...seo } = Astro.props;
+const { locale, shell = true, preloadFonts = false, ...seo } = Astro.props;
 const htmlLang = locale === "pt" ? "pt-BR" : "en";
 const paletteProjects = shell
   ? (await getProjects(locale)).map((project) => ({
@@ -42,7 +42,7 @@ const paletteProjects = shell
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {preloadNameFont && (
+    {preloadFonts && (
       <>
         <link
           rel="preload"

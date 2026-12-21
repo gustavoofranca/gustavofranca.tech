@@ -37,7 +37,9 @@
 }
 
 /* Duas seções brancas seguidas dividem o respiro: sem isto o espaço entre elas soma 16rem.
-   Seção de cor própria (.on-ink, .on-accent) fica de fora: depois dela o respiro continua. */
+   Seção de cor própria (.on-ink, .on-accent) fica de fora: depois dela o respiro continua.
+   Fica fora de camada de propósito (em @layer components o padding de `section-y`, em utilities,
+   voltaria a vencer). Efeito: aqui `pt-*` não vale numa `section-y` que segue outra. */
 .section-y:not(.on-ink, .on-accent) + .section-y:not(.on-ink, .on-accent) {
   padding-top: 0;
 }

@@ -3,6 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 // Respiro entre seções (global.css, `section-y`): entre duas seções brancas o espaço é um
 // só (a segunda perde o padding-top), e depois de um bloco de cor própria (preto do Lumina)
 // o respiro continua inteiro. Medido em 1280 px, nos dois idiomas.
+// O projeto mobile (Pixel 7) herdaria os mesmos 1280 px e repetiria a medida do chromium:
+// só o chromium roda este arquivo (o caso de 360 px abaixo cobre a tela estreita).
+test.skip(({ isMobile }) => isMobile, "mesma medida do projeto chromium");
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const TOLERANCE = 1.5;
@@ -82,5 +85,26 @@ for (const [locale, home, about] of [
     const s = await box(page, stack);
     expect(g.y - (a.y + a.height)).toBeCloseTo(0, 0);
     expect(s.y - (g.y + g.height)).toBeCloseTo(0, 0);
+  });
+}
+
+// Em uma coluna (< 640 px) o espaço entre Idiomas e Cursos é o `gap-y` da grade: uma unidade
+// de respiro, nem somada com padding de seção nem colada.
+for (const [locale, about] of [
+  ["pt", "/sobre"],
+  ["en", "/en/about"],
+] as const) {
+  test(`${locale}: sobre em 360 px, idiomas e cursos separados por um respiro só`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(about);
+    const unit = await sectionY(page);
+    const languages = await box(
+      page,
+      "section[aria-labelledby=languages-title]",
+    );
+    const courses = await box(page, "section[aria-labelledby=courses-title]");
+    expect(courses.y - (languages.y + languages.height)).toBeCloseTo(unit, 0);
   });
 }
