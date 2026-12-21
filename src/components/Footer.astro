@@ -23,6 +23,11 @@ const linkClass =
     </p>
     <ul class="flex items-center gap-4">
       <li>
+        <a href={routePath("now", locale)} class={linkClass}>
+          {dict.footer.now}
+        </a>
+      </li>
+      <li>
         <a href={routePath("privacy", locale)} class={linkClass}>
           {dict.footer.privacy}
         </a>

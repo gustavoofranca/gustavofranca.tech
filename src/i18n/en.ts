@@ -10,6 +10,8 @@ const en = {
       "Projects by Gustavo França with case studies: context, architecture, challenges and results.",
     aboutDescription:
       "Who Gustavo França is: education, background, languages and the stack he uses, with the projects that back up each technology.",
+    nowDescription:
+      "What Gustavo França is studying, building and reading right now.",
     contactDescription:
       "Get in touch with Gustavo França, full-stack developer: contact form, email and GitHub.",
     privacyDescription:

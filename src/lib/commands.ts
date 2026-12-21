@@ -50,6 +50,10 @@ export function buildCommands(
       "about",
       "stack",
     ]),
+    navigate("nav-now", dict.now.title, routePath("now", locale), [
+      "now",
+      "agora",
+    ]),
     navigate("nav-contact", dict.nav.contact, routePath("contact", locale), [
       "contact",
       "email",

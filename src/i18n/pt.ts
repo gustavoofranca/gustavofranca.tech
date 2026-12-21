@@ -11,6 +11,8 @@ const pt = {
       "Projetos de Gustavo França com estudo de caso: contexto, arquitetura, desafios e resultado.",
     aboutDescription:
       "Quem é Gustavo França: formação, trajetória, idiomas e a stack que usa, com os projetos que provam cada tecnologia.",
+    nowDescription:
+      "O que Gustavo França está estudando, construindo e lendo neste momento.",
     contactDescription:
       "Fale com Gustavo França, desenvolvedor full-stack: formulário de contato, e-mail e GitHub.",
     privacyDescription:
