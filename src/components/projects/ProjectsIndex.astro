@@ -39,7 +39,11 @@ const stacks = [...names]
     <p class="mt-6 max-w-[70ch] text-lg text-muted">{dict.projects.intro}</p>
   </header>
 
-  <section aria-label={dict.sections.allProjects} class="mt-12 md:mt-16">
+  <section aria-labelledby="projects-list-title" class="mt-12 md:mt-16">
+    {/* h2 só para leitor de tela: sem ele os títulos dos projetos (h3) pulariam do h1. */}
+    <h2 id="projects-list-title" class="sr-only">
+      {dict.sections.allProjects}
+    </h2>
     {/* Sem JS o filtro não funciona: some junto com os outros controles de JS. */}
     <div class="[html:not([data-js])_&]:hidden">
       <ProjectFilter

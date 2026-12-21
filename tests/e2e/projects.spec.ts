@@ -182,6 +182,40 @@ test("só projetos 'live' mostram o selo de no ar", async ({ page }) => {
   await expect(page.getByText("fora do ar", { exact: true })).toBeVisible();
 });
 
+// Hierarquia dos títulos: h1, h2 da lista, h3 dos projetos, h2 do arquivo (sem pulo).
+for (const [path, lista, arquivo] of [
+  ["/projetos", "Projetos", "Arquivo acadêmico"],
+  ["/en/projects", "Projects", "Academic archive"],
+] as const) {
+  test(`${path}: títulos em ordem, sem pular nível`, async ({ page }) => {
+    await page.goto(path);
+    const headings = await page
+      .locator("main")
+      .getByRole("heading")
+      .evaluateAll((els) =>
+        els.map((el) => ({
+          level: Number(el.tagName.slice(1)),
+          text: el.textContent?.trim() ?? "",
+        })),
+      );
+    expect(headings.slice(0, 2)).toEqual([
+      { level: 1, text: headings[0]?.text },
+      { level: 2, text: lista },
+    ]);
+    expect(headings.filter((h) => h.level === 3)).toHaveLength(5);
+    expect(headings.at(-1)).toEqual({ level: 2, text: arquivo });
+    for (let i = 1; i < headings.length; i++) {
+      expect(
+        (headings[i]?.level ?? 0) - (headings[i - 1]?.level ?? 0),
+      ).toBeLessThanOrEqual(1);
+    }
+    const { violations } = await new AxeBuilder({ page })
+      .withRules(["heading-order"])
+      .analyze();
+    expect(violations).toEqual([]);
+  });
+}
+
 // A faixa do próximo projeto é um link só, em bloco rubi, antes do rodapé.
 for (const [from, name, to] of [
   ["/projetos/lumina", /Próximo projeto/, "/projetos/conexao-metodista"],
@@ -193,6 +227,13 @@ for (const [from, name, to] of [
     const band = page.getByRole("link", { name });
     await expect(band).toHaveAttribute("href", to);
     await expect(band).toHaveClass(/on-accent/);
+    // Foco pelo teclado: o contorno aparece (outline-style só com :focus-visible).
+    await band.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(band).toBeFocused();
+    await expect(band).toHaveCSS("outline-style", "solid");
+    await expect(band).not.toHaveCSS("outline-width", "0px");
     await band.click();
     await expect(page).toHaveURL(to);
   });
