@@ -198,8 +198,7 @@ const en = {
     turnstilePolicy: "Cloudflare Turnstile privacy policy",
   },
   notFound: {
-    title: "404",
-    command: "command not found",
+    title: "Page not found",
     description: "This page doesn't exist or has moved.",
     backHome: "Back to home",
   },

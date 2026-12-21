@@ -12,7 +12,7 @@ const dict = t(locale);
 const { languages } = await getAbout();
 ---
 
-<section aria-labelledby="languages-title" class="section-y">
+<section aria-labelledby="languages-title">
   <SectionTitle id="languages-title" label={dict.sections.languages} />
   <ul role="list" class="mt-8 border-t border-line md:mt-10">
     {languages.map((language) => (

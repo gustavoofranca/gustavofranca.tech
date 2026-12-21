@@ -36,8 +36,9 @@
   padding-block: clamp(4rem, 9vw, 8rem);
 }
 
-/* Duas seções seguidas dividem o respiro: sem isto o espaço entre elas soma 16rem. */
-.section-y + .section-y {
+/* Duas seções brancas seguidas dividem o respiro: sem isto o espaço entre elas soma 16rem.
+   Seção de cor própria (.on-ink, .on-accent) fica de fora: depois dela o respiro continua. */
+.section-y:not(.on-ink, .on-accent) + .section-y:not(.on-ink, .on-accent) {
   padding-top: 0;
 }
 

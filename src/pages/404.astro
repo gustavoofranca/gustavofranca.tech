@@ -38,11 +38,7 @@ const linkClass =
               as="h1"
               label={text.notFound.title}
             />
-            <p class="mt-6 text-xl font-semibold break-words">
-              <span lang="en">{text.notFound.command}</span>
-              {": "}
-              <span data-path />
-            </p>
+            <p class="mt-6 text-xl font-semibold break-words" data-path />
             <p class="mt-4 max-w-prose text-xl text-muted">
               {text.notFound.description}
             </p>

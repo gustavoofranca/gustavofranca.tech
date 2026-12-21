@@ -214,8 +214,7 @@ const pt = {
     turnstilePolicy: "Política de privacidade do Cloudflare Turnstile",
   },
   notFound: {
-    title: "404",
-    command: "command not found",
+    title: "Página não encontrada",
     description: "Essa página não existe ou mudou de lugar.",
     backHome: "Voltar ao início",
   },
