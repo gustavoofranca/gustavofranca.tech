@@ -385,8 +385,10 @@
       margin-top: 0.5rem;
     }
 
+    /* Alvo de 40 px sem subir sobre os links do projeto: o topo fica a 2,5rem do fundo,
+       como antes de o alvo crescer (teste "altura baixa 800 × 540"). */
     .work-all {
-      bottom: 0.5rem;
+      bottom: 0;
       min-height: 2.5rem;
     }
   }
