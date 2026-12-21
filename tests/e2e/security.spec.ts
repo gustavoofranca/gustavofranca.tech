@@ -5,6 +5,7 @@ import {
   type APIRequestContext,
   type Page,
 } from "@playwright/test";
+import { refuseSoftwareGl } from "./helpers/noGpu";
 
 // CSP e cabeçalhos (Task 13). Roda contra o build de produção: a CSP só existe nele.
 // https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
@@ -139,6 +140,10 @@ test.describe("content security policy", () => {
     request,
   }) => {
     test.setTimeout(180_000);
+    // Sem placa de vídeo, como o visitante que cai na lista: o carrossel WebGL por software
+    // ocupa a thread e atrasa a hidratação (ver helpers/noGpu.ts). Violações de CSP com o
+    // WebGL ligado são vigiadas em carousel.spec.ts.
+    await refuseSoftwareGl(page);
     const paths = await allPaths(request);
     expect(paths.length).toBeGreaterThan(20);
     const ip = testIp();
