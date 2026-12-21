@@ -385,28 +385,36 @@ test.describe("cena curva", () => {
   // Sem placa de vídeo, o celular (resolução 2x) é lento: mais tempo, mesmas esperas.
   test.beforeEach(() => test.slow());
 
-  test("a rolagem passa pelos cinco e solta a página", async ({ page }) => {
-    // Sem placa de vídeo cada quadro custa caro: são umas vinte rodadas de rolagem.
-    test.setTimeout(180_000);
-    const problems = watch(page);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await openScene(page);
-    await toSectionTop(page);
-    await page.mouse.move(640, 400);
-    const seen: string[] = [];
-    const contact = page.locator("#contact-title");
-    for (let i = 0; i < 80; i++) {
-      if (await contact.isVisible().then((v) => v && inViewport(page))) break;
-      const before = await page.evaluate(() => scrollY);
-      await page.mouse.wheel(0, 100);
-      await page.waitForFunction((y) => scrollY !== y, before);
-      await frames(page);
-      const title = await currentTitle(page);
-      if (seen.at(-1) !== title) seen.push(title);
-    }
-    expect(seen).toEqual(projectsPt.map((p) => p.title));
-    await expect(contact).toBeInViewport();
-    expect(problems).toEqual([]);
+  // O teste põe a janela em 1280 x 800, tela de computador. Com a densidade do Pixel 7
+  // (2,6x, projeto mobile) o WebGL por software desenha quase sete vezes mais pixels e o
+  // teste batia nos 180 s no CI. O que ele prova (a rolagem passa pelos cinco e solta a
+  // página) não depende da densidade de pixels.
+  test.describe("janela de 1280 x 800", () => {
+    test.use({ deviceScaleFactor: 1 });
+
+    test("a rolagem passa pelos cinco e solta a página", async ({ page }) => {
+      // Sem placa de vídeo cada quadro custa caro: são umas vinte rodadas de rolagem.
+      test.setTimeout(180_000);
+      const problems = watch(page);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await openScene(page);
+      await toSectionTop(page);
+      await page.mouse.move(640, 400);
+      const seen: string[] = [];
+      const contact = page.locator("#contact-title");
+      for (let i = 0; i < 80; i++) {
+        if (await contact.isVisible().then((v) => v && inViewport(page))) break;
+        const before = await page.evaluate(() => scrollY);
+        await page.mouse.wheel(0, 100);
+        await page.waitForFunction((y) => scrollY !== y, before);
+        await frames(page);
+        const title = await currentTitle(page);
+        if (seen.at(-1) !== title) seen.push(title);
+      }
+      expect(seen).toEqual(projectsPt.map((p) => p.title));
+      await expect(contact).toBeInViewport();
+      expect(problems).toEqual([]);
+    });
   });
 
   test("setas dão a volta nas pontas e acompanham a rolagem", async ({
