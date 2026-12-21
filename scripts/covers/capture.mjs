@@ -12,9 +12,7 @@ const saida = join(
 const base = "https://www.conexaometodista.com.br";
 const telas = [
   ["inicio", "/"],
-  ["eventos", "/events"],
-  ["devocionais", "/devocionais"],
-  ["mapa", "/map"],
+  ["login", "/login"],
 ];
 
 const browser = await chromium.launch();
@@ -22,13 +20,18 @@ const ctx = await browser.newContext({
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,
   colorScheme: "light",
+  serviceWorkers: "block",
 });
 const page = await ctx.newPage();
 for (const [nome, caminho] of telas) {
   await page.goto(base + caminho, { waitUntil: "networkidle" });
   const claro = page.getByRole("button", { name: /ativar modo claro/i });
   if (await claro.count()) await claro.first().click();
-  await page.waitForTimeout(6000);
+  await page.waitForTimeout(4000);
+  // Sem dados (o sandbox não alcança o Supabase), os blocos de carregamento ficam
+  // eternos: some só com o placeholder vazio, sem inventar conteúdo.
+  await page.addStyleTag({ content: ".animate-pulse{display:none!important}" });
+  await page.waitForTimeout(300);
   await page.screenshot({ path: join(saida, `${nome}.png`) });
   console.log("ok", nome);
 }
