@@ -12,13 +12,14 @@ const label = t(locale).projects[status];
 const isLive = status === "live";
 ---
 
-{/* Verde só para "no ar" (DESIGN.md); os outros estados ficam neutros, com o ponto vazado. */}
+{/* Só "no ar" ganha o rubi (quadrado cheio); os outros estados ficam neutros, com o
+    quadrado vazado. */}
 <span
-  class={`inline-flex shrink-0 items-center gap-1.5 font-mono text-sm ${isLive ? "text-live" : "text-faint"}`}
+  class={`inline-flex shrink-0 items-center gap-2 text-sm font-semibold ${isLive ? "text-fg" : "text-muted"}`}
 >
   <span
     aria-hidden="true"
-    class={`size-1.5 rounded-full ${isLive ? "bg-live" : "border border-faint"}`}
+    class={`size-2 ${isLive ? "bg-accent" : "border border-muted"}`}
   ></span>
   {label}
 </span>

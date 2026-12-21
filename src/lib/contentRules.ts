@@ -15,6 +15,17 @@ export function sortProjects<T extends { data: { order: number } }>(
   return [...list].sort((a, b) => a.data.order - b.data.order);
 }
 
+// Projeto que vem depois de `id` na lista já ordenada; depois do último volta ao
+// primeiro. Com um só projeto, ou `id` fora da lista, não há próximo.
+export function nextProject<T extends { id: string }>(
+  sorted: T[],
+  id: string,
+): T | undefined {
+  const index = sorted.findIndex((item) => item.id === id);
+  if (index === -1 || sorted.length < 2) return undefined;
+  return sorted[(index + 1) % sorted.length];
+}
+
 export function assertFeaturedLimit(
   list: { id: string; data: { featured: boolean; locale: Locale } }[],
   max = 3,

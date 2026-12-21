@@ -113,6 +113,7 @@ const en = {
     diagramScroll: "Architecture diagram, scroll sideways",
     stackList: "Technologies used",
     viewCaseStudy: "Read the case study",
+    nextProject: "Next project",
     demo: "Demo",
     code: "Code",
     live: "live",

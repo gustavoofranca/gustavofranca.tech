@@ -127,6 +127,7 @@ const pt = {
     diagramScroll: "Diagrama de arquitetura, role para os lados",
     stackList: "Tecnologias usadas",
     viewCaseStudy: "Ver estudo de caso",
+    nextProject: "Próximo projeto",
     demo: "Demo",
     code: "Código",
     live: "no ar",

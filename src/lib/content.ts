@@ -16,6 +16,7 @@ export {
   assertKnownStack,
   assertLocaleMatchesId,
   assertTranslationPairs,
+  nextProject,
   projectSlug,
   sortProjects,
 } from "@/lib/contentRules";

@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { projectSlug } from "@/lib/content";
+import { t, type Locale } from "@/lib/i18n";
+import { routePath } from "@/lib/routes";
+
+interface Props {
+  project: CollectionEntry<"projects"> | undefined;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const label = t(locale).projects.nextProject;
+---
+
+{/* Faixa de ponta a ponta antes do rodapé: o bloco inteiro é um link só, com nome
+    "Próximo projeto <título>". Sem próximo (um projeto só), a faixa não existe. */}
+{project && (
+  <a
+    href={routePath("project", locale, projectSlug(project.id))}
+    class="on-accent page-x section-y group block hover-fine:bg-accent-strong focus-visible:outline-4 focus-visible:-outline-offset-8 motion-safe:transition-colors motion-safe:duration-(--duration-base)"
+  >
+    <span class="block text-lg font-semibold">{label}</span>
+    <span class="mt-4 flex items-end justify-between gap-6">
+      <span class="text-[clamp(2.75rem,9vw,8rem)] leading-[0.92] font-extrabold tracking-[-0.035em] text-balance">
+        {project.data.title}
+      </span>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+        class="size-[clamp(2rem,6vw,5rem)] shrink-0 motion-safe:transition-transform motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-out-expo) motion-safe:group-hover-fine:translate-x-2"
+      >
+        <path d="M4 12h15M13 5l7 7-7 7" />
+      </svg>
+    </span>
+  </a>
+)}

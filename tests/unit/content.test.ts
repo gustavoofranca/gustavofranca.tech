@@ -4,6 +4,7 @@ import {
   assertKnownStack,
   assertLocaleMatchesId,
   assertTranslationPairs,
+  nextProject,
   projectSlug,
   sortProjects,
 } from "@/lib/contentRules";
@@ -147,5 +148,26 @@ describe("findPendingTodos", () => {
     expect(
       findPendingTodos([{ path: "a", text: "TODO(outro): nada" }]),
     ).toEqual([]);
+  });
+});
+
+describe("nextProject", () => {
+  const list = [{ id: "a.pt" }, { id: "b.pt" }, { id: "c.pt" }];
+
+  it("devolve o projeto seguinte da lista", () => {
+    expect(nextProject(list, "a.pt")?.id).toBe("b.pt");
+    expect(nextProject(list, "b.pt")?.id).toBe("c.pt");
+  });
+
+  it("depois do último vem o primeiro", () => {
+    expect(nextProject(list, "c.pt")?.id).toBe("a.pt");
+  });
+
+  it("com um só projeto não há próximo", () => {
+    expect(nextProject([{ id: "a.pt" }], "a.pt")).toBeUndefined();
+  });
+
+  it("com id desconhecido não há próximo", () => {
+    expect(nextProject(list, "x.pt")).toBeUndefined();
   });
 });

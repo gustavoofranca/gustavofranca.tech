@@ -182,6 +182,22 @@ test("só projetos 'live' mostram o selo de no ar", async ({ page }) => {
   await expect(page.getByText("fora do ar", { exact: true })).toBeVisible();
 });
 
+// A faixa do próximo projeto é um link só, em bloco rubi, antes do rodapé.
+for (const [from, name, to] of [
+  ["/projetos/lumina", /Próximo projeto/, "/projetos/conexao-metodista"],
+  ["/projetos/prime-edu", /Próximo projeto/, "/projetos/lumina"],
+  ["/en/projects/lumina", /Next project/, "/en/projects/conexao-metodista"],
+] as const) {
+  test(`${from}: a faixa do próximo projeto leva a ${to}`, async ({ page }) => {
+    await page.goto(from);
+    const band = page.getByRole("link", { name });
+    await expect(band).toHaveAttribute("href", to);
+    await expect(band).toHaveClass(/on-accent/);
+    await band.click();
+    await expect(page).toHaveURL(to);
+  });
+}
+
 test("estudo de caso tem JSON-LD CreativeWork e um só h1", async ({ page }) => {
   await page.goto("/projetos/lumina");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
@@ -231,22 +247,16 @@ test.describe("em 360 px", () => {
   });
 });
 
-for (const colorScheme of ["dark", "light"] as const) {
-  for (const path of [...LIST_PATHS, ...CASE_PATHS]) {
-    test(`axe sem violações sérias em ${path} (${colorScheme})`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-      await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      const serious = violations.filter(
-        (v) => v.impact === "serious" || v.impact === "critical",
-      );
-      expect(
-        serious.map(
-          (v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`,
-        ),
-      ).toEqual([]);
-    });
-  }
+for (const path of [...LIST_PATHS, ...CASE_PATHS]) {
+  test(`axe sem violações sérias em ${path}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter(
+      (v) => v.impact === "serious" || v.impact === "critical",
+    );
+    expect(
+      serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`),
+    ).toEqual([]);
+  });
 }

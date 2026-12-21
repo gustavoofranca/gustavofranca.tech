@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // Movimento e interação (docs/adr/0004-movimento-e-interacao.md). O reset global de
-// movimento reduzido não alcança scroll-driven, view transitions nem a luz movida por
-// JS: cada efeito precisa desligar sozinho, e é isso que este arquivo confere.
+// movimento reduzido não alcança scroll-driven nem view transitions:
+// cada efeito precisa desligar sozinho, e é isso que este arquivo confere.
 
 const PAGES = ["/", "/sobre", "/projetos", "/projetos/lumina"];
 
@@ -79,7 +79,7 @@ test.describe("com movimento reduzido", () => {
       if ((await progress.count()) > 0) await expect(progress).toBeHidden();
 
       if ((await card.count()) > 0) {
-        // Sem luz seguindo o cursor (o script não liga) e sem zoom na capa.
+        // Sem estilo inline e sem zoom na capa.
         expect(await card.getAttribute("style")).toBeNull();
         await expect(card.locator("img")).toHaveCSS("scale", "none");
       }
@@ -129,7 +129,7 @@ test.describe("com mouse e sem movimento reduzido", () => {
     viewport: { width: 1280, height: 800 },
   });
 
-  test("a luz do cartão segue o cursor pelo CSSOM, sem violar a CSP", async ({
+  test("passar o mouse na linha dá zoom na capa, sem estilo inline nem violar a CSP", async ({
     page,
   }) => {
     const violations: string[] = [];
@@ -141,15 +141,9 @@ test.describe("com mouse e sem movimento reduzido", () => {
     await page.goto("/projetos");
     const card = page.getByTestId("project-card").first();
     await card.scrollIntoViewIfNeeded();
-    await card.hover({ position: { x: 40, y: 200 } });
-    await card.hover({ position: { x: 70, y: 230 } });
-
-    // A posição do hover do Playwright conta da caixa interna (1 px dentro da borda).
-    const light = (name: string) =>
-      card.evaluate((el, prop) => el.style.getPropertyValue(prop), name);
-    await expect.poll(() => light("--light-x")).toMatch(/^7[01]px$/);
-    expect(await light("--light-y")).toMatch(/^23[01]px$/);
+    await card.hover({ position: { x: 40, y: 100 } });
     await expect(card.locator("img")).toHaveCSS("scale", "1.03");
+    expect(await card.getAttribute("style")).toBeNull();
     expect(violations).toEqual([]);
   });
 
@@ -290,38 +284,6 @@ test.describe("com mouse e sem movimento reduzido", () => {
       "timeline-light",
     );
   });
-
-  test("depois do mouse, o foco do teclado mostra a luz parada no topo", async ({
-    page,
-  }) => {
-    await page.goto("/projetos");
-    const card = page.getByTestId("project-card").nth(1);
-    await card.scrollIntoViewIfNeeded();
-    await card.hover({ position: { x: 40, y: 200 } });
-    await card.hover({ position: { x: 70, y: 230 } });
-    await expect
-      .poll(() => card.evaluate((el) => el.style.getPropertyValue("--light-x")))
-      .not.toBe("");
-
-    await page.mouse.move(2, 2);
-    // A posição só volta ao topo depois que a luz termina de apagar.
-    await expect.poll(() => card.getAttribute("style")).toBe("");
-
-    await card.locator("h3 a").focus();
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Tab");
-    await expect(card.locator("h3 a")).toBeFocused();
-    expect(
-      await card.evaluate((el) =>
-        getComputedStyle(el).getPropertyValue("--light-x"),
-      ),
-    ).toBe("50%");
-    await expect
-      .poll(() =>
-        card.evaluate((el) => getComputedStyle(el, "::after").opacity),
-      )
-      .toBe("1");
-  });
 });
 
 test("transição entre páginas declarada e cabeçalho parado", async ({
@@ -393,9 +355,7 @@ test.describe("no toque", () => {
     viewport: { width: 412, height: 915 },
   });
 
-  test("passar o ponteiro no cartão não acende a luz nem dá zoom", async ({
-    page,
-  }) => {
+  test("passar o ponteiro na linha não dá zoom", async ({ page }) => {
     await page.goto("/projetos");
     const card = page.getByTestId("project-card").first();
     await card.scrollIntoViewIfNeeded();
