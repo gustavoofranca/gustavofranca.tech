@@ -61,7 +61,10 @@ const stacks = [...names]
         }}
       />
     </div>
-    <ul class="project-grid mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2">
+    <ul
+      role="list"
+      class="project-grid mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2"
+    >
       {projects.map((project, index) => (
         <li data-project-slug={projectSlug(project.id)}>
           <ProjectRow

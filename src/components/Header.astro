@@ -54,7 +54,7 @@ const needsJs = "[html:not([data-js])_&]:hidden";
     >
       {/* Sublinhado de luz (H2): cresce da esquerda no hover e no foco, e fica cheio na
           página atual, que assim não depende só da cor do texto. */}
-      <ul class="flex items-center gap-1 text-sm">
+      <ul role="list" class="flex items-center gap-1 text-sm">
         {links.map((link) => (
           <li>
             <a
