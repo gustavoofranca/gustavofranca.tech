@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { aboutExtrasSchema } from "@/lib/aboutExtras";
 import { stackSchema } from "@/lib/stack";
 
 // Só o ano também vale ("2022"): quando o Gustavo informou só o ano (formação,
@@ -31,7 +32,15 @@ const projects = defineCollection({
       status: z.enum(["live", "offline", "archived"]),
       featured: z.boolean(),
       order: z.number(),
+      // Números em destaque (hoje só o Lumina). `metricsTodo` leva o TODO(gustavo)
+      // do rascunho, para o texto do número ficar limpo.
+      metrics: z
+        .array(z.object({ value: z.string(), label: z.string() }))
+        .optional(),
+      metricsTodo: z.string().optional(),
       links: z.object({
+        // `app`: sistema em produção que o público usa; `demo`: ambiente de demonstração.
+        app: z.url().optional(),
         demo: z.url().optional(),
         repo: z.array(z.url()).optional(),
       }),
@@ -75,11 +84,13 @@ const about = defineCollection({
   loader: file("src/content/about.json", {
     parser: (text) => [{ id: "about", ...JSON.parse(text) }],
   }),
-  schema: z.object({
-    story: z.array(bilingual),
-    languages: z.array(z.object({ name: bilingual, level: bilingual })),
-    courses: z.array(bilingual),
-  }),
+  schema: z
+    .object({
+      story: z.array(bilingual),
+      languages: z.array(z.object({ name: bilingual, level: bilingual })),
+      courses: z.array(bilingual),
+    })
+    .extend(aboutExtrasSchema.shape),
 });
 
 const archive = defineCollection({
