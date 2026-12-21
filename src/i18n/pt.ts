@@ -67,18 +67,18 @@ const pt = {
     counter: "{n} de {total}",
   },
   sections: {
-    insideLumina: "// por dentro do Lumina",
-    stack: "// stack",
-    timeline: "// trajetória",
-    contact: "// contato",
-    allProjects: "// projetos",
-    academicArchive: "// arquivo acadêmico",
-    languages: "// idiomas",
-    links: "// links diretos",
-    courses: "// cursos",
+    insideLumina: "Por dentro do Lumina",
+    stack: "Stack",
+    timeline: "Trajetória",
+    contact: "Contato",
+    allProjects: "Projetos",
+    academicArchive: "Arquivo acadêmico",
+    languages: "Idiomas",
+    links: "Links diretos",
+    courses: "Cursos",
   },
   stack: {
-    // Título da seção de stack (home e Sobre), abaixo do rótulo "// stack".
+    // Título da seção de stack (home e Sobre).
     title: "Com o que eu trabalho",
     usedIn: "usado em",
     // Nível de conhecimento: o ponto colorido tem este texto oculto ao lado, e a

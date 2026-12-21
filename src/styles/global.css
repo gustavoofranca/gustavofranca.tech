@@ -25,6 +25,17 @@
   }
 }
 
+/* Margem lateral da página: a mesma do cabeçalho, do rodapé e do carrossel. Seção que
+   ocupa a largura toda (fundo próprio) usa isto em vez de max-w. */
+@utility page-x {
+  padding-inline: clamp(1rem, 3.4vw, 3.25rem);
+}
+
+/* Respiro vertical das seções da home. */
+@utility section-y {
+  padding-block: clamp(4rem, 9vw, 8rem);
+}
+
 /* Subconjuntos próprios (scripts/subset-fonts.mjs, npm run fonts:subset): só latim e os
    recursos OpenType de forma. A Archivo vem em dois arquivos: o texto (pesos 400–800,
    largura fixa) e o nome (peso 800, eixo de largura aberto, só as letras GustavoFranç).
@@ -151,8 +162,8 @@
 
 /* S2: linha do tempo que acende ao rolar (home e Sobre). Sem suporte ou com movimento
    reduzido, fica o desenho de sempre (borda e pontos). Com suporte, uma linha accent
-   cresce por cima da borda com a ponta no meio da tela, e cada ponto acende ao chegar
-   lá. Nada some: só decoração por cima, em transform e opacity.
+   cresce por cima da borda com a ponta no meio da tela, e cada ponto (um quadrado)
+   acende ao chegar lá. Nada some: só decoração por cima, em transform e opacity.
    https://developer.chrome.com/docs/css-ui/scroll-driven-animations */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -161,8 +172,8 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      left: -1px;
-      width: 1px;
+      left: -2px;
+      width: 2px;
       background: var(--accent);
       transform-origin: top;
       animation-name: timeline-grow;
@@ -175,10 +186,8 @@
     .timeline-dot::after {
       content: "";
       position: absolute;
-      inset: -1px;
-      border-radius: inherit;
+      inset: -2px;
       background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
       animation-name: timeline-light;
       animation-timing-function: linear;
       animation-fill-mode: both;

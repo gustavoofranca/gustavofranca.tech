@@ -17,9 +17,9 @@ const names = await getStackNames(locale);
 // (o Caddy serve o React e repassa a API); o diagrama completo está no estudo de caso.
 const LAYERS = [
   { id: "react", text: dict.home.layers.react, bar: "border-accent" },
-  { id: "caddy", text: dict.home.layers.caddy, bar: "border-faint" },
-  { id: "flask", text: dict.home.layers.flask, bar: "border-accent-2" },
-  { id: "postgresql", text: dict.home.layers.postgresql, bar: "border-faint" },
+  { id: "caddy", text: dict.home.layers.caddy, bar: "border-line" },
+  { id: "flask", text: dict.home.layers.flask, bar: "border-accent" },
+  { id: "postgresql", text: dict.home.layers.postgresql, bar: "border-line" },
 ].map(({ id, text, bar }) => {
   const name = names.get(id);
   if (!name)
@@ -35,15 +35,15 @@ const LAYERS = [
     embute no HTML. Estado padrão = aberto e parado; ver ADR 0006. */}
 <section
   aria-labelledby="layers-title"
-  class="mx-auto grid w-full max-w-5xl gap-8 px-4 pb-16 sm:px-6 md:grid-cols-[1fr_1.1fr] md:items-center md:pb-24"
+  class="on-ink section-y page-x grid w-full gap-10 md:grid-cols-[1fr_1.1fr] md:items-center"
 >
   <div>
     <SectionTitle id="layers-title" label={dict.sections.insideLumina} />
-    <ol role="list" class="mt-6 grid gap-5">
+    <ol role="list" class="mt-10 grid gap-6">
       {LAYERS.map((layer) => (
-        <li class:list={["border-l-2 pl-4", layer.bar]}>
-          <b class="font-semibold">{layer.name}</b>
-          <p class="mt-0.5 leading-normal text-pretty text-muted">
+        <li class:list={["border-l-4 pl-5", layer.bar]}>
+          <b class="text-2xl font-bold tracking-tight">{layer.name}</b>
+          <p class="mt-1 max-w-[44ch] leading-normal text-pretty text-muted">
             {layer.text}
           </p>
         </li>
@@ -51,7 +51,7 @@ const LAYERS = [
     </ol>
     <a
       href={routePath("project", locale, "lumina")}
-      class="mt-6 inline-flex min-h-10 items-center rounded-(--radius-control) text-sm text-muted transition-colors duration-(--duration-fast) hover:text-fg"
+      class="pressable mt-10 inline-flex min-h-12 items-center border-2 border-fg px-5 font-semibold hover-fine:bg-fg hover-fine:text-bg"
     >
       {dict.home.layers.caseStudy}
     </a>

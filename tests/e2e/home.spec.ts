@@ -65,6 +65,51 @@ for (const [path, title, link, href] of [
   });
 }
 
+// Resto da home (visual branco): Lumina em bloco preto de ponta a ponta, contato em bloco
+// rubi, e nenhum título com o "//" do visual antigo.
+for (const [path, lumina, talk, locale] of [
+  ["/", "por dentro do Lumina", "Falar comigo", "pt"],
+  ["/en/", "inside Lumina", "Get in touch", "en"],
+] as const) {
+  test(`home ${path}: Lumina preto, contato rubi e títulos sem //`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const width = await page.evaluate(
+      () => document.documentElement.clientWidth,
+    );
+
+    const section = page.getByRole("region", { name: lumina });
+    await expect(section).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    const box = (await section.boundingBox())!;
+    expect(box.x).toBe(0);
+    expect(box.width).toBe(width);
+
+    const contact = page.getByRole("region", {
+      name: locale === "pt" ? "Vamos conversar" : "Let's talk",
+    });
+    await expect(contact).toHaveCSS("background-color", "rgb(208, 12, 80)");
+    await expect(contact.getByRole("link", { name: talk })).toHaveAttribute(
+      "href",
+      locale === "pt" ? "/contato" : "/en/contact",
+    );
+    await expect(contact.locator("a[href^='mailto:']")).toHaveCount(1);
+    // "França" gigante: desenho, fora da árvore de acessibilidade.
+    await expect(
+      contact.locator("[aria-hidden=true]", { hasText: "França" }),
+    ).toHaveCount(1);
+
+    const headings = await page
+      .locator("main :is(h1, h2, h3)")
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.checkVisibility())
+          .map((el) => (el.textContent ?? "").trim()),
+      );
+    expect(headings.filter((text) => text.startsWith("//"))).toEqual([]);
+  });
+}
+
 // A mini linha do tempo da home usa o mesmo período do Sobre: formatura no futuro
 // não pode aparecer como data fechada.
 for (const [path, label] of [

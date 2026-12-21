@@ -1,4 +1,5 @@
 ---
+import SectionTitle from "@/components/home/SectionTitle.astro";
 import LevelLegend from "@/components/stack/LevelLegend.astro";
 import StackPill from "@/components/stack/StackPill.astro";
 import { getStackAreas } from "@/lib/content";
@@ -17,57 +18,44 @@ const { locale, variant } = Astro.props;
 const dict = t(locale);
 const areas = await getStackAreas(locale);
 const isHome = variant === "home";
-// Rótulo "// stack": as barras são sotaque visual, o leitor de tela lê só a palavra.
-const eyebrow = dict.sections.stack.replace(/^\/\/\s*/, "");
 ---
 
 <section
   id="stack"
   aria-labelledby="stack-title"
-  class="mx-auto w-full max-w-5xl scroll-mt-6 px-4 pb-16 sm:px-6 md:pb-24"
+  class="section-y page-x scroll-mt-6"
 >
-  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-    <div>
-      <p class="font-mono text-sm text-faint">
-        <span aria-hidden="true">// </span>
-        {eyebrow}
-      </p>
-      <h2
-        id="stack-title"
-        class="mt-2 text-4xl font-semibold tracking-tight text-balance"
-      >
-        {dict.stack.title}
-      </h2>
-    </div>
+  <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+    <SectionTitle id="stack-title" label={dict.stack.title} />
     <LevelLegend locale={locale} />
   </div>
 
   {/* role="list": sem list-style (Tailwind), o VoiceOver/Safari deixa de anunciar a
       lista. Vale para as duas listas abaixo. */}
-  <ol role="list" class="mt-7 border-t border-dashed border-accent/30">
+  <ol role="list" class="mt-10 border-t-2 border-fg md:mt-14">
     {areas.map((area, index) => (
       <li
         data-testid="stack-area"
-        class="group grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-4 border-b border-dashed border-accent/30 py-6 md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.25fr)] md:gap-x-6 md:py-7"
+        class="group grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 border-b border-line py-6 md:grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.4fr)] md:gap-x-8 md:py-8"
       >
         {/* Número decorativo: a ordem já vem da <ol>. Acende com o mouse na linha. */}
         <span
           aria-hidden="true"
-          class="self-start pt-1 font-mono text-lg font-medium text-faint group-hover-fine:text-accent motion-safe:transition-colors motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-out-expo) md:self-center md:pt-0 md:text-2xl"
+          class="text-lg font-bold text-muted tabular-nums group-hover-fine:text-accent motion-safe:transition-colors motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-out-expo) md:text-2xl"
         >
           {String(index + 1).padStart(2, "0")}
         </span>
         <div>
-          <h3 class="text-2xl font-semibold tracking-tight text-balance">
+          <h3 class="text-2xl font-bold tracking-tight text-balance md:text-3xl">
             {area.label}
           </h3>
-          <p class="mt-1.5 max-w-[46ch] font-mono text-sm text-muted">
+          <p class="mt-2 max-w-[46ch] text-base text-muted">
             {area.description}
           </p>
         </div>
         <ul
           role="list"
-          class="col-span-full flex flex-wrap gap-2 md:col-span-1 md:justify-end"
+          class="col-span-full flex flex-wrap content-start gap-x-8 gap-y-1 md:col-span-1"
         >
           {area.items.map((item) => (
             <StackPill
@@ -92,7 +80,7 @@ const eyebrow = dict.sections.stack.replace(/^\/\/\s*/, "");
   {isHome && (
     <a
       href={`${routePath("about", locale)}#stack`}
-      class="mt-6 inline-flex min-h-10 items-center gap-1.5 rounded-(--radius-control) text-sm text-accent transition-colors duration-(--duration-fast) hover-fine:text-fg"
+      class="pressable mt-8 inline-flex min-h-12 items-center gap-2 border-2 border-fg px-5 font-semibold hover-fine:bg-fg hover-fine:text-bg"
     >
       {dict.home.fullStack}
       <svg

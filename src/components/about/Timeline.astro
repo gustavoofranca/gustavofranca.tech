@@ -14,28 +14,30 @@ const dict = t(locale);
 const entries = await getExperience();
 ---
 
-<section
-  aria-labelledby="timeline-title"
-  class="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6 md:pb-24"
->
+<section aria-labelledby="timeline-title" class="section-y page-x">
   <SectionTitle id="timeline-title" label={dict.sections.timeline} />
-  <ol class="timeline relative mt-4 max-w-2xl border-l border-line">
+  <ol class="timeline relative mt-10 border-l-2 border-line md:mt-14">
     {entries.map(({ data }) => (
-      <li data-testid="timeline-item" class="relative pb-10 pl-6 last:pb-0">
+      <li
+        data-testid="timeline-item"
+        class="relative grid gap-x-8 gap-y-1 border-t border-line py-6 pl-8 last:pb-0 md:grid-cols-[13rem_minmax(0,1fr)] md:pl-12"
+      >
         <span
           aria-hidden="true"
-          class="timeline-dot absolute top-2 -left-[5px] size-2.5 rounded-full border border-faint bg-bg"
+          class="timeline-dot absolute top-[1.875rem] -left-[7px] size-3 border-2 border-muted bg-bg"
         />
-        <p class="font-mono text-sm text-faint">
+        <p class="font-semibold text-muted tabular-nums">
           <Period start={data.start} end={data.end} locale={locale} />
           {" · "}
           {dict.about.kinds[data.kind]}
         </p>
-        <h3 class="mt-1 text-base font-medium">{data.role[locale]}</h3>
-        <p class="text-sm text-muted">{data.org[locale]}</p>
-        <p class="mt-2 max-w-prose text-sm text-muted">
-          {data.description[locale]}
-        </p>
+        <div>
+          <h3 class="text-2xl font-bold tracking-tight text-balance md:text-3xl">
+            {data.role[locale]}
+          </h3>
+          <p class="mt-1 text-muted">{data.org[locale]}</p>
+          <p class="mt-3 max-w-prose text-muted">{data.description[locale]}</p>
+        </div>
       </li>
     ))}
   </ol>
