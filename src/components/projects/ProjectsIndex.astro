@@ -61,7 +61,7 @@ const stacks = [...names]
         }}
       />
     </div>
-    <ul class="mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2">
+    <ul class="project-grid mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2">
       {projects.map((project, index) => (
         <li data-project-slug={projectSlug(project.id)}>
           <ProjectRow
@@ -76,3 +76,28 @@ const stacks = [...names]
 
   <ArchiveList locale={locale} />
 </div>
+
+<style>
+  /* Foco na lista: com um cartão ativo, os outros apagam. Hover só com mouse fino; o
+     foco por teclado vale sempre. Item escondido pelo filtro (hidden) não conta. Só
+     opacity, e só sem movimento reduzido (o conteúdo fica inteiro à vista).
+     https://developer.mozilla.org/en-US/docs/Web/CSS/:has */
+  @media (prefers-reduced-motion: no-preference) {
+    .project-grid > li {
+      transition: opacity var(--duration-base) var(--ease-out-expo);
+    }
+
+    /* :has() não aninha em :has(): o link em foco vale em qualquer lugar do li. */
+    .project-grid:has(> li:not([hidden]) :global(a:focus-visible))
+      > li:not(:has(:global(a:focus-visible))) {
+      opacity: 0.45;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .project-grid:has(> li:not([hidden]) :global(.project-card:hover))
+        > li:not(:has(:global(.project-card:hover))) {
+        opacity: 0.45;
+      }
+    }
+  }
+</style>

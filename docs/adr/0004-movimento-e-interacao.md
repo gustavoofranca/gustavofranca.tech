@@ -53,6 +53,11 @@ As restrições que pesam:
 - O cabeçalho tem `view-transition-name: site-header`. Só um elemento visível por página pode ter esse nome; a 404, que tem dois cabeçalhos, esconde um com `hidden` (não é capturado).
 - Se o Lightning CSS passar a emitir o atalho certo (com `animation-timeline` só como reset), as propriedades longas continuam válidas; nada a mudar.
 
+## Atualização (2026-12-21)
+
+- A barra de leitura também aparece na home (mesmo componente, só CSS, `scroll(root)`).
+- Foco na lista de `/projetos`: com mouse fino sobre um cartão, ou o link dele em foco por teclado, os outros `li` vão a `opacity` 0,45 (`:has()`, só CSS, sem movimento reduzido). Item escondido pelo filtro não conta.
+
 ## Referências
 
 - Chrome, scroll-driven animations: https://developer.chrome.com/docs/css-ui/scroll-driven-animations

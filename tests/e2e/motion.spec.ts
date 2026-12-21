@@ -216,21 +216,51 @@ test.describe("com mouse e sem movimento reduzido", () => {
     ]);
   });
 
-  test("a barra de leitura existe só nos estudos de caso", async ({ page }) => {
-    await page.goto("/projetos/lumina");
-    const progress = page.getByTestId("reading-progress");
-    // No topo ela está em scaleX(0), largura zero: aparece depois de rolar.
-    await expect(progress).toHaveCSS("display", "block");
-    await page.evaluate(() => window.scrollTo(0, 2000));
-    await expect(progress).toBeVisible();
-    expect(await animationOf(page, "[data-testid=reading-progress]")).toBe(
-      "reading-progress",
-    );
+  test("a barra de leitura existe na home e nos estudos de caso", async ({
+    page,
+  }) => {
+    for (const path of ["/", "/en", "/projetos/lumina"]) {
+      await page.goto(path);
+      const progress = page.getByTestId("reading-progress");
+      await expect(progress).toHaveCount(1);
+      // No topo ela está em scaleX(0), largura zero: aparece depois de rolar.
+      await expect(progress).toHaveCSS("display", "block");
+      await page.evaluate(() => window.scrollTo(0, 2000));
+      expect(await animationOf(page, "[data-testid=reading-progress]")).toBe(
+        "reading-progress",
+      );
+    }
 
-    for (const path of ["/", "/sobre", "/projetos"]) {
+    for (const path of ["/sobre", "/projetos"]) {
       await page.goto(path);
       await expect(page.getByTestId("reading-progress")).toHaveCount(0);
     }
+  });
+
+  test("na lista de projetos, o mouse sobre um cartão apaga os outros", async ({
+    page,
+  }) => {
+    await page.goto("/projetos");
+    const items = page.locator("li[data-project-slug]");
+    const first = items.nth(0);
+    const second = items.nth(1);
+    await page.getByTestId("project-card").first().hover();
+    await expect(second).toHaveCSS("opacity", "0.45");
+    await expect(first).toHaveCSS("opacity", "1");
+
+    await page.mouse.move(0, 0);
+    await expect(first).toHaveCSS("opacity", "1");
+    await expect(second).toHaveCSS("opacity", "1");
+
+    // Foco por teclado: Tab até o link do segundo cartão (mouse fora da lista).
+    const link = page.getByTestId("project-card").nth(1).locator("h3 a");
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press("Tab");
+      if (await link.evaluate((el) => el === document.activeElement)) break;
+    }
+    await expect(link).toBeFocused();
+    await expect(first).toHaveCSS("opacity", "0.45");
+    await expect(second).toHaveCSS("opacity", "1");
   });
 
   test("o nome do topo alarga sob o bloco com o mouse e a altura não varia", async ({
