@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Capa Prime Edu</title>
+    <link rel="stylesheet" href="covers.css" />
+    <style>
+      .disco {
+        position: absolute;
+        left: 740px;
+        top: 170px;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .celular {
+        position: absolute;
+        left: 880px;
+        top: 96px;
+        width: 320px;
+        height: 670px;
+        border: 5px solid #000;
+        border-radius: 52px;
+        background: #fff;
+        padding: 36px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .celular::before {
+        content: "";
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        width: 80px;
+        height: 8px;
+        margin-left: -40px;
+        background: #000;
+        border-radius: 4px;
+      }
+      .ola {
+        height: 20px;
+        width: 55%;
+        background: #000;
+        margin-top: 12px;
+      }
+      .sub {
+        height: 12px;
+        width: 38%;
+        background: var(--line);
+      }
+      .cartao {
+        border: 3px solid #000;
+        padding: 20px;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+      .anel {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: conic-gradient(var(--accent) 0 68%, var(--line) 68% 100%);
+        position: relative;
+        flex: none;
+      }
+      .anel::after {
+        content: "";
+        position: absolute;
+        inset: 14px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .cartao .l {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+      }
+      .cartao .l i {
+        display: block;
+        height: 14px;
+        background: var(--line);
+      }
+      .cartao .l i:first-child {
+        background: #000;
+        width: 80%;
+      }
+      .aula {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .aula .c {
+        width: 30px;
+        height: 30px;
+        border: 3px solid #000;
+        flex: none;
+      }
+      .aula .c.ok {
+        background: #000;
+      }
+      .aula .t {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .aula .t i {
+        display: block;
+        height: 12px;
+        background: var(--line);
+      }
+      .aula .t i:first-child {
+        background: #000;
+        width: 75%;
+      }
+      .nav {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-around;
+        padding-top: 16px;
+        border-top: 3px solid #000;
+      }
+      .nav i {
+        width: 30px;
+        height: 30px;
+        border: 3px solid #000;
+      }
+      .nav i.on {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .esq {
+        position: absolute;
+        left: 80px;
+        top: 360px;
+        width: 640px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .esq i {
+        display: block;
+        height: 0;
+        border-top: 3px solid var(--line);
+      }
+      .esq i:nth-child(1) {
+        width: 100%;
+      }
+      .esq i:nth-child(2) {
+        width: 78%;
+      }
+      .esq i:nth-child(3) {
+        width: 52%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="disco"></div>
+    <h1 class="nome">Prime<br />Edu</h1>
+    <div class="celular">
+      <div class="ola"></div>
+      <div class="sub"></div>
+      <div class="cartao">
+        <div class="anel"></div>
+        <div class="l"><i></i><i></i><i style="width: 60%"></i></div>
+      </div>
+      <div class="aula">
+        <div class="c ok"></div>
+        <div class="t"><i></i><i style="width: 50%"></i></div>
+      </div>
+      <div class="aula">
+        <div class="c ok"></div>
+        <div class="t">
+          <i style="width: 60%"></i><i style="width: 40%"></i>
+        </div>
+      </div>
+      <div class="aula">
+        <div class="c"></div>
+        <div class="t">
+          <i style="width: 85%"></i><i style="width: 55%"></i>
+        </div>
+      </div>
+      <div class="aula">
+        <div class="c"></div>
+        <div class="t">
+          <i style="width: 70%"></i><i style="width: 45%"></i>
+        </div>
+      </div>
+      <div class="nav"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="rodape">
+      <span class="tipo">Mobile</span><span class="stack">Flutter, Dart</span>
+    </div>
+  </body>
+</html>
