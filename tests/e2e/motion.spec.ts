@@ -70,6 +70,7 @@ test.describe("com movimento reduzido", () => {
         ["ol.timeline", "::before"],
         [".timeline-dot", "::after"],
         ["[data-testid=reading-progress]"],
+        [".hero-stage"],
       ] as const) {
         expect(["none", "-"]).toContain(
           await animationOf(page, selector, pseudo),
@@ -146,6 +147,27 @@ test.describe("com mouse e sem movimento reduzido", () => {
     await expect(card.locator("img")).toHaveCSS("scale", "1.03");
     expect(await card.getAttribute("style")).toBeNull();
     expect(violations).toEqual([]);
+  });
+
+  test("o nome sai do topo preso à rolagem", async ({ page }) => {
+    await page.goto("/");
+    expect(await animationOf(page, ".hero-stage")).toBe("hero-exit");
+    const stage = () =>
+      page.evaluate(() => {
+        const style = getComputedStyle(document.querySelector(".hero-stage")!);
+        return { transform: style.transform, opacity: style.opacity };
+      });
+    const top = await stage();
+    expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(top.transform);
+    expect(top.opacity).toBe("1");
+
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6));
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    expect(Number((await stage()).opacity)).toBeLessThan(1);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    expect((await stage()).opacity).toBe("1");
   });
 
   // A capa do cartão vira a capa do estudo de caso (ADR 0005). Enter é o mesmo caminho

@@ -149,3 +149,35 @@
       -1
   );
 }
+
+/* Saída do nome: o bloco do nome sobe, encolhe e esmaece enquanto o topo sai da tela,
+   preso à rolagem (view() do .hero). O início é a identidade, então a primeira pintura
+   não muda. Só transform e opacity; sem suporte ou com movimento reduzido, fica parado. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero {
+      view-timeline-name: --hero;
+      view-timeline-axis: block;
+    }
+
+    .hero-stage {
+      transform-origin: 50% 100%;
+      animation-name: hero-exit;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+
+    @keyframes hero-exit {
+      from {
+        transform: none;
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-18%) scale(0.82);
+        opacity: 0.25;
+      }
+    }
+  }
+}
