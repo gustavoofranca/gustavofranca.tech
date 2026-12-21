@@ -11,7 +11,10 @@ for (const colorScheme of ["dark", "light"] as const) {
       "rgb(255, 255, 255)",
     );
     await expect(page.locator("html")).toHaveAttribute("data-js", "");
-    await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+    const attrs = await page
+      .locator("html")
+      .evaluate((el) => el.getAttributeNames());
+    expect(attrs.filter((name) => /theme/.test(name))).toEqual([]);
     await context.close();
   });
 }

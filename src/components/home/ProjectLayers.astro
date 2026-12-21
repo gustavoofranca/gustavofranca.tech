@@ -17,9 +17,9 @@ const names = await getStackNames(locale);
 // (o Caddy serve o React e repassa a API); o diagrama completo está no estudo de caso.
 const LAYERS = [
   { id: "react", text: dict.home.layers.react, bar: "border-accent" },
-  { id: "caddy", text: dict.home.layers.caddy, bar: "border-line" },
+  { id: "caddy", text: dict.home.layers.caddy, bar: "border-muted" },
   { id: "flask", text: dict.home.layers.flask, bar: "border-accent" },
-  { id: "postgresql", text: dict.home.layers.postgresql, bar: "border-line" },
+  { id: "postgresql", text: dict.home.layers.postgresql, bar: "border-muted" },
 ].map(({ id, text, bar }) => {
   const name = names.get(id);
   if (!name)

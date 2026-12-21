@@ -80,7 +80,6 @@
     --x,
     clamp(0px, calc(60cqw - var(--block-w) / 2), 100cqw - var(--block-w))
   );
-  will-change: translate;
 }
 
 .hero-photo {

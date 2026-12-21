@@ -28,7 +28,7 @@ const { name, icon, level, locale, brand, withIcon, title } = Astro.props;
 <li data-testid="stack-item" class="flex">
   <span
     title={title}
-    class="inline-flex min-h-10 items-center gap-2.5 font-semibold transition-colors duration-(--duration-fast) hover-fine:text-accent"
+    class="inline-flex min-h-10 items-center gap-2.5 font-semibold"
   >
     {withIcon && <TechIcon slug={icon} />}
     <span data-testid="stack-name" translate={brand ? "no" : undefined}>

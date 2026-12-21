@@ -68,9 +68,7 @@ const pt = {
   },
   sections: {
     insideLumina: "Por dentro do Lumina",
-    stack: "Stack",
     timeline: "Trajetória",
-    contact: "Contato",
     allProjects: "Projetos",
     academicArchive: "Arquivo acadêmico",
     languages: "Idiomas",
@@ -81,7 +79,7 @@ const pt = {
     // Título da seção de stack (home e Sobre).
     title: "Com o que eu trabalho",
     usedIn: "usado em",
-    // Nível de conhecimento: o ponto colorido tem este texto oculto ao lado, e a
+    // Nível de conhecimento: a barra de nível tem este texto oculto ao lado, e a
     // legenda mostra os três (cor não pode ser o único meio, WCAG 1.4.1).
     levelLegend: "Legenda dos níveis de conhecimento",
     // {level} é trocado pelo nome do nível. Entre parênteses: o leitor de tela lê

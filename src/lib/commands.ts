@@ -9,7 +9,7 @@ export type Command = {
   id: string;
   group: "nav" | "projects" | "actions";
   label: string;
-  // Termos extras para a busca (ex.: "dark" acha "Alternar tema").
+  // Termos extras para a busca (ex.: "english" acha "Mudar idioma").
   keywords: string[];
   run: CommandAction;
 };

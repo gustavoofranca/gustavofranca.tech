@@ -252,7 +252,7 @@ test.describe("com mouse e sem movimento reduzido", () => {
     expect(await stretch()).toBe(before);
   });
 
-  test("na stack, o número da área e a borda da pílula acendem em accent com o mouse", async ({
+  test("na stack, o número da área acende em accent com o mouse", async ({
     page,
   }) => {
     await page.goto("/");
@@ -270,10 +270,6 @@ test.describe("com mouse e sem movimento reduzido", () => {
     await expect(number).not.toHaveCSS("color", accent);
     await row.getByRole("heading").hover();
     await expect(number).toHaveCSS("color", accent);
-
-    const pill = row.getByTestId("stack-item").first().locator("> span");
-    await pill.hover();
-    await expect(pill).toHaveCSS("border-top-color", accent);
   });
 
   test("a linha do tempo acende com o scroll", async ({ page }) => {

@@ -65,9 +65,7 @@ const en = {
   },
   sections: {
     insideLumina: "Inside Lumina",
-    stack: "Stack",
     timeline: "Timeline",
-    contact: "Contact",
     allProjects: "Projects",
     academicArchive: "Academic archive",
     languages: "Languages",

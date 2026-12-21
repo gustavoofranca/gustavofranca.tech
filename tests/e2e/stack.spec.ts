@@ -2,9 +2,9 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { t } from "@/lib/i18n";
 
 // Seção de stack (home e Sobre): áreas numeradas, frase curta e tecnologias em
-// pílulas com ponto de nível. Cada ponto tem o nível em texto para o leitor de tela
+// nomes com barras de nível. Cada grupo de barras tem o nível em texto para o leitor de tela
 // (cor não é o único meio, WCAG 1.4.1), e a legenda visível mostra os três níveis.
-// O axe dos dois temas está em a11y-and-layout.spec.ts.
+// O axe está em a11y-and-layout.spec.ts.
 
 const AREAS = {
   pt: [

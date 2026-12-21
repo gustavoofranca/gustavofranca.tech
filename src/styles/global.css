@@ -36,6 +36,11 @@
   padding-block: clamp(4rem, 9vw, 8rem);
 }
 
+/* Duas seções seguidas dividem o respiro: sem isto o espaço entre elas soma 16rem. */
+.section-y + .section-y {
+  padding-top: 0;
+}
+
 /* Subconjuntos próprios (scripts/subset-fonts.mjs, npm run fonts:subset): só latim e os
    recursos OpenType de forma. A Archivo vem em dois arquivos: o texto (pesos 400–800,
    largura fixa) e o nome (peso 800, eixo de largura aberto, só as letras GustavoFranç).

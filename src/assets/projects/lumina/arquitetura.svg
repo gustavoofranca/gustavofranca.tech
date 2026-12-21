@@ -15,7 +15,7 @@
   <rect x="245" y="205" width="160" height="70" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
   <text x="325" y="236" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">Caddy</text>
   <text x="325" y="258" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">HTTPS · headers</text>
-  <rect x="480" y="60" width="180" height="80" fill="#ffffff" stroke="#d00c50" stroke-width="3"/>
+  <rect x="480" y="60" width="180" height="80" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
   <text x="570" y="86" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">Front-end</text>
   <text x="570" y="108" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">React · Vite</text>
   <text x="570" y="130" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">Tailwind</text>
@@ -23,7 +23,7 @@
   <text x="570" y="226" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">API</text>
   <text x="570" y="248" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">Flask · gunicorn</text>
   <text x="570" y="270" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">JWT · Pydantic</text>
-  <rect x="480" y="350" width="180" height="80" fill="#ffffff" stroke="#d00c50" stroke-width="3"/>
+  <rect x="480" y="350" width="180" height="80" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
   <text x="570" y="376" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">Worker</text>
   <text x="570" y="398" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">APScheduler</text>
   <text x="570" y="420" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">sync · analyses</text>

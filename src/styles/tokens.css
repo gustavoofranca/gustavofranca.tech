@@ -12,16 +12,6 @@
   --on-accent: #ffffff;
   --focus: var(--accent);
 
-  /* Apelidos temporários dos nomes do visual antigo, para os componentes que ainda não
-     foram refeitos. Cada um some junto com o último componente que o usa. */
-  --surface: var(--bg); /* sai na Tarefa 8 */
-  --faint: var(--muted); /* sai na Tarefa 8 */
-  --accent-2: var(--accent); /* sai na Tarefa 8 */
-  --live: var(--accent); /* sai na Tarefa 8 */
-  --code-string: var(--fg); /* sai na Tarefa 8 */
-  --glow-accent: transparent; /* sai na Tarefa 8 */
-  --shadow-terminal: none; /* sai na Tarefa 8 */
-
   --duration-fast: 150ms;
   --duration-base: 250ms;
   /* Desaceleração das chegadas (hover, luz). */
@@ -53,22 +43,14 @@
 /* `inline` faz as utilitárias apontarem para as variáveis acima, que mudam por bloco. */
 @theme inline {
   --color-bg: var(--bg);
-  --color-surface: var(--surface);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
-  --color-faint: var(--faint);
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-on-accent: var(--on-accent);
-  --color-accent-2: var(--accent-2);
-  --color-live: var(--live);
-  --color-code-string: var(--code-string);
   --font-sans:
     "Archivo Variable", "Archivo Fallback", ui-sans-serif, system-ui, sans-serif;
-  /* Apelido temporário: os componentes antigos ainda usam `font-mono` e agora recebem
-     a Archivo. Mono de verdade só em código (--font-code). */
-  --font-mono: var(--font-sans); /* sai na Tarefa 8 */
   --font-code:
     "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
   /* Letras do nome (só GustavoFranç, eixo de largura aberto); o resto cai na Archivo. */
