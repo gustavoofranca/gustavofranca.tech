@@ -1,5 +1,4 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { refuseSoftwareGl } from "./helpers/noGpu";
 
 // Movimento e interação (docs/adr/0004-movimento-e-interacao.md). O reset global de
 // movimento reduzido não alcança scroll-driven, view transitions nem a luz movida por
@@ -512,7 +511,6 @@ test.describe("camadas do Lumina", () => {
   // Sem isMobile: o viewport de cada caso vem do teste, e a emulação de celular do
   // projeto "mobile" ignoraria a largura pedida.
   test.use({ isMobile: false, hasTouch: false });
-  test.beforeEach(async ({ page }) => refuseSoftwareGl(page));
 
   for (const { width, height, open } of LAYERS_VIEWPORTS) {
     test.describe(`${width}px`, () => {

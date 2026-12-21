@@ -16,8 +16,13 @@ function boot(section: HTMLElement) {
   }
   // O teste de verdade (criar um contexto) custa alguns ms: espera o navegador ficar
   // livre, mas sempre bem antes de a seção chegar à tela.
+  // A seção pode chegar à tela antes do navegador ficar livre (rolagem rápida, página
+  // recarregada lá embaixo): quem chegar primeiro cria o contexto, o outro reaproveita o
+  // veredito, e a cena nunca começa antes dele.
+  let verdict: boolean | undefined;
   const probe = () => {
-    if (!webgl2Works()) flatten(section);
+    verdict ??= webgl2Works();
+    if (!verdict) flatten(section);
   };
   if ("requestIdleCallback" in window) {
     requestIdleCallback(probe, { timeout: 600 });
@@ -49,6 +54,7 @@ function boot(section: HTMLElement) {
       if (!entry) return;
       if (!entry.isIntersecting && entry.boundingClientRect.bottom >= 0) return;
       observer.disconnect();
+      probe();
       if (section.hasAttribute("data-carousel-flat")) return;
       import("./index")
         .then((module) => {
@@ -68,8 +74,17 @@ function webgl2Works(): boolean {
       .createElement("canvas")
       .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
     if (!gl) return false;
+    // `failIfMajorPerformanceCaveat` nem sempre recusa o desenho por software: o Chrome sem
+    // placa de vídeo (headless, máquina virtual, CI) aceita o SwiftShader e a cena sairia
+    // com quadros de 60 a 280 ms, travando a thread. O nome do renderizador denuncia.
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = info
+      ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+      : "";
     gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return true;
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(
+      renderer,
+    );
   } catch {
     return false;
   }

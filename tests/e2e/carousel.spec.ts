@@ -7,10 +7,11 @@ import { projectsOf } from "./helpers/projects";
 // Projetos da home: a lista em HTML é a base; a cena presa é CSS (data-js, movimento
 // normal, altura mínima) e o efeito curvo WebGL liga por cima (src/scripts/carousel).
 
-// O produto pede contexto WebGL sem aceitar desenho por software
-// (failIfMajorPerformanceCaveat). O CI não tem placa de vídeo: aqui, só no navegador do
-// teste, a opção é retirada da chamada para a cena ligar mesmo assim. O produto não tem
-// gancho nenhum para isso.
+// O produto recusa desenho por software: pede contexto com failIfMajorPerformanceCaveat e
+// confere o nome do renderizador (SwiftShader, llvmpipe...). O CI não tem placa de vídeo:
+// aqui, só no navegador do teste, a opção sai da chamada e o renderizador se apresenta
+// como uma placa qualquer, para a cena ligar mesmo assim. O produto não tem gancho nenhum
+// para isso.
 async function softwareGl(page: Page) {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext as (
@@ -29,6 +30,17 @@ async function softwareGl(page: Page) {
       }
       return original.call(this, kind, rest);
     } as typeof HTMLCanvasElement.prototype.getContext;
+    // UNMASKED_RENDERER_WEBGL (WEBGL_debug_renderer_info) = 0x9246.
+    for (const proto of [
+      WebGL2RenderingContext.prototype,
+      WebGLRenderingContext.prototype,
+    ]) {
+      const getParameter = proto.getParameter;
+      proto.getParameter = function (this: unknown, name: number) {
+        if (name === 0x9246) return "ANGLE (Teste, placa simulada)";
+        return getParameter.call(this, name);
+      } as typeof proto.getParameter;
+    }
   });
 }
 
