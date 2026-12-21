@@ -162,12 +162,12 @@ test.describe("com mouse e sem movimento reduzido", () => {
     expect(top.opacity).toBe("1");
 
     await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6));
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    expect(Number((await stage()).opacity)).toBeLessThan(1);
+    await expect
+      .poll(async () => Number((await stage()).opacity))
+      .toBeLessThan(1);
 
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    expect((await stage()).opacity).toBe("1");
+    await expect.poll(async () => (await stage()).opacity).toBe("1");
   });
 
   // A capa do cartão vira a capa do estudo de caso (ADR 0005). Enter é o mesmo caminho

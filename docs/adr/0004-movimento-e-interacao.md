@@ -56,6 +56,7 @@ As restrições que pesam:
 ## Atualização (2026-12-21)
 
 - A barra de leitura também aparece na home (mesmo componente, só CSS, `scroll(root)`).
+- O nome do topo da home sai preso à rolagem (`hero-exit` em `heroName.css`: `.hero-stage` sobe, encolhe e esmaece com `view()` do `.hero`, só `transform` e `opacity`). Como os outros efeitos de scroll, não existe no Firefox estável nem com movimento reduzido: lá o topo fica parado.
 - Foco na lista de `/projetos`: com mouse fino sobre um cartão, ou o link dele em foco por teclado, os outros `li` vão a `opacity` 0,45 (`:has()`, só CSS, sem movimento reduzido). Item escondido pelo filtro não conta.
 
 ## Referências
