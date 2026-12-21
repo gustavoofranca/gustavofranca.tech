@@ -367,7 +367,12 @@
     }
 
     .work-info,
-    .work-controls,
+    .work-controls {
+      /* Margem pequena e igual nos quatro lados: o corte da curva não fica rente ao texto. */
+      background: var(--bg);
+      box-shadow: 0 0 0 0.5rem var(--bg);
+    }
+
     .work-all {
       background: var(--bg);
     }
