@@ -120,7 +120,7 @@ export function CommandPalette({ locale, pathname, projects, labels }: Props) {
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-(--radius-card) border border-line bg-surface p-0 text-fg shadow-(--shadow-terminal) backdrop:bg-bg/80"
+      className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] border-2 border-fg bg-bg p-0 text-fg backdrop:bg-fg/60"
     >
       {open && (
         <PaletteErrorBoundary

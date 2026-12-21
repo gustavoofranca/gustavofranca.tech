@@ -27,10 +27,10 @@ const GROUPS = [
 ] as const;
 
 const itemClass =
-  "flex min-h-11 cursor-pointer items-center rounded-(--radius-control) px-3 text-sm text-fg data-[selected=true]:bg-line";
+  "flex min-h-11 cursor-pointer items-center px-3 text-base text-fg data-[selected=true]:bg-accent data-[selected=true]:text-on-accent";
 
 const headingClass =
-  "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-faint";
+  "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted";
 
 // Corpo da paleta, carregado só na primeira abertura (cmdk + Radix pesam ~20 KB gzip
 // e não podem entrar no orçamento de JS da home). Desmonta ao fechar, então a busca
@@ -89,7 +89,7 @@ export function PaletteBody({
         className={paletteInputClass}
       />
       <Cmdk.List className="max-h-[min(24rem,50dvh)] overflow-y-auto p-2">
-        <Cmdk.Empty className="px-3 py-6 text-center text-sm text-muted">
+        <Cmdk.Empty className="px-3 py-6 text-center text-base text-muted">
           {dict.empty}
         </Cmdk.Empty>
         {GROUPS.map((group) => {
@@ -117,7 +117,7 @@ export function PaletteBody({
       </Cmdk.List>
       <p
         role="status"
-        className="px-4 pb-3 font-mono text-xs text-accent-2 empty:sr-only"
+        className="px-4 pb-3 text-sm font-medium text-accent empty:sr-only"
       >
         {status}
       </p>

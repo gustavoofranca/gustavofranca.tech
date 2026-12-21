@@ -21,43 +21,34 @@ export function ogPathFor(
   return `/og/${locale}/${route}.png`;
 }
 
-// Espelho de src/styles/tokens.css (tema escuro). O satori desenha uma imagem e não
-// enxerga variáveis CSS, então aqui os valores são literais. Mudou o token, mude aqui.
+// Espelho de src/styles/tokens.css. O satori desenha uma imagem e não enxerga variáveis
+// CSS, então aqui os valores são literais. Mudou o token, mude aqui.
 const COLOR = {
-  bg: "#09090b",
-  fg: "#fafafa",
-  muted: "#a1a1aa",
-  line: "#27272a",
-  accent: "#a78bfa",
-  aurora1: "rgba(124, 58, 237, 0.45)",
-  aurora2: "rgba(6, 182, 212, 0.3)",
+  bg: "#ffffff",
+  fg: "#000000",
+  muted: "#55555c",
+  accent: "#d00c50",
+  onAccent: "#ffffff",
 } as const;
 
-const SANS = "Inter";
-const MONO = "JetBrains Mono";
+const SANS = "Archivo";
 
-// O satori lê TTF, OTF e WOFF, mas não WOFF2. Os pacotes `-variable` só trazem WOFF2,
-// então as fontes vêm dos pacotes estáticos (`@fontsource/*`), no subconjunto latino
-// (cobre os acentos do português).
+// O satori lê TTF, OTF e WOFF, mas não WOFF2 nem fonte variável. As fontes vêm do pacote
+// estático (`@fontsource/archivo`), no subconjunto latino (cobre os acentos do português).
 const FONT_FILES = [
   {
     name: SANS,
     weight: 400,
-    file: "@fontsource/inter/files/inter-latin-400-normal.woff",
+    file: "@fontsource/archivo/files/archivo-latin-400-normal.woff",
   },
   {
     name: SANS,
-    weight: 700,
-    file: "@fontsource/inter/files/inter-latin-700-normal.woff",
-  },
-  {
-    name: MONO,
-    weight: 400,
-    file: "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff",
+    weight: 800,
+    file: "@fontsource/archivo/files/archivo-latin-800-normal.woff",
   },
 ] as const;
 
-type Font = { name: string; data: Buffer; weight: 400 | 700; style: "normal" };
+type Font = { name: string; data: Buffer; weight: 400 | 800; style: "normal" };
 
 // Lidas uma vez por processo: o build gera dezenas de imagens com as mesmas fontes.
 let fonts: Promise<Font[]> | undefined;
@@ -89,9 +80,9 @@ const el = (
 // Títulos longos descem de tamanho antes de cortar; o corte (lineClamp) é a rede de
 // segurança para o que ainda não couber.
 function titleSize(title: string): number {
-  if (title.length <= 28) return 84;
-  if (title.length <= 48) return 68;
-  return 54;
+  if (title.length <= 28) return 96;
+  if (title.length <= 48) return 76;
+  return 58;
 }
 
 function card({ title, subtitle, tags }: OgInput) {
@@ -100,74 +91,74 @@ function card({ title, subtitle, tags }: OgInput) {
     {
       display: "flex",
       flexDirection: "column",
-      justifyContent: "space-between",
       width: OG_WIDTH,
       height: OG_HEIGHT,
-      boxSizing: "border-box",
-      padding: 72,
       backgroundColor: COLOR.bg,
-      // Brilho da aurora do hero: violeta no alto à direita, ciano embaixo à esquerda.
-      backgroundImage: `radial-gradient(ellipse 60% 70% at 85% 0%, ${COLOR.aurora1}, rgba(0, 0, 0, 0)), radial-gradient(ellipse 50% 60% at 0% 100%, ${COLOR.aurora2}, rgba(0, 0, 0, 0))`,
       color: COLOR.fg,
       fontFamily: SANS,
     },
     el(
       "div",
-      { fontFamily: MONO, fontSize: 30, color: COLOR.accent },
-      "~/gustavo",
-    ),
-    el(
-      "div",
-      { display: "flex", flexDirection: "column" },
+      {
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        flexGrow: 1,
+        boxSizing: "border-box",
+        padding: "56px 72px 40px",
+      },
       el(
         "div",
-        {
-          fontSize: titleSize(title),
-          fontWeight: 700,
-          lineHeight: 1.05,
-          letterSpacing: -2,
-          lineClamp: 2,
-        },
-        title,
+        { fontSize: 32, fontWeight: 800, letterSpacing: -1 },
+        "Gustavo França",
       ),
       el(
         "div",
-        {
-          marginTop: 28,
-          fontSize: 32,
-          lineHeight: 1.35,
-          color: COLOR.muted,
-          lineClamp: 3,
-        },
-        subtitle,
+        { display: "flex", flexDirection: "column" },
+        el(
+          "div",
+          {
+            fontSize: titleSize(title),
+            fontWeight: 800,
+            lineHeight: 1,
+            letterSpacing: -3,
+            lineClamp: 2,
+          },
+          title,
+        ),
+        el(
+          "div",
+          {
+            marginTop: 24,
+            fontSize: 32,
+            lineHeight: 1.35,
+            color: COLOR.muted,
+            lineClamp: 3,
+          },
+          subtitle,
+        ),
       ),
     ),
+    // Faixa rubi: as tecnologias e o endereço, em branco sobre o rubi.
     el(
       "div",
       {
         display: "flex",
-        alignItems: "flex-end",
+        alignItems: "center",
         justifyContent: "space-between",
-        fontFamily: MONO,
-        fontSize: 26,
+        height: 104,
+        padding: "0 72px",
+        backgroundColor: COLOR.accent,
+        color: COLOR.onAccent,
+        fontSize: 28,
+        fontWeight: 800,
       },
       el(
         "div",
-        { display: "flex", flexWrap: "wrap", gap: 12, maxWidth: 820 },
-        ...tags.slice(0, 6).map((tag) =>
-          el(
-            "div",
-            {
-              padding: "6px 18px",
-              border: `2px solid ${COLOR.line}`,
-              borderRadius: 999,
-              color: COLOR.muted,
-            },
-            tag,
-          ),
-        ),
+        { display: "flex", maxWidth: 820 },
+        tags.slice(0, 6).join(" · "),
       ),
-      el("div", { color: COLOR.muted }, new URL(SITE_URL).host),
+      el("div", {}, new URL(SITE_URL).host),
     ),
   );
 }

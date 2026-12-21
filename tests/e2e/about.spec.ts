@@ -119,22 +119,16 @@ test.describe("em 360 px", () => {
   }
 });
 
-for (const colorScheme of ["dark", "light"] as const) {
-  for (const path of ["/sobre", "/en/about"]) {
-    test(`axe sem violações sérias em ${path} (${colorScheme})`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-      await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      const serious = violations.filter(
-        (v) => v.impact === "serious" || v.impact === "critical",
-      );
-      expect(
-        serious.map(
-          (v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`,
-        ),
-      ).toEqual([]);
-    });
-  }
+for (const path of ["/sobre", "/en/about"]) {
+  test(`axe sem violações sérias em ${path}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter(
+      (v) => v.impact === "serious" || v.impact === "critical",
+    );
+    expect(
+      serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`),
+    ).toEqual([]);
+  });
 }

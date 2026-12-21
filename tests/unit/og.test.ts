@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { ogPathFor, renderOg } from "@/lib/og";
 
@@ -35,6 +36,21 @@ describe("renderOg", () => {
     // IHDR: largura e altura em big-endian, logo após a assinatura de 8 bytes.
     expect(view.getUint32(16)).toBe(1200);
     expect(view.getUint32(20)).toBe(630);
+  }, 20_000);
+
+  it("o fundo é branco: o pixel (10, 10) é #FFFFFF", async () => {
+    const png = await renderOg({
+      title: "Lumina Influence AI",
+      subtitle: "SaaS para auditar marketing de influência.",
+      tags: ["React"],
+    });
+    const { data, info } = await sharp(png)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(info.width).toBe(1200);
+    expect(info.height).toBe(630);
+    const at = (10 * info.width + 10) * info.channels;
+    expect([data[at], data[at + 1], data[at + 2]]).toEqual([255, 255, 255]);
   }, 20_000);
 
   it("aceita título e resumo longos e sem tags", async () => {
