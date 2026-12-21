@@ -150,7 +150,7 @@ test.describe("sem JavaScript", () => {
   });
 });
 
-test("Conexão Metodista: sem botão de código e com link para o site", async ({
+test("Conexão Metodista: sem botão de código e com Acessar o app (sistema em produção)", async ({
   page,
 }) => {
   await page.goto("/projetos/conexao-metodista");
@@ -158,10 +158,10 @@ test("Conexão Metodista: sem botão de código e com link para o site", async (
     "Conexão Metodista",
   );
   await expect(page.getByRole("link", { name: "Código" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Demo" })).toHaveAttribute(
-    "href",
-    "https://www.conexaometodista.com.br",
-  );
+  await expect(page.getByRole("link", { name: "Demo" })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Acessar o app" }),
+  ).toHaveAttribute("href", "https://www.conexaometodista.com.br");
 });
 
 test("Lumina em inglês: selo 'live', dois repositórios e diagrama uma vez", async ({
