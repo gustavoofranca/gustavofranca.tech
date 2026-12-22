@@ -23,7 +23,7 @@ Visual branco: fundo branco, letra preta, rubi `#D00C50`, nome gigante no topo e
 - **Seleção de texto:** inverte a cor. Sobre claro, fundo rubi e texto branco; sobre preto ou rubi, fundo branco e texto preto (`--sel-bg`, `--sel-fg`).
 - **Rubi sobre preto dá 3,9:1:** só forma ou texto grande, nunca texto pequeno. O rubi aparece em poucos lugares e em áreas grandes; não pinta palavra solta em título.
 - **Cor não é o único meio** (WCAG 1.4.1): o nível da stack tem barras com contorno e texto oculto; o erro de formulário tem ícone, texto e borda grossa.
-- **Cor literal** só em `tokens.css`, no espelho de `src/lib/og.ts` (imagem de compartilhamento) e nos SVGs de diagrama, que não enxergam variáveis CSS (ADR 0007).
+- **Cor literal** só em `tokens.css`, no espelho de `src/lib/og.ts` (imagem de compartilhamento), no de `src/lib/motion.ts` (o GSAP precisa de cor concreta para interpolar; um teste compara com `tokens.css`) e nos SVGs de diagrama, que não enxergam variáveis CSS (ADR 0007 e 0008).
 - `--duration-fast` 150 ms, `--duration-base` 250 ms, `--ease-out-expo` (`cubic-bezier(0.16, 1, 0.3, 1)`). `--radius-card` e `--radius-control` valem 0.
 
 ## Tipografia

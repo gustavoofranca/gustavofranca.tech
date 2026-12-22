@@ -56,7 +56,7 @@ Continua valendo o resto: Three.js fora, carrossel com teto de 6 KB, desligament
 - Há dois caminhos para testar: com o motor (classe `motion-on` no `<html>`) e sem ele (movimento reduzido, sem JS, falha do chunk).
 - Efeito novo em GSAP precisa ser desfeito no `destroy()` (a preferência de movimento pode mudar no meio da visita).
 - Seção presa muda a altura da página: quem mede posição (âncora na URL, carrossel, testes) mede depois do `ScrollTrigger.refresh()`.
-- `src/lib/motion.ts` repete em hexadecimal as cores de `tokens.css` para o GSAP interpolar: mudar um exige mudar o outro.
+- `src/lib/motion.ts` repete em hexadecimal as cores de `tokens.css` para o GSAP interpolar: mudar um exige mudar o outro, e `tests/unit/motion.test.ts` falha se divergirem.
 
 ## Referências
 

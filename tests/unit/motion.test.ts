@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import {
   chapterPalette,
@@ -41,6 +42,53 @@ describe("chapterPalette", () => {
       expect(chapterPalette(name)).toEqual({ bg, fg, cursorFill, cursorRing });
     },
   );
+});
+
+// motion.ts repete em hexadecimal as cores de tokens.css (o GSAP precisa de cor concreta
+// para interpolar): este teste não deixa o espelho divergir.
+describe("chapterPalette espelha tokens.css", () => {
+  const css = readFileSync(
+    new URL("../../src/styles/tokens.css", import.meta.url),
+    "utf8",
+  );
+
+  // Declarações do primeiro bloco cujo seletor começa com `selector`, por cima do :root.
+  function tokensOf(selector: string) {
+    const block = (start: string) => {
+      const at = css.search(
+        new RegExp(`^\\s*${start.replace(".", "\\.")}[,\\s]`, "m"),
+      );
+      expect(at, start).toBeGreaterThanOrEqual(0);
+      const body = css.slice(css.indexOf("{", at) + 1, css.indexOf("}", at));
+      return Object.fromEntries(
+        [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]),
+      );
+    };
+    const tokens: Record<string, string | undefined> = {
+      ...block(":root"),
+      ...block(selector),
+    };
+    return (name: string): string | undefined => {
+      const value = tokens[name];
+      const alias = /^var\((--[\w-]+)\)$/.exec(value ?? "")?.[1];
+      return (alias ? tokens[alias] : value)?.toUpperCase();
+    };
+  }
+
+  test.each([
+    ["paper", ":root", "--bg", "--fg", "--ruby", "--cursor-edge"],
+    ["ink", ".on-ink", "--bg", "--fg", "--ruby", "--cursor-edge"],
+    ["accent", ".on-accent", "--bg", "--fg", "--cursor-edge", "--ruby"],
+    ["surface-2", ".on-surface-2", "--bg", "--fg", "--ruby", "--cursor-edge"],
+  ] as const)("%s", (name, selector, bg, fg, cursorFill, cursorRing) => {
+    const token = tokensOf(selector);
+    expect(chapterPalette(name)).toEqual({
+      bg: token(bg),
+      fg: token(fg),
+      cursorFill: token(cursorFill),
+      cursorRing: token(cursorRing),
+    });
+  });
 });
 
 // A capa só tem clique com o carrossel ligado; na lista achatada é imagem comum.
