@@ -17,6 +17,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lhci": "lhci autorun",
+    "covers": "node scripts/covers/render.mjs",
+    "covers:capture": "node scripts/covers/capture.mjs",
     "budget": "node scripts/check-js-budget.mjs",
     "audit:dist": "node scripts/audit-dist.mjs",
     "audit:fonts": "node scripts/check-font-coverage.mjs",

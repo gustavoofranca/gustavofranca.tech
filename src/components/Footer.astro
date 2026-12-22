@@ -21,7 +21,12 @@ const linkClass =
       {`© ${year} ${dict.meta.siteName}. ${dict.footer.rights}`}{" "}
       <span>{dict.footer.builtWith}</span>
     </p>
-    <ul class="flex items-center gap-4">
+    <ul role="list" class="flex items-center gap-4">
+      <li>
+        <a href={routePath("now", locale)} class={linkClass}>
+          {dict.footer.now}
+        </a>
+      </li>
       <li>
         <a href={routePath("privacy", locale)} class={linkClass}>
           {dict.footer.privacy}

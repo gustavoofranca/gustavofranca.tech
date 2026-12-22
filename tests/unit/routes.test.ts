@@ -14,6 +14,8 @@ describe("routePath", () => {
     expect(routePath("projects", "en")).toBe("/en/projects");
     expect(routePath("about", "pt")).toBe("/sobre");
     expect(routePath("about", "en")).toBe("/en/about");
+    expect(routePath("now", "pt")).toBe("/agora");
+    expect(routePath("now", "en")).toBe("/en/now");
     expect(routePath("contact", "pt")).toBe("/contato");
     expect(routePath("contact", "en")).toBe("/en/contact");
     expect(routePath("privacy", "pt")).toBe("/privacidade");
@@ -94,5 +96,14 @@ describe("getLocaleFromPath", () => {
 
   it("não confunde prefixo parecido", () => {
     expect(getLocaleFromPath("/entrada")).toBe("pt");
+  });
+});
+
+describe("rota now", () => {
+  it("reconhece /agora e /en/now e troca de idioma mantendo a página", () => {
+    expect(matchRoute("/agora")?.key).toBe("now");
+    expect(matchRoute("/en/now")?.key).toBe("now");
+    expect(alternatePath("/agora", "en", new Set())).toBe("/en/now");
+    expect(alternatePath("/en/now", "pt", new Set())).toBe("/agora");
   });
 });

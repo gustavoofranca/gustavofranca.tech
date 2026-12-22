@@ -226,3 +226,50 @@ for (const width of [360, 768, 1280, 1920]) {
     ).toBe(true);
   });
 }
+
+// "Como eu trabalho" e a frase-manifesto (rascunhos do about.json).
+for (const [path, title, manifestoTitle] of [
+  ["/", "Como eu trabalho", "Manifesto"],
+  ["/en/", "How I work", "Manifesto"],
+] as const) {
+  test(`home ${path}: Como eu trabalho tem quatro princípios`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: title });
+    await expect(
+      section.getByRole("heading", { level: 2, name: title }),
+    ).toBeVisible();
+    await expect(section.getByTestId("principle")).toHaveCount(4);
+  });
+
+  test(`home ${path}: o manifesto aparece uma vez para o leitor de tela`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: manifestoTitle });
+    await expect(
+      section.getByRole("heading", { level: 2, name: manifestoTitle }),
+    ).toHaveCount(1);
+    const phrase = section.getByTestId("manifesto");
+    // innerText sem tirar nada: a frase aparece uma única vez (cópia e Ctrl+F).
+    const text = (await phrase.innerText()).replace(/\s+/g, " ").trim();
+    const words = await phrase.locator(".manifesto-word").count();
+    expect(words).toBeGreaterThan(3);
+    expect(text.split(" ").length).toBe(words);
+  });
+}
+
+for (const path of ["/", "/en"]) {
+  test(`${path}: a faixa de números do Lumina mostra 3 itens`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const items = page.getByTestId("lumina-metric");
+    await expect(items).toHaveCount(3);
+    await expect(page.getByTestId("lumina-metrics").locator("dd")).toHaveCount(
+      3,
+    );
+    await expect(page.locator("main")).not.toContainText("TODO(gustavo)");
+  });
+}

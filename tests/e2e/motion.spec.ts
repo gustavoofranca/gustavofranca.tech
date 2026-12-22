@@ -70,6 +70,7 @@ test.describe("com movimento reduzido", () => {
         ["ol.timeline", "::before"],
         [".timeline-dot", "::after"],
         ["[data-testid=reading-progress]"],
+        [".hero-stage"],
       ] as const) {
         expect(["none", "-"]).toContain(
           await animationOf(page, selector, pseudo),
@@ -148,6 +149,27 @@ test.describe("com mouse e sem movimento reduzido", () => {
     expect(violations).toEqual([]);
   });
 
+  test("o nome sai do topo preso à rolagem", async ({ page }) => {
+    await page.goto("/");
+    expect(await animationOf(page, ".hero-stage")).toBe("hero-exit");
+    const stage = () =>
+      page.evaluate(() => {
+        const style = getComputedStyle(document.querySelector(".hero-stage")!);
+        return { transform: style.transform, opacity: style.opacity };
+      });
+    const top = await stage();
+    expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(top.transform);
+    expect(top.opacity).toBe("1");
+
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6));
+    await expect
+      .poll(async () => Number((await stage()).opacity))
+      .toBeLessThan(1);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(async () => (await stage()).opacity).toBe("1");
+  });
+
   // A capa do cartão vira a capa do estudo de caso (ADR 0005). Enter é o mesmo caminho
   // do clique: os dois deixam o foco no link.
   for (const path of ["/projetos", "/en/projects"]) {
@@ -194,21 +216,51 @@ test.describe("com mouse e sem movimento reduzido", () => {
     ]);
   });
 
-  test("a barra de leitura existe só nos estudos de caso", async ({ page }) => {
-    await page.goto("/projetos/lumina");
-    const progress = page.getByTestId("reading-progress");
-    // No topo ela está em scaleX(0), largura zero: aparece depois de rolar.
-    await expect(progress).toHaveCSS("display", "block");
-    await page.evaluate(() => window.scrollTo(0, 2000));
-    await expect(progress).toBeVisible();
-    expect(await animationOf(page, "[data-testid=reading-progress]")).toBe(
-      "reading-progress",
-    );
+  test("a barra de leitura existe na home e nos estudos de caso", async ({
+    page,
+  }) => {
+    for (const path of ["/", "/en", "/projetos/lumina"]) {
+      await page.goto(path);
+      const progress = page.getByTestId("reading-progress");
+      await expect(progress).toHaveCount(1);
+      // No topo ela está em scaleX(0), largura zero: aparece depois de rolar.
+      await expect(progress).toHaveCSS("display", "block");
+      await page.evaluate(() => window.scrollTo(0, 2000));
+      expect(await animationOf(page, "[data-testid=reading-progress]")).toBe(
+        "reading-progress",
+      );
+    }
 
-    for (const path of ["/", "/sobre", "/projetos"]) {
+    for (const path of ["/sobre", "/projetos"]) {
       await page.goto(path);
       await expect(page.getByTestId("reading-progress")).toHaveCount(0);
     }
+  });
+
+  test("na lista de projetos, o mouse sobre um cartão apaga os outros", async ({
+    page,
+  }) => {
+    await page.goto("/projetos");
+    const items = page.locator("li[data-project-slug]");
+    const first = items.nth(0);
+    const second = items.nth(1);
+    await page.getByTestId("project-card").first().hover();
+    await expect(second).toHaveCSS("opacity", "0.45");
+    await expect(first).toHaveCSS("opacity", "1");
+
+    await page.mouse.move(0, 0);
+    await expect(first).toHaveCSS("opacity", "1");
+    await expect(second).toHaveCSS("opacity", "1");
+
+    // Foco por teclado: Tab até o link do segundo cartão (mouse fora da lista).
+    const link = page.getByTestId("project-card").nth(1).locator("h3 a");
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press("Tab");
+      if (await link.evaluate((el) => el === document.activeElement)) break;
+    }
+    await expect(link).toBeFocused();
+    await expect(first).toHaveCSS("opacity", "0.45");
+    await expect(second).toHaveCSS("opacity", "1");
   });
 
   test("o nome do topo alarga sob o bloco com o mouse e a altura não varia", async ({
@@ -541,4 +593,105 @@ test.describe("camadas do Lumina", () => {
       });
     });
   }
+});
+
+test.describe("frase-manifesto", () => {
+  test.describe("movimento normal", () => {
+    test.use({ reducedMotion: "no-preference" });
+    test("a camada rubi acende por palavra com a rolagem", async ({ page }) => {
+      await page.goto("/");
+      expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
+        "manifesto-light",
+      );
+    });
+  });
+
+  test.describe("movimento reduzido", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("a camada some e a frase fica inteira em --fg", async ({ page }) => {
+      await page.goto("/");
+      expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
+        "none",
+      );
+      expect(
+        await page.evaluate(
+          () =>
+            getComputedStyle(
+              document.querySelector(".manifesto-word")!,
+              "::after",
+            ).content,
+        ),
+      ).toBe("none");
+      const phrase = page.getByTestId("manifesto");
+      await phrase.scrollIntoViewIfNeeded();
+      await expect(phrase).toBeVisible();
+      await expect(phrase.locator(".manifesto-word").first()).toHaveCSS(
+        "color",
+        await page.evaluate(() => getComputedStyle(document.body).color),
+      );
+    });
+  });
+});
+
+test.describe("barra de leitura com o carrossel preso", () => {
+  test.use({
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+  });
+
+  test("a camada some com a cena presa e volta fora dela", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    // Sem placa de vídeo o script marca a lista logo depois do load: esperar a marca antes
+    // de tirá-la, ou ele a repõe.
+    if (await drawsBySoftware(page)) {
+      await expect(page.locator("[data-carousel]")).toHaveAttribute(
+        "data-carousel-flat",
+        "",
+      );
+    }
+    // Sem placa de vídeo a cena vira lista (sem prender); aqui forçamos a cena presa, que
+    // é só CSS (sticky + view-timeline), para medir a camada em qualquer máquina.
+    await page.evaluate(() =>
+      document
+        .querySelector("[data-carousel]")
+        ?.removeAttribute("data-carousel-flat"),
+    );
+    const layer = page.getByTestId("reading-progress-layer");
+    await expect(layer).toHaveCSS("opacity", "1");
+    const mid = await page.evaluate(() => {
+      const r = document
+        .querySelector("[data-carousel]")!
+        .getBoundingClientRect();
+      return window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
+    });
+    await page.evaluate(
+      (y) => window.scrollTo({ top: y, behavior: "instant" }),
+      mid,
+    );
+    await expect
+      .poll(() => layer.evaluate((el) => +getComputedStyle(el).opacity))
+      .toBeLessThan(0.5);
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    await expect(layer).toHaveCSS("opacity", "1");
+  });
+
+  test("nos estudos de caso a camada fica visível", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/projetos/lumina");
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    await expect(page.getByTestId("reading-progress-layer")).toHaveCSS(
+      "opacity",
+      "1",
+    );
+  });
+
+  test("com movimento reduzido não há barra", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByTestId("reading-progress-layer")).toBeHidden();
+  });
 });

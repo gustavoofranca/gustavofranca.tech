@@ -10,6 +10,8 @@ const en = {
       "Projects by Gustavo França with case studies: context, architecture, challenges and results.",
     aboutDescription:
       "Who Gustavo França is: education, background, languages and the stack he uses, with the projects that back up each technology.",
+    nowDescription:
+      "What Gustavo França is studying, building and reading right now.",
     contactDescription:
       "Get in touch with Gustavo França, full-stack developer: contact form, email and GitHub.",
     privacyDescription:
@@ -64,6 +66,8 @@ const en = {
     counter: "{n} of {total}",
   },
   sections: {
+    howIWork: "How I work",
+    manifesto: "Manifesto",
     insideLumina: "Inside Lumina",
     timeline: "Timeline",
     allProjects: "Projects",
@@ -82,6 +86,17 @@ const en = {
       intermediate: "intermediate",
       advanced: "advanced",
     },
+  },
+  now: {
+    title: "Now",
+    updated: "Updated",
+    studying: "Studying",
+    building: "Building",
+    reading: "Reading",
+  },
+  lumina: {
+    // aria-label da faixa de números do bloco "Por dentro do Lumina".
+    metricsTitle: "Lumina in numbers",
   },
   about: {
     title: "About me",
@@ -113,6 +128,7 @@ const en = {
     viewCaseStudy: "Read the case study",
     nextProject: "Next project",
     demo: "Demo",
+    app: "Open the app",
     code: "Code",
     live: "live",
     inTeam: "team project",
@@ -223,6 +239,7 @@ const en = {
     },
   },
   footer: {
+    now: "Now",
     rights: "All rights reserved.",
     privacy: "Privacy",
     builtWith: "Built with Astro and React.",

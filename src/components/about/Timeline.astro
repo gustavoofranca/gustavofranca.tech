@@ -16,7 +16,10 @@ const entries = await getExperience();
 
 <section aria-labelledby="timeline-title" class="section-y page-x">
   <SectionTitle id="timeline-title" label={dict.sections.timeline} />
-  <ol class="timeline relative mt-10 border-l-2 border-line md:mt-14">
+  <ol
+    role="list"
+    class="timeline relative mt-10 border-l-2 border-line md:mt-14"
+  >
     {entries.map(({ data }) => (
       <li
         data-testid="timeline-item"

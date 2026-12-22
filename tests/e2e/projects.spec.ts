@@ -28,7 +28,8 @@ test("lista com 5 cartões e o arquivo acadêmico", async ({ page }) => {
 });
 
 // A capa é o LCP provável do estudo de caso e o destino da transição do cartão: a
-// moldura reserva 16:10 mesmo com a imagem ainda por chegar (CLS).
+// moldura reserva o espaço mesmo com a imagem ainda por chegar (CLS): 16:10, limitada a
+// 70svh para a capa não passar de uma tela em monitor largo.
 for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
   test(`${path}: a capa aparece no topo e reserva o espaço sem a imagem`, async ({
     page,
@@ -37,7 +38,7 @@ for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
     await page.goto(path);
     const cover = page.getByTestId("case-cover");
     const box = await cover.boundingBox();
-    expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(1.6, 1);
+    expect((box?.width ?? 0) / (box?.height ?? 1)).toBeGreaterThanOrEqual(1.55);
     await expect(cover.locator("img")).toHaveAttribute("fetchpriority", "high");
   });
 }
@@ -149,7 +150,7 @@ test.describe("sem JavaScript", () => {
   });
 });
 
-test("Conexão Metodista: sem botão de código e com link para o site", async ({
+test("Conexão Metodista: sem botão de código e com Acessar o app (sistema em produção)", async ({
   page,
 }) => {
   await page.goto("/projetos/conexao-metodista");
@@ -157,10 +158,10 @@ test("Conexão Metodista: sem botão de código e com link para o site", async (
     "Conexão Metodista",
   );
   await expect(page.getByRole("link", { name: "Código" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Demo" })).toHaveAttribute(
-    "href",
-    "https://www.conexaometodista.com.br",
-  );
+  await expect(page.getByRole("link", { name: "Demo" })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Acessar o app" }),
+  ).toHaveAttribute("href", "https://www.conexaometodista.com.br");
 });
 
 test("Lumina em inglês: selo 'live', dois repositórios e diagrama uma vez", async ({
@@ -314,4 +315,29 @@ test("faixa Próximo projeto escurece com o mouse sobre ela", async ({
   await expect(band).toHaveCSS("background-color", "rgb(208, 12, 80)");
   await band.hover();
   await expect(band).toHaveCSS("background-color", "rgb(144, 12, 62)");
+});
+
+test("em 1280x800 a capa do estudo de caso não passa de 70svh (560 px)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route(/\.(avif|webp|png)$/, (route) => route.abort());
+  await page.goto("/projetos/lumina");
+  const box = await page.getByTestId("case-cover").boundingBox();
+  expect(box?.height ?? 0).toBeLessThanOrEqual(560);
+  expect(box?.height ?? 0).toBeGreaterThan(300);
+});
+
+test("a lista de projetos só atrasa a volta a 1, nunca o apagar", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "sem hover: o Pixel 7 emula toque, não mouse fino");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/projetos");
+  const items = page.locator("li[data-project-slug]");
+  await expect(items.nth(1)).toHaveCSS("transition-delay", "0.1s");
+  await page.getByTestId("project-card").first().hover();
+  await expect(items.nth(1)).toHaveCSS("opacity", "0.45");
+  await expect(items.nth(1)).toHaveCSS("transition-delay", "0s");
 });

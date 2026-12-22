@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Capa Checkpoint</title>
+    <link rel="stylesheet" href="covers.css" />
+    <style>
+      svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .caixa {
+        fill: #fff;
+        stroke: #000;
+        stroke-width: 3;
+      }
+      .api {
+        fill: #d00c50;
+        stroke: #d00c50;
+      }
+      .t {
+        font-family: "Archivo Variable", Arial, sans-serif;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .s {
+        font-family: "Archivo Variable", Arial, sans-serif;
+        font-size: 20px;
+        font-weight: 500;
+        fill: #55555c;
+      }
+      .fio {
+        stroke: #000;
+        stroke-width: 3;
+        fill: none;
+        marker-end: url(#p);
+      }
+      .fior {
+        stroke: #d00c50;
+        stroke-width: 4;
+        fill: none;
+        marker-end: url(#r);
+      }
+      .tracejado {
+        stroke-dasharray: 9 9;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="nome">Checkpoint</h1>
+    <div class="palco">
+      <svg viewBox="0 0 1280 430">
+        <defs>
+          <marker
+            id="p"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0 0L10 5L0 10z" fill="#000" />
+          </marker>
+          <marker
+            id="r"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0 0L10 5L0 10z" fill="#d00c50" />
+          </marker>
+        </defs>
+        <!-- linhas -->
+        <path class="fior" d="M230 215 H330" />
+        <path class="fio" d="M550 215 H660" />
+        <path class="fio tracejado" d="M440 173 V86" />
+        <path class="fio" d="M440 257 V346" />
+        <path class="fio" d="M550 388 H660" />
+        <path class="fio" d="M880 388 H990" />
+        <path class="fior" d="M770 346 V257" />
+        <!-- caixas -->
+        <rect class="caixa" x="10" y="173" width="220" height="84" />
+        <text class="t" x="120" y="224" text-anchor="middle">Cliente</text>
+        <rect class="caixa api" x="330" y="173" width="220" height="84" />
+        <text class="t" x="440" y="224" text-anchor="middle" fill="#fff">
+          API
+        </text>
+        <rect class="caixa" x="330" y="2" width="220" height="84" />
+        <text class="t" x="440" y="53" text-anchor="middle">Redis</text>
+        <rect class="caixa" x="660" y="173" width="220" height="84" />
+        <text class="t" x="770" y="224" text-anchor="middle">PostgreSQL</text>
+        <rect class="caixa" x="330" y="346" width="220" height="84" />
+        <text class="t" x="440" y="397" text-anchor="middle">Fila BullMQ</text>
+        <rect class="caixa" x="660" y="346" width="220" height="84" />
+        <text class="t" x="770" y="397" text-anchor="middle">Worker</text>
+        <rect class="caixa" x="990" y="346" width="220" height="84" />
+        <text class="t" x="1100" y="397" text-anchor="middle">Steam</text>
+        <!-- legendas -->
+        <text class="s" x="560" y="200">Prisma</text>
+        <text class="s" x="452" y="132">cache</text>
+        <text class="s" x="452" y="308">jobs</text>
+        <text class="s" x="782" y="308">grava</text>
+        <text class="s" x="248" y="200" fill="#d00c50" style="fill: #d00c50">
+          NestJS
+        </text>
+      </svg>
+    </div>
+    <div class="rodape">
+      <span class="tipo">API</span
+      ><span class="stack">NestJS, Prisma, PostgreSQL, Redis, BullMQ</span>
+    </div>
+  </body>
+</html>

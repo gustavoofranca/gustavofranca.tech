@@ -11,6 +11,8 @@ const pt = {
       "Projetos de Gustavo França com estudo de caso: contexto, arquitetura, desafios e resultado.",
     aboutDescription:
       "Quem é Gustavo França: formação, trajetória, idiomas e a stack que usa, com os projetos que provam cada tecnologia.",
+    nowDescription:
+      "O que Gustavo França está estudando, construindo e lendo neste momento.",
     contactDescription:
       "Fale com Gustavo França, desenvolvedor full-stack: formulário de contato, e-mail e GitHub.",
     privacyDescription:
@@ -67,6 +69,8 @@ const pt = {
     counter: "{n} de {total}",
   },
   sections: {
+    howIWork: "Como eu trabalho",
+    manifesto: "Manifesto",
     insideLumina: "Por dentro do Lumina",
     timeline: "Trajetória",
     allProjects: "Projetos",
@@ -90,6 +94,17 @@ const pt = {
       intermediate: "intermediário",
       advanced: "avançado",
     },
+  },
+  now: {
+    title: "Agora",
+    updated: "Atualizado em",
+    studying: "Estudando",
+    building: "Construindo",
+    reading: "Lendo",
+  },
+  lumina: {
+    // aria-label da faixa de números do bloco "Por dentro do Lumina".
+    metricsTitle: "Números do Lumina",
   },
   about: {
     title: "Sobre mim",
@@ -127,6 +142,7 @@ const pt = {
     viewCaseStudy: "Ver estudo de caso",
     nextProject: "Próximo projeto",
     demo: "Demo",
+    app: "Acessar o app",
     code: "Código",
     live: "no ar",
     inTeam: "em equipe",
@@ -239,6 +255,7 @@ const pt = {
     },
   },
   footer: {
+    now: "Agora",
     rights: "Todos os direitos reservados.",
     privacy: "Privacidade",
     builtWith: "Feito com Astro e React.",

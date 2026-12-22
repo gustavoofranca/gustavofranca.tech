@@ -98,6 +98,12 @@ const repoName = (url: string) => url.split("/").filter(Boolean).at(-1) ?? url;
                         {text.viewProject}
                         <span class="sr-only"> {data.title}</span>
                       </a>
+                      {data.links.app && (
+                        <a href={data.links.app} class="work-button">
+                          {dict.projects.app}
+                          <span class="sr-only"> {data.title}</span>
+                        </a>
+                      )}
                       {data.links.demo && (
                         <a href={data.links.demo} class="work-button">
                           {dict.projects.demo}

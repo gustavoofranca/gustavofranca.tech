@@ -1,6 +1,6 @@
 // Cena WebGL 2 do carrossel: cada capa é uma faixa de 56 segmentos que o vertex shader
-// curva em S (sobe à direita, desce à esquerda) e o fragment shader cobre de frisos de
-// vidro com prisma perto das bordas. Os números são os do protótipo aprovado
+// curva em S (sobe à direita, desce à esquerda) e o fragment shader cobre de vidro
+// liso com prisma perto das bordas. Os números são os do protótipo aprovado
 // (docs/superpowers/prototipos/home-branca/modelo.html). Nada aqui toca o DOM da página
 // além do canvas: quem decide o que desenhar e quando é index.ts.
 
@@ -66,10 +66,10 @@ void main() {
   float m = res.x < 760. ? 1. : 0.;
   float e = smoothstep(mix(.62, .84, m), mix(.98, 1., m), n) * power;
   vec2 uv = vec2(uu, (g.x - g.y) / g.z), dx = dFdx(uv), dy = dFdy(uv);
-  float rw = mix(30., 11., m), q = fract(x / rw) - .5;
-  float lens = q * abs(q) * 4.;
-  uv.x -= lens * rw * abs(dx.x) * dpr * e * 2.1;
-  uv.y += lens * .018 * e;
+  // Vidro liso: rumo à borda a imagem se comprime e cresce de leve, como numa lente.
+  float side = sign(x / res.x * 2. - 1.);
+  uv.x -= side * e * e * .06;
+  uv.y = .5 + (uv.y - .5) * (1. - .06 * e);
   float c = (.0025 + .0095 * e) * smoothstep(.0, .5, k) * power;
   vec2 d = vec2(c * .55, c);
   vec2 gx = dx * (1. + 2. * e), gy = dy * (1. + 2. * e);
@@ -85,8 +85,7 @@ void main() {
   }
   col /= w;
   col *= 1. - .24 * clamp(k, 0., 1.);
-  col *= 1. - .3 * e * smoothstep(.2, .5, q);
-  col += .16 * e * smoothstep(.34, .5, -q);
+  col = mix(col, vec3(1.), .1 * e);
   o = vec4(col, 1.);
 }`;
 

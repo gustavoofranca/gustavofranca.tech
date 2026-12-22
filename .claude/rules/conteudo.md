@@ -15,7 +15,7 @@ paths:
 
 ## Schemas
 - Todo campo de conteúdo tem schema Zod em `src/content.config.ts` (o da stack mora em `src/lib/stack.ts`, para ter teste unitário). Campo novo começa pelo schema.
-- Links (`demo`, `repo`) são validados como URL. `repo` é opcional: projeto com código privado (ex.: Conexão Metodista) não ganha botão "código".
+- Links (`app`, `demo`, `repo`) são validados como URL. `app` é o sistema em produção (rótulo "Acessar o app", antes de `demo` e `repo`); `demo` só para demonstração. Capas de arte (sem print real) são geradas por `npm run covers` a partir de `scripts/covers/<slug>.html`. `repo` é opcional: projeto com código privado (ex.: Conexão Metodista) não ganha botão "código".
 - `status` do projeto: `live` | `offline` | `archived`. O selo "no ar" só aparece com `live`.
 - `featured: true` em no máximo 3 projetos (validação no build).
 
