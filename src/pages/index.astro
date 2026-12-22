@@ -5,6 +5,7 @@ import Hero from "@/components/home/Hero.astro";
 import HowIWork from "@/components/home/HowIWork.astro";
 import Manifesto from "@/components/home/Manifesto.astro";
 import MiniTimeline from "@/components/home/MiniTimeline.astro";
+import Numbers from "@/components/home/Numbers.astro";
 import ProjectLayers from "@/components/home/ProjectLayers.astro";
 import ReadingProgress from "@/components/projects/ReadingProgress.astro";
 import StackSection from "@/components/stack/StackSection.astro";
@@ -27,6 +28,7 @@ const dict = t(locale);
   <ReadingProgress />
   <Hero locale={locale} />
   <ProjectCarousel locale={locale} />
+  <Numbers locale={locale} />
   <ProjectLayers locale={locale} />
   <HowIWork locale={locale} />
   <StackSection locale={locale} variant="home" />

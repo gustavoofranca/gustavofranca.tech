@@ -1,0 +1,63 @@
+---
+import SectionTitle from "@/components/home/SectionTitle.astro";
+import { getProjects, projectSlug } from "@/lib/content";
+import { getFlags } from "@/lib/env";
+import { t, type Locale } from "@/lib/i18n";
+import { highlightMetrics, visibleMetrics } from "@/lib/metrics";
+import { routePath } from "@/lib/routes";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const projects = await getProjects(locale);
+const titles = new Map(
+  projects.map((p) => [projectSlug(p.id), p.data.title] as const),
+);
+const metrics = visibleMetrics(
+  highlightMetrics(projects),
+  getFlags().hideDrafts,
+);
+---
+
+{metrics.length > 0 && (
+  <section
+    id="numeros"
+    aria-labelledby="numbers-title"
+    data-chapter="paper"
+    class="section-y page-x"
+  >
+    <SectionTitle id="numbers-title" label={dict.numbers.title} />
+    <dl class="mt-10 grid gap-x-8 gap-y-12 md:mt-14 md:grid-cols-3">
+      {metrics.map((m) => (
+        // Na tela o número vem antes; no HTML o rótulo (dt) vem primeiro.
+        <div
+          data-testid="number"
+          data-draft-metric={m.todo ? true : undefined}
+          class="flex flex-col items-start border-t-2 border-fg pt-6"
+        >
+          <dt class="mt-3 text-xl font-bold tracking-tight text-balance">
+            {m.label}
+          </dt>
+          <dd
+            data-count={m.value}
+            class="order-first text-[clamp(3.5rem,8vw,7.5rem)] leading-none font-extrabold tracking-[-0.04em] whitespace-nowrap tabular-nums"
+          >
+            {m.value}
+          </dd>
+          {m.note && <dd class="mt-1 text-muted">{m.note}</dd>}
+          <dd class="mt-2">
+            <a
+              href={routePath("project", locale, m.slug)}
+              class="inline-flex min-h-10 items-center font-semibold underline decoration-accent decoration-2 underline-offset-4 hover-fine:text-accent"
+            >
+              {titles.get(m.slug)}
+            </a>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+)}

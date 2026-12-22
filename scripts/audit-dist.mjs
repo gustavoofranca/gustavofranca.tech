@@ -6,7 +6,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { auditHtml } from "../src/lib/distAudit.ts";
-import { draftTexts, findDraftLeaks } from "../src/lib/drafts.ts";
+import {
+  DRAFT_METRIC_MARK,
+  draftTexts,
+  findDraftLeaks,
+} from "../src/lib/drafts.ts";
 import { parseFlags } from "../src/lib/flags.ts";
 
 const root = fileURLToPath(new URL("../dist/client", import.meta.url));
@@ -44,10 +48,8 @@ if (parseFlags(process.env).hideDrafts) {
   const content = (path) =>
     readFileSync(new URL(`../src/content/${path}`, import.meta.url), "utf8");
   const drafts = draftTexts(JSON.parse(content("about.json")));
-  // Os números são curtos demais ("XX") para procurar: procura o bloco deles.
-  if (/^metricsTodo:/m.test(content("projects/lumina.pt.mdx"))) {
-    drafts.push('data-testid="lumina-metrics"');
-  }
+  // Os números são curtos demais ("XX") para procurar: procura a marca deles.
+  drafts.push(DRAFT_METRIC_MARK);
   let leaks = 0;
   for (const file of allFiles(root)) {
     if (!/\.(html|js|json|xml|txt|svg|css)$/.test(file)) continue;

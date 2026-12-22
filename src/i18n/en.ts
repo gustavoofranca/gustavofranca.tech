@@ -103,6 +103,9 @@ const en = {
     // aria-label da faixa de números do bloco "Por dentro do Lumina".
     metricsTitle: "Lumina in numbers",
   },
+  numbers: {
+    title: "In numbers",
+  },
   about: {
     title: "About me",
     expected: "expected",

@@ -32,12 +32,19 @@ const projects = defineCollection({
       status: z.enum(["live", "offline", "archived"]),
       featured: z.boolean(),
       order: z.number(),
-      // Números em destaque (hoje só o Lumina). `metricsTodo` leva o TODO(gustavo)
-      // do rascunho, para o texto do número ficar limpo.
+      // Números do projeto. `todo` leva o TODO(gustavo) do número ainda não medido;
+      // `highlight` leva o número para "Em números", na home.
       metrics: z
-        .array(z.object({ value: z.string(), label: z.string() }))
+        .array(
+          z.object({
+            value: z.string(),
+            label: z.string(),
+            note: z.string().optional(),
+            todo: z.string().optional(),
+            highlight: z.boolean().optional(),
+          }),
+        )
         .optional(),
-      metricsTodo: z.string().optional(),
       links: z.object({
         // `app`: sistema em produção que o público usa; `demo`: ambiente de demonstração.
         app: z.url().optional(),

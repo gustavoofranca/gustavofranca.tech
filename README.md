@@ -59,7 +59,7 @@ Verificação completa antes de commitar: `check`, `lint`, `test`, `build`, `aud
    - `status` (`live` mostra o selo "no ar", `offline`, `archived`);
    - `featured` (no máximo 3 por idioma aparecem na home) e `order` (posição na lista);
    - `links.app` (sistema em produção, botão "Acessar o app", mostrado antes dos outros), `links.demo` e `links.repo`, todos opcionais e validados como URL;
-   - `metrics` e `metricsTodo` opcionais (números em destaque; hoje só o Lumina, e o `metricsTodo` leva o TODO do gate de produção);
+   - `metrics` opcional: itens `{ value, label, note?, todo?, highlight? }`. `highlight: true` leva o número para "Em números" na home; `todo` leva o TODO do gate de produção e, com `PUBLIC_HIDE_DRAFTS`, esconde só aquele item;
    - `cover` (caminho relativo para o print) e `coverAlt` (descreve o que aparece na imagem).
 4. Escreva o corpo na ordem fixa de `.claude/rules/conteudo.md`: contexto, meu papel, arquitetura (com o porquê), desafios, resultado, o que faria diferente. Nada sobre o Gustavo é inventado: o que faltar vira `TODO(gustavo): <o que falta>`.
 5. Crie `<slug>.en.mdx` com o mesmo frontmatter (`locale: en`) e o texto traduzido. O build exige o par PT/EN.

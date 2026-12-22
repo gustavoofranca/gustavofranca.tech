@@ -52,11 +52,15 @@ export function findDraftLeaks(content: string, drafts: string[]): string[] {
   );
 }
 
-// Pendência que o modo estático tolera: está num campo *Todo, cujo bloco não é
+// Atributo que a página põe no número com `todo`: "XX" é curto demais para procurar.
+export const DRAFT_METRIC_MARK = "data-draft-metric";
+
+// Pendência que o modo estático tolera: está num campo de rascunho, cujo texto não é
 // renderizado. TODO em qualquer outro lugar apareceria no site.
 export function isHideableTodo(path: string, line: string): boolean {
   if (path.endsWith("content/about.json")) {
     return /"(principlesTodo|manifestoTodo|todo)"\s*:/.test(line);
   }
-  return /content\/projects\/.+\.mdx$/.test(path) && /^metricsTodo:/.test(line);
+  // Nos projetos, só o `todo` de um item de `metrics` (recuo de 4 espaços).
+  return /content\/projects\/.+\.mdx$/.test(path) && /^ {4}todo:/.test(line);
 }

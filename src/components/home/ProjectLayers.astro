@@ -3,6 +3,7 @@ import { getFlags } from "@/lib/env";
 import SectionTitle from "@/components/home/SectionTitle.astro";
 import { getProject, getStackNames } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
+import { visibleMetrics } from "@/lib/metrics";
 import { routePath } from "@/lib/routes";
 import layers from "@/styles/inline/projectLayers.css?raw";
 
@@ -13,11 +14,10 @@ interface Props {
 const { locale } = Astro.props;
 const dict = t(locale);
 const names = await getStackNames(locale);
-// Números do Lumina: do frontmatter. `metricsTodo` é só aviso de rascunho e nunca vai ao
-// HTML; com PUBLIC_HIDE_DRAFTS os números marcados com ele também não.
+// Números do Lumina: do frontmatter. O texto do `todo` nunca vai ao HTML; com
+// PUBLIC_HIDE_DRAFTS os números marcados com ele também não.
 const lumina = (await getProject(locale, "lumina"))?.data;
-const draft = getFlags().hideDrafts && lumina?.metricsTodo;
-const metrics = draft ? [] : (lumina?.metrics ?? []);
+const metrics = visibleMetrics(lumina?.metrics, getFlags().hideDrafts);
 
 // Do topo da pilha para a base, na mesma ordem da lista. A ordem é uma simplificação
 // (o Caddy serve o React e repassa a API); o diagrama completo está no estudo de caso.
@@ -82,7 +82,11 @@ const LAYERS = [
     >
       <dl data-testid="lumina-metrics" class="grid gap-8 sm:grid-cols-3">
         {metrics.map((m) => (
-          <div class="flex flex-col-reverse gap-2" data-testid="lumina-metric">
+          <div
+            class="flex flex-col-reverse justify-end gap-2"
+            data-testid="lumina-metric"
+            data-draft-metric={m.todo ? true : undefined}
+          >
             <dt class="max-w-[28ch] text-muted">{m.label}</dt>
             <dd class="text-[clamp(3rem,7vw,6rem)] leading-none font-extrabold tracking-[-0.04em] text-accent">
               {m.value}

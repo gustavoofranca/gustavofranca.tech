@@ -111,6 +111,9 @@ const pt = {
     // aria-label da faixa de números do bloco "Por dentro do Lumina".
     metricsTitle: "Números do Lumina",
   },
+  numbers: {
+    title: "Em números",
+  },
   about: {
     title: "Sobre mim",
     // Uma data de término no futuro vira "previsão" (formatura, por exemplo).
