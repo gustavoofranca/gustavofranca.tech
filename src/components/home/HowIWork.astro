@@ -12,33 +12,36 @@ const dict = t(locale);
 const principles = await getPrinciples(locale);
 ---
 
-<section
-  id="como-eu-trabalho"
-  aria-labelledby="how-i-work-title"
-  class="section-y page-x scroll-mt-6"
->
-  <SectionTitle id="how-i-work-title" label={dict.sections.howIWork} />
+{/* Vazio enquanto os princípios forem rascunho (PUBLIC_HIDE_DRAFTS). */}
+{principles.length > 0 && (
+  <section
+    id="como-eu-trabalho"
+    aria-labelledby="how-i-work-title"
+    class="section-y page-x scroll-mt-6"
+  >
+    <SectionTitle id="how-i-work-title" label={dict.sections.howIWork} />
 
-  {/* Mesmo padrão de linhas numeradas da Stack: sem cartão, número decorativo. */}
-  <ol role="list" class="mt-10 border-t-2 border-fg md:mt-14">
-    {principles.map((principle, index) => (
-      <li
-        data-testid="principle"
-        class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 border-b border-line py-6 md:grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.4fr)] md:gap-x-8 md:py-8"
-      >
-        <span
-          aria-hidden="true"
-          class="text-lg font-bold text-muted tabular-nums md:text-2xl"
+    {/* Mesmo padrão de linhas numeradas da Stack: sem cartão, número decorativo. */}
+    <ol role="list" class="mt-10 border-t-2 border-fg md:mt-14">
+      {principles.map((principle, index) => (
+        <li
+          data-testid="principle"
+          class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 border-b border-line py-6 md:grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.4fr)] md:gap-x-8 md:py-8"
         >
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <h3 class="text-2xl font-bold tracking-tight text-balance md:text-3xl">
-          {principle.title}
-        </h3>
-        <p class="col-start-2 max-w-[46ch] text-base text-muted md:col-start-3">
-          {principle.body}
-        </p>
-      </li>
-    ))}
-  </ol>
-</section>
+          <span
+            aria-hidden="true"
+            class="text-lg font-bold text-muted tabular-nums md:text-2xl"
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <h3 class="text-2xl font-bold tracking-tight text-balance md:text-3xl">
+            {principle.title}
+          </h3>
+          <p class="col-start-2 max-w-[46ch] text-base text-muted md:col-start-3">
+            {principle.body}
+          </p>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

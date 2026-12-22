@@ -1,4 +1,5 @@
 ---
+import { getFlags } from "@/lib/env";
 import SectionTitle from "@/components/home/SectionTitle.astro";
 import { getProject, getStackNames } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
@@ -12,8 +13,11 @@ interface Props {
 const { locale } = Astro.props;
 const dict = t(locale);
 const names = await getStackNames(locale);
-// Números do Lumina: do frontmatter. `metricsTodo` é só aviso de rascunho e nunca vai ao HTML.
-const metrics = (await getProject(locale, "lumina"))?.data.metrics ?? [];
+// Números do Lumina: do frontmatter. `metricsTodo` é só aviso de rascunho e nunca vai ao
+// HTML; com PUBLIC_HIDE_DRAFTS os números marcados com ele também não.
+const lumina = (await getProject(locale, "lumina"))?.data;
+const draft = getFlags().hideDrafts && lumina?.metricsTodo;
+const metrics = draft ? [] : (lumina?.metrics ?? []);
 
 // Do topo da pilha para a base, na mesma ordem da lista. A ordem é uma simplificação
 // (o Caddy serve o React e repassa a API); o diagrama completo está no estudo de caso.

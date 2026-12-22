@@ -1,5 +1,6 @@
 ---
 import type { Locale } from "@/i18n/locales";
+import { getNow } from "@/lib/content";
 import { t } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
 import { GITHUB_URL } from "@/lib/site";
@@ -11,6 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const dict = t(locale);
 const year = new Date().getFullYear();
+const showNow = (await getNow(locale)) !== undefined;
 const linkClass =
   "inline-flex min-h-10 items-center text-muted transition-colors duration-(--duration-fast) hover:text-fg";
 ---
@@ -22,11 +24,13 @@ const linkClass =
       <span>{dict.footer.builtWith}</span>
     </p>
     <ul role="list" class="flex items-center gap-4">
-      <li>
-        <a href={routePath("now", locale)} class={linkClass}>
-          {dict.footer.now}
-        </a>
-      </li>
+      {showNow && (
+        <li>
+          <a href={routePath("now", locale)} class={linkClass}>
+            {dict.footer.now}
+          </a>
+        </li>
+      )}
       <li>
         <a href={routePath("privacy", locale)} class={linkClass}>
           {dict.footer.privacy}

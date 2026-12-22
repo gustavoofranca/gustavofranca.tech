@@ -15,6 +15,7 @@ type Props = {
   locale: Locale;
   pathname: string;
   projects: { slug: string; title: string }[];
+  showNow: boolean;
   // O que foi digitado no campo provisório enquanto este chunk carregava.
   initialSearch: string;
   onClose: () => void;
@@ -39,6 +40,7 @@ export function PaletteBody({
   locale,
   pathname,
   projects,
+  showNow,
   initialSearch,
   onClose,
 }: Props) {
@@ -48,8 +50,8 @@ export function PaletteBody({
   const [status, setStatus] = useState("");
 
   const commands = useMemo(
-    () => buildCommands(locale, pathname, projects),
-    [locale, pathname, projects],
+    () => buildCommands(locale, pathname, projects, { showNow }),
+    [locale, pathname, projects, showNow],
   );
   const visible = isHireMeQuery(search)
     ? [...commands, hireMeCommand(locale)]

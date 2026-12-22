@@ -35,6 +35,7 @@ describe("nowFor", () => {
     "tem data YYYY-MM e 1 a 3 itens (%s)",
     (locale) => {
       const now = nowFor(about, locale);
+      if (!now) throw new Error("sem o modo de esconder, o bloco sempre vem");
       expect(now.updated).toMatch(/^\d{4}-\d{2}$/);
       for (const list of [now.studying, now.building, now.reading]) {
         expect(list.length).toBeGreaterThanOrEqual(1);
@@ -42,4 +43,30 @@ describe("nowFor", () => {
       }
     },
   );
+});
+
+describe("rascunhos escondidos", () => {
+  const draft = {
+    ...about,
+    principlesTodo: "x",
+    manifestoTodo: "x",
+    now: { ...about.now, todo: "x" },
+  };
+
+  it("bloco com TODO some", () => {
+    expect(principlesFor(draft, "pt", true)).toEqual([]);
+    expect(manifestoFor(draft, "pt", true)).toBe("");
+    expect(nowFor(draft, "pt", true)).toBeUndefined();
+  });
+
+  it("bloco sem TODO aparece mesmo com o modo ligado", () => {
+    const done = aboutExtrasSchema.parse({
+      principles: about.principles,
+      manifesto: about.manifesto,
+      now: { ...about.now, todo: undefined },
+    });
+    expect(principlesFor(done, "pt", true)).toHaveLength(4);
+    expect(manifestoFor(done, "pt", true)).not.toBe("");
+    expect(nowFor(done, "pt", true)).toBeDefined();
+  });
 });

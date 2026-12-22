@@ -8,6 +8,7 @@ type Props = {
   locale: Locale;
   pathname: string;
   projects: { slug: string; title: string }[];
+  showNow: boolean;
   // Vêm do servidor: importar o dicionário aqui puxaria os dois idiomas para o JS da home.
   labels: {
     label: string;
@@ -28,7 +29,13 @@ const newAttempt = (attempt: number) => ({
   Body: lazy(loadBody),
 });
 
-export function CommandPalette({ locale, pathname, projects, labels }: Props) {
+export function CommandPalette({
+  locale,
+  pathname,
+  projects,
+  showNow,
+  labels,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const fallbackInputRef = useRef<HTMLInputElement>(null);
@@ -146,6 +153,7 @@ export function CommandPalette({ locale, pathname, projects, labels }: Props) {
               locale={locale}
               pathname={pathname}
               projects={projects}
+              showNow={showNow}
               initialSearch={search}
               onClose={() => dialogRef.current?.close()}
             />

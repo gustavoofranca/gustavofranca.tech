@@ -26,19 +26,31 @@ export const aboutExtrasSchema = z.object({
 
 export type AboutExtras = z.infer<typeof aboutExtrasSchema>;
 
-export function principlesFor(about: AboutExtras, locale: Locale) {
+// `hideDrafts` (PUBLIC_HIDE_DRAFTS): o bloco que ainda tem o campo *Todo não vai ao ar.
+export function principlesFor(
+  about: AboutExtras,
+  locale: Locale,
+  hideDrafts = false,
+) {
+  if (hideDrafts && about.principlesTodo) return [];
   return about.principles.map((p) => ({
     title: p.title[locale],
     body: p.body[locale],
   }));
 }
 
-export function manifestoFor(about: AboutExtras, locale: Locale) {
+export function manifestoFor(
+  about: AboutExtras,
+  locale: Locale,
+  hideDrafts = false,
+) {
+  if (hideDrafts && about.manifestoTodo) return "";
   return about.manifesto[locale];
 }
 
-export function nowFor(about: AboutExtras, locale: Locale) {
+export function nowFor(about: AboutExtras, locale: Locale, hideDrafts = false) {
   const { now } = about;
+  if (hideDrafts && now.todo) return undefined;
   const pick = (list: AboutExtras["now"]["studying"]) =>
     list.map((item) => item[locale]);
   return {
