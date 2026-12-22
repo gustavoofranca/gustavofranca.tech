@@ -13,3 +13,13 @@ declare namespace Astro {
     "client:afterload"?: boolean;
   }
 }
+
+// Motor de movimento (src/scripts/motion/engine.ts). Só existe depois que o chunk carrega
+// e nunca com movimento reduzido: quem usa precisa tratar a ausência.
+interface Window {
+  __motion?: {
+    lenis: import("lenis").default | null;
+    refresh(): void;
+    destroy(): void;
+  };
+}

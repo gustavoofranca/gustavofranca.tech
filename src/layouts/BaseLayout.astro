@@ -89,5 +89,8 @@ const showNow = (await getNow(locale)) !== undefined;
     ) : (
       <slot />
     )}
+    <script>
+      import "@/scripts/motion/boot";
+    </script>
   </body>
 </html>
