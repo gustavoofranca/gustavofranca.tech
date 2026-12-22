@@ -1,0 +1,48 @@
+# Portfólio estático. Importado pelo Caddyfile do Lumina:
+#   import /srv-extras/caddy/*.caddy
+# O host monta /opt/sites-extras em /srv-extras. A CSP principal vai em <meta> pelo Astro
+# (docs/adr/0002-csp.md); frame-ancestors só vale como cabeçalho.
+
+(gustavofranca_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Content-Security-Policy "frame-ancestors 'none'"
+		-Server
+	}
+}
+
+gustavofranca.tech {
+	root * /srv-extras/gustavofranca/site
+	encode zstd gzip
+	import gustavofranca_headers
+
+	# Arquivos de /_astro/ têm hash no nome; o resto é revalidado a cada visita.
+	@hashed path /_astro/*
+	@fresh not path /_astro/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	header @fresh Cache-Control "no-cache"
+
+	# O Astro gera <rota>/index.html e as URLs canônicas não têm barra no fim:
+	# try_files serve direto, sem o redirecionamento que o file_server faria.
+	try_files {path} {path}/index.html
+	file_server
+
+	# Uma 404 só, com PT e EN (o script da página escolhe pelo caminho).
+	handle_errors {
+		root * /srv-extras/gustavofranca/site
+		encode zstd gzip
+		import gustavofranca_headers
+		header Cache-Control "no-cache"
+		@notFound expression {err.status_code} == 404
+		rewrite @notFound /404.html
+		file_server
+	}
+}
+
+www.gustavofranca.tech {
+	import gustavofranca_headers
+	redir https://gustavofranca.tech{uri} permanent
+}
