@@ -149,10 +149,11 @@ describe("src/content/stack.json", () => {
   const names = (area: (typeof visible)[number]) =>
     area.items.map((i) => stackName(i.name, "pt"));
 
-  it("a seção mostra 5 áreas e 24 tecnologias, na ordem decidida", () => {
+  it("a seção mostra 6 áreas e 35 tecnologias, na ordem decidida", () => {
     expect(visible.map((area) => area.label.pt)).toEqual([
       "Front-end",
       "Back-end",
+      "Inteligência artificial",
       "CMS e web",
       "Dados",
       "Infraestrutura e operações",
@@ -168,6 +169,19 @@ describe("src/content/stack.json", () => {
         "Tailwind CSS",
       ],
       ["Node.js", "NestJS", "Python", "Flask", "PHP", "Laravel", "Java"],
+      [
+        "Agentes de IA",
+        "MCP",
+        "RAG",
+        "Fine-tuning de LLM",
+        "APIs de LLM",
+        "Engenharia de prompt",
+        "Saída estruturada",
+        "Embeddings e busca vetorial",
+        "Avaliação de respostas",
+        "Segurança com IA",
+        "Claude Code",
+      ],
       ["WordPress", "Strapi"],
       ["PostgreSQL", "Supabase", "Firebase"],
       [

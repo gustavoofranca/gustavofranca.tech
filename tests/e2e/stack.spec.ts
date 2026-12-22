@@ -10,6 +10,7 @@ const AREAS = {
   pt: [
     "Front-end",
     "Back-end",
+    "Inteligência artificial",
     "CMS e web",
     "Dados",
     "Infraestrutura e operações",
@@ -17,6 +18,7 @@ const AREAS = {
   en: [
     "Front-end",
     "Back-end",
+    "Artificial intelligence",
     "CMS and web",
     "Data",
     "Infrastructure and operations",
@@ -27,14 +29,32 @@ const NAMES = {
   pt: [
     ...["React", "Angular", "Vue", "TypeScript", "JavaScript", "HTML & CSS"],
     ...["Tailwind CSS", "Node.js", "NestJS", "Python", "Flask", "PHP"],
-    ...["Laravel", "Java", "WordPress", "Strapi", "PostgreSQL", "Supabase"],
+    ...["Laravel", "Java"],
+    ...["Agentes de IA", "MCP", "RAG", "Fine-tuning de LLM"],
+    ...[
+      "APIs de LLM",
+      "Engenharia de prompt",
+      "Saída estruturada",
+      "Embeddings e busca vetorial",
+    ],
+    ...["Avaliação de respostas", "Segurança com IA", "Claude Code"],
+    ...["WordPress", "Strapi", "PostgreSQL", "Supabase"],
     ...["Firebase", "Docker", "Deploy de aplicações", "Servidores Linux"],
     ...["Git e GitHub", "Suporte e sustentação"],
   ],
   en: [
     ...["React", "Angular", "Vue", "TypeScript", "JavaScript", "HTML & CSS"],
     ...["Tailwind CSS", "Node.js", "NestJS", "Python", "Flask", "PHP"],
-    ...["Laravel", "Java", "WordPress", "Strapi", "PostgreSQL", "Supabase"],
+    ...["Laravel", "Java"],
+    ...["AI agents", "MCP", "RAG", "LLM fine-tuning"],
+    ...[
+      "LLM APIs",
+      "Prompt engineering",
+      "Structured output",
+      "Embeddings and vector search",
+    ],
+    ...["Response evaluation", "AI security", "Claude Code"],
+    ...["WordPress", "Strapi", "PostgreSQL", "Supabase"],
     ...["Firebase", "Docker", "Application deployment", "Linux servers"],
     ...["Git and GitHub", "Support and maintenance"],
   ],
@@ -73,7 +93,7 @@ for (const { path, locale } of PAGES) {
   const dict = t(locale).stack;
   const legend = Object.values(dict.levels);
 
-  test(`${path}: 5 áreas numeradas, 24 tecnologias com nível e a legenda`, async ({
+  test(`${path}: 6 áreas numeradas, 35 tecnologias com nível e a legenda`, async ({
     page,
   }) => {
     await page.goto(path);
@@ -81,16 +101,16 @@ for (const { path, locale } of PAGES) {
     await expect(stack).toBeVisible();
 
     const areas = stack.getByTestId("stack-area");
-    await expect(areas).toHaveCount(5);
+    await expect(areas).toHaveCount(6);
     await expect(stack.getByRole("heading", { level: 3 })).toHaveText([
       ...AREAS[locale],
     ]);
     // Número decorativo: fora da árvore de acessibilidade.
     const numbers = areas.locator(":scope > span[aria-hidden=true]");
-    await expect(numbers).toHaveText(["01", "02", "03", "04", "05"]);
+    await expect(numbers).toHaveText(["01", "02", "03", "04", "05", "06"]);
 
     const items = stack.getByTestId("stack-item");
-    await expect(items).toHaveCount(24);
+    await expect(items).toHaveCount(35);
     await expect(stack.getByTestId("stack-name")).toHaveText([
       ...NAMES[locale],
     ]);
@@ -108,7 +128,7 @@ for (const { path, locale } of PAGES) {
     const found = legend.map(
       (label) => tree.split(dict.levelOf.replace("{level}", label)).length - 1,
     );
-    expect(found.reduce((sum, n) => sum + n, 0)).toBe(24);
+    expect(found.reduce((sum, n) => sum + n, 0)).toBe(35);
     // Nome e nível lidos juntos, sem vírgula solta: "React (nível: avançado)".
     const react = `React ${dict.levelOf.replace("{level}", dict.levels.advanced)}`;
     expect(tree).toContain(`listitem: "${react}"`);
@@ -140,9 +160,9 @@ for (const { path, locale } of PAGES) {
         .filter({ has: page.getByRole("heading", { name, exact: true }) });
     const git = locale === "pt" ? "Git e GitHub" : "Git and GitHub";
     await expect(
-      area(AREAS[locale][4]).getByTestId("stack-name"),
+      area(AREAS[locale][5]).getByTestId("stack-name"),
     ).toContainText([git]);
-    await expect(area(AREAS[locale][3])).not.toContainText(git);
+    await expect(area(AREAS[locale][4])).not.toContainText(git);
   });
 }
 
@@ -240,7 +260,7 @@ test("os ícones são decorativos e vêm do sprite externo, que tem todos os <sy
   const icons = stackSection(page, "pt").locator(
     "[data-testid=stack-item] svg",
   );
-  await expect(icons).toHaveCount(24);
+  await expect(icons).toHaveCount(35);
   const hrefs = new Set<string>();
   for (const icon of await icons.all()) {
     await expect(icon).toHaveAttribute("aria-hidden", "true");
@@ -277,10 +297,10 @@ for (const { path, locale, home } of PAGES) {
     await page.goto(path);
     await page.waitForLoadState("load");
     const items = stackSection(page, locale).getByTestId("stack-item");
-    await expect(items).toHaveCount(24);
+    await expect(items).toHaveCount(35);
     const svgs = items.locator("svg");
     if (!home) {
-      await expect(svgs).toHaveCount(24);
+      await expect(svgs).toHaveCount(35);
       expect(spriteRequests.length).toBeGreaterThan(0);
       return;
     }
