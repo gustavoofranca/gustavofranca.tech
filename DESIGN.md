@@ -38,7 +38,7 @@ Visual branco: fundo branco, letra preta, rubi `#D00C50`, nome gigante no topo e
 
 ## Forma e espaçamento
 
-- Cantos retos, sem sombra, sem degradê. A única forma redonda é o cursor próprio. Cartão deixou de ser padrão: projeto é linha grande com capa; seção é faixa com divisória (`line`).
+- Cantos retos, sem sombra, sem degradê. A única forma redonda é o cursor próprio, que fica reto em volta de elemento reto. Cartão deixou de ser padrão: projeto é linha grande com capa; seção é faixa com divisória (`line`).
 - Margem lateral da página: `page-x` (`clamp(1rem, 3.4vw, 3.25rem)`), a mesma do cabeçalho, do rodapé e do carrossel. Sem `max-w` de página.
 - Respiro vertical: `section-y` (`clamp(4rem, 9vw, 8rem)`). Duas seções `section-y` seguidas dividem o respiro (a segunda perde o `padding-top`).
 - Alvo mínimo de 40 px (botões de ação 48 px). `body` com `overflow-x: clip`.
@@ -130,14 +130,15 @@ Componente único, `StackSection.astro`, na home e no Sobre/About.
 
 `src/scripts/motion/cursor.ts`, só com `hover: hover` e `pointer: fine`. A seta do sistema continua. O anel segue a seta com atraso de 0,25 s e muda de forma em 0,35 s; é `aria-hidden` e não recebe eventos.
 
-| O que está embaixo                      | Anel (borda branca de 2 px)                                                             | Centro                                                              |
-| --------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Nada (repouso)                          | Círculo de 34 px                                                                        | Ponto rubi de 8 px com filete branco de 1,5 px                      |
-| Link ou botão                           | Pílula: largura + 36 px, altura + 22 px, no centro do elemento, puxada 12% para o mouse | Borda rubi de 1,5 px colada por dentro da branca, sem preenchimento |
-| Capa central do carrossel (cena ligada) | Círculo de 88 px                                                                        | Círculo rubi de 72 px com "Ver" / "View"                            |
-| Título (`h1`, `h2`)                     | Círculo de 76 px, opacidade 0,6                                                         | Ponto de 8 px                                                       |
+| O que está embaixo                      | Anel (borda branca de 2 px)                                                                                         | Centro                                                              |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Nada (repouso)                          | Círculo de 34 px                                                                                                    | Ponto rubi de 8 px com filete branco de 1,5 px                      |
+| Botão ou link com fundo ou borda        | Contorno do elemento a 6 px, com os mesmos cantos (reto fica reto, redondo fica concêntrico), parado no centro dele | Borda rubi de 1,5 px colada por dentro da branca, sem preenchimento |
+| Link de texto                           | Pílula em volta das letras: + 24 px na largura e + 18 px na altura, raio de até 24 px, puxada até 3 px para o mouse | A mesma borda rubi                                                  |
+| Capa central do carrossel (cena ligada) | Círculo de 88 px                                                                                                    | Círculo rubi de 72 px com "Ver" / "View"                            |
+| Título (`h1`, `h2`)                     | Círculo de 76 px, opacidade 0,6                                                                                     | Ponto de 8 px                                                       |
 
-Botão do mouse apertado: escala 0,85. No capítulo rubi, ponto e borda ficam brancos e o filete e o "Ver" ficam rubi. Some quando o mouse sai da janela e com a paleta ⌘K aberta. Dedo em tela de toque não o move.
+Botão do mouse apertado: escala 0,85; em link ou botão, 0,97, junto com o `pressable`. Elementos vizinhos ficam a pelo menos 8 px (com caixa) ou 16 px (texto), para o anel não cobrir o do lado. Na área de clique estendida, fora do próprio link (linha de `/projetos`), o anel fica em repouso. No capítulo rubi, ponto e borda ficam brancos e o filete e o "Ver" ficam rubi. Some quando o mouse sai da janela e com a paleta ⌘K aberta. Dedo em tela de toque não o move.
 
 Fora, por decisão: fade-in a partir de invisível, `mix-blend-mode` no cabeçalho (branco invertido sobre rubi vira verde), aurora, terminal do hero, pulso do selo, luz que segue o cursor no cartão, tema escuro, `<ClientRouter />` e Three.js.
 

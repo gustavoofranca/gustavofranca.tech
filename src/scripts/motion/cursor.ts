@@ -4,6 +4,7 @@ import {
   cursorTarget,
   magnet,
   type CursorTarget,
+  type Outline,
 } from "@/lib/motion";
 
 // Cursor próprio (global.css): um anel com um ponto rubi que segue a seta, sem escondê-la,
@@ -25,6 +26,47 @@ const sizeOf = ({
   height: px(height),
   borderRadius: px(borderRadius),
 });
+
+const clear = (color: string) =>
+  /^(transparent|rgba\(.*, 0\)|.*\/ 0\))$/.test(color);
+
+// O que contornar em um link ou botão. Com fundo ou borda em volta, a caixa dele, com os
+// cantos; sem, só as letras (a área de clique tem folga de sobra). Fora do retângulo do
+// próprio link (área de clique estendida, como a linha de /projetos) não há contorno.
+function outlineOf(
+  link: HTMLElement,
+  at: { x: number; y: number },
+): { rect: DOMRect; outline: Outline } | null {
+  const box = link.getBoundingClientRect();
+  if (
+    at.x < box.left ||
+    at.x > box.right ||
+    at.y < box.top ||
+    at.y > box.bottom
+  ) {
+    return null;
+  }
+  const style = getComputedStyle(link);
+  const framed =
+    parseFloat(style.borderTopWidth) > 0 &&
+    parseFloat(style.borderLeftWidth) > 0;
+  if (framed || !clear(style.backgroundColor)) {
+    // offset*: o tamanho sem o encolher do clique (`pressable`).
+    return {
+      rect: box,
+      outline: {
+        width: link.offsetWidth,
+        height: link.offsetHeight,
+        corner: parseFloat(style.borderTopLeftRadius) || 0,
+      },
+    };
+  }
+  const range = document.createRange();
+  range.selectNodeContents(link);
+  const text = range.getBoundingClientRect();
+  const rect = text.width ? text : box;
+  return { rect, outline: { width: rect.width, height: rect.height } };
+}
 
 export function startCursor(): () => void {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -59,11 +101,18 @@ export function startCursor(): () => void {
   // Olha o que está sob o ponteiro (o anel não recebe eventos) e ajusta lugar e forma.
   function update(jump = false) {
     const el = document.elementFromPoint(pointer.x, pointer.y);
-    const next = cursorTarget(el);
+    let next = cursorTarget(el);
     const link =
-      next === "link" ? el!.closest("a, button, [role=button]") : null;
-    const rect = link?.getBoundingClientRect();
-    const at = rect ? magnet(pointer, rect) : pointer;
+      next === "link"
+        ? el!.closest<HTMLElement>("a, button, [role=button]")
+        : null;
+    const found = link && outlineOf(link, pointer);
+    if (link && !found) next = "none";
+    // Na caixa o anel fica parado: puxado, ele comeria o respiro de um dos lados.
+    const boxed = found?.outline.corner !== undefined;
+    const at = found
+      ? magnet(pointer, found.rect, boxed ? 0 : undefined)
+      : pointer;
     if (jump) {
       xTo(at.x, at.x);
       yTo(at.y, at.y);
@@ -72,8 +121,8 @@ export function startCursor(): () => void {
       yTo(at.y);
     }
 
-    const shape = cursorShape(next, rect);
-    const nextSize = `${next} ${shape.width} ${shape.height}`;
+    const shape = cursorShape(next, found?.outline);
+    const nextSize = `${next} ${shape.width} ${shape.height} ${shape.borderRadius}`;
     if (nextSize === size) return;
     size = nextSize;
     kind = next;
@@ -103,6 +152,7 @@ export function startCursor(): () => void {
     });
   }
 
+  // No link, a mesma escala do botão apertado (`pressable`): os dois encolhem juntos.
   const press = (scale: number, duration: number) =>
     gsap.to(ring, { scale, duration, ease: "power3.out" });
 
@@ -125,7 +175,8 @@ export function startCursor(): () => void {
   addEventListener(
     "pointerdown",
     (event) => {
-      if (event.pointerType !== "touch") press(0.85, 0.12);
+      if (event.pointerType !== "touch")
+        press(kind === "link" ? 0.97 : 0.85, 0.12);
     },
     options,
   );

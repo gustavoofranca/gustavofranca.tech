@@ -433,14 +433,19 @@ test.describe("cursor próprio", () => {
       .locator("body > header")
       .getByRole("link", { name: "Projetos" });
     await link.hover();
-    const { width } = (await link.boundingBox())!;
+    // Texto solto: mede as letras, não a área de clique.
+    const width = await link.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().width;
+    });
     await expect
-      .poll(async () => Math.abs((await widthOf(cursor)) - width - 36))
+      .poll(async () => Math.abs((await widthOf(cursor)) - width - 24))
       .toBeLessThanOrEqual(2);
     // O ponto vira a borda colada por dentro (4 px menor), sem preenchimento.
     const core = cursor.locator(".cursor-core");
     await expect
-      .poll(async () => Math.abs((await widthOf(core)) - width - 32))
+      .poll(async () => Math.abs((await widthOf(core)) - width - 20))
       .toBeLessThanOrEqual(2);
     await expect(core).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     // Raio em px: em porcentagem o anel fica quadrado.
@@ -448,6 +453,39 @@ test.describe("cursor próprio", () => {
     // A seta do sistema continua.
     await expect(link).toHaveCSS("cursor", "pointer");
     expect(violations).toEqual([]);
+  });
+
+  test("no botão reto o anel é reto, igual dos quatro lados e longe do vizinho", async ({
+    page,
+  }) => {
+    await open(page);
+    const cursor = page.locator(".cursor");
+    const button = page
+      .getByRole("main")
+      .getByRole("link", { name: "Falar comigo" })
+      .first();
+    // Perto do canto: o anel não pode ser puxado para o ponteiro.
+    await button.hover({ position: { x: 4, y: 4 } });
+    await expect(cursor).toHaveCSS("border-top-left-radius", "0px");
+    const box = (await button.boundingBox())!;
+    const gaps = async () => {
+      const ring = (await cursor.boundingBox())!;
+      return [
+        box.x - ring.x,
+        box.y - ring.y,
+        ring.x + ring.width - box.x - box.width,
+        ring.y + ring.height - box.y - box.height,
+      ];
+    };
+    await expect
+      .poll(async () => (await gaps()).every((gap) => Math.abs(gap - 6) <= 1))
+      .toBe(true);
+    const neighbour = (await page
+      .getByRole("link", { name: "Ver projetos" })
+      .boundingBox())!;
+    expect((await cursor.boundingBox())!.x).toBeGreaterThan(
+      neighbour.x + neighbour.width,
+    );
   });
 
   test("some com a paleta aberta", async ({ page }) => {

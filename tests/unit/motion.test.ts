@@ -133,13 +133,37 @@ describe("cursorShape", () => {
     });
   });
 
-  test("link vira pílula com folga, e o ponto a borda colada por dentro", () => {
-    expect(cursorShape("link", { width: 62, height: 17 })).toEqual({
-      width: 98,
-      height: 39,
-      borderRadius: 19.5,
-      core: { width: 94, height: 35, borderRadius: 17.5 },
+  test("texto solto vira pílula com folga, e o ponto a borda colada por dentro", () => {
+    expect(cursorShape("link", { width: 62, height: 20 })).toEqual({
+      width: 86,
+      height: 38,
+      borderRadius: 19,
+      core: { width: 82, height: 34, borderRadius: 17 },
     });
+  });
+
+  test("texto grande não vira cápsula: o raio para em 24 px", () => {
+    const shape = cursorShape("link", { width: 361, height: 42 });
+    expect(shape.borderRadius).toBe(24);
+    expect(shape.core.borderRadius).toBe(22);
+  });
+
+  test("botão reto tem anel reto, a menos de 8 px do vizinho", () => {
+    expect(cursorShape("link", { width: 139, height: 48, corner: 0 })).toEqual({
+      width: 151,
+      height: 60,
+      borderRadius: 0,
+      core: { width: 147, height: 56, borderRadius: 0 },
+    });
+  });
+
+  test("botão arredondado tem anel concêntrico, até o círculo", () => {
+    expect(
+      cursorShape("link", { width: 100, height: 40, corner: 8 }).borderRadius,
+    ).toBe(14);
+    expect(
+      cursorShape("link", { width: 40, height: 40, corner: 9999 }).borderRadius,
+    ).toBe(26);
   });
 
   test("link sem medida fica no repouso", () => {
@@ -164,9 +188,14 @@ describe("magnet", () => {
   const rect = { left: 0, top: 0, width: 100, height: 100 };
 
   test("puxa 12% do centro na direção do ponteiro", () => {
-    const at = magnet({ x: 110, y: 50 }, rect);
-    expect(at.x).toBeCloseTo(57.2);
+    const at = magnet({ x: 75, y: 50 }, rect);
+    expect(at.x).toBeCloseTo(53);
     expect(at.y).toBe(50);
+  });
+
+  test("não puxa mais que 3 px, e força 0 deixa no centro", () => {
+    expect(magnet({ x: 400, y: -400 }, rect)).toEqual({ x: 53, y: 47 });
+    expect(magnet({ x: 90, y: 10 }, rect, 0)).toEqual({ x: 50, y: 50 });
   });
 
   test("aceita outra força e usa a posição do elemento", () => {
@@ -175,6 +204,7 @@ describe("magnet", () => {
         { x: 40, y: 90 },
         { left: 20, top: 40, width: 40, height: 20 },
         0.5,
+        50,
       ),
     ).toEqual({ x: 40, y: 70 });
   });
