@@ -142,6 +142,42 @@
   );
 }
 
+/* Entrada do nome: as letras sobem em sequência na carga, nas duas camadas (preta e branca)
+   juntas. Só transform, sem opacity: o nome é o LCP e já é pintado no primeiro quadro.
+   backwards segura o ponto de partida durante o atraso e não deixa nada preso depois.
+   Última letra: 240 ms de atraso + 500 ms. Não briga com o heroName.ts (font-stretch). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name > span {
+    animation: hero-letter calc(var(--duration-base) * 2) var(--ease-out-expo)
+      backwards;
+  }
+
+  .hero-name > span:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .hero-name > span:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .hero-name > span:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .hero-name > span:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .hero-name > span:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .hero-name > span:nth-child(7) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes hero-letter {
+    from {
+      transform: translateY(0.35em);
+    }
+  }
+}
+
 /* Saída do nome: o bloco do nome sobe, encolhe e esmaece enquanto o topo sai da tela,
    preso à rolagem (view() do .hero). O início é a identidade, então a primeira pintura
    não muda. Só transform e opacity; sem suporte ou com movimento reduzido, fica parado. */
