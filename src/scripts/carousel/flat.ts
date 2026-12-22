@@ -32,5 +32,7 @@ export function flatten(section: HTMLElement) {
   const restore = holdView(section);
   section.removeAttribute("data-carousel-state");
   section.setAttribute("data-carousel-flat", "");
+  // A página encurtou: o movimento remede limite e gatilhos antes de acertar o lugar.
+  window.__motion?.refresh();
   restore();
 }

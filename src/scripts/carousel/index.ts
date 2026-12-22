@@ -5,6 +5,7 @@ import {
   visibleIndexes,
   wrapIndex,
 } from "@/lib/carousel";
+import { smoothScrollTo } from "@/scripts/motion/scroll";
 import { drawCover } from "./cover";
 import { CARD_GAP, createStage, type Stage } from "./gl";
 import { adaptQuality, QUALITY_WINDOW } from "./quality";
@@ -275,7 +276,7 @@ export function start(section: HTMLElement): () => void {
       const inside = top <= 1 && top >= -(section.offsetHeight - height) - 1;
       autoY = scrollY + top + positionToScroll(target, step);
       autoUntil = performance.now() + 1500;
-      scrollTo({ top: autoY, behavior: inside ? "instant" : "smooth" });
+      smoothScrollTo(autoY, inside);
     }
     wake();
   }
@@ -472,6 +473,8 @@ export function start(section: HTMLElement): () => void {
     const index = keep;
     keep = null;
     measure();
+    // Altura nova: o movimento remede o limite da rolagem antes de ela ser pedida.
+    window.__motion?.refresh();
     if (index === null) {
       // Só a altura mudou (barra de endereço que recolhe): medidas e canvas novos, e a
       // rolagem do visitante fica como está.
@@ -482,7 +485,7 @@ export function start(section: HTMLElement): () => void {
     if (pinned && railTop() <= 1) {
       autoY = scrollY + railTop() + positionToScroll(index, step);
       autoUntil = performance.now() + 500;
-      scrollTo({ top: autoY, behavior: "instant" });
+      smoothScrollTo(autoY, true);
       goal = index;
     }
     syncFromScroll();

@@ -472,6 +472,46 @@ test.describe("cena curva", () => {
     await expectScrollAt(page, 1);
   });
 
+  test("três cliques em próximo durante a rolagem levam ao 04, sem pular", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openScene(page);
+    // Movimento ligado: a rolagem passa pelo Lenis.
+    await expect(page.locator("html")).toHaveClass(/motion-on/);
+    await toSectionTop(page);
+    await expect.poll(() => currentIndex(page)).toBe(0);
+    // Todo projeto que virar o atual, na ordem.
+    await page.evaluate(() => {
+      const list = document.querySelector("[data-carousel-list]")!;
+      const seen: number[] = [];
+      new MutationObserver(() => {
+        const index = [...list.children].findIndex((li) =>
+          li.hasAttribute("data-current"),
+        );
+        if (seen.at(-1) !== index) seen.push(index);
+      }).observe(list, { subtree: true, attributeFilter: ["data-current"] });
+      (window as unknown as { seen: number[] }).seen = seen;
+    });
+    const next = page.getByRole("button", { name: "Próximo projeto" });
+    const box = (await next.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    for (let i = 0; i < 3; i++) {
+      // A roda deixa o deslize em andamento quando o clique chega.
+      await page.mouse.wheel(0, 60);
+      await frames(page);
+      await page.mouse.click(x, y);
+    }
+    await expect.poll(() => currentIndex(page)).toBe(3);
+    await expectScrollAt(page, 3);
+    await expect(page.locator("[data-carousel-counter]")).toContainText("4 de");
+    expect(
+      await page.evaluate(() => (window as unknown as { seen: number[] }).seen),
+    ).toEqual([1, 2, 3]);
+  });
+
   test("setas do teclado, arrasto e clique no vizinho trocam o projeto", async ({
     page,
   }) => {
@@ -509,10 +549,22 @@ test.describe("cena curva", () => {
     await openScene(page);
     await toSectionTop(page);
     const box = await sceneBox(page);
-    await page.mouse.click(
-      box.left + box.width / 2,
-      box.top + box.ct + box.ch / 2,
-    );
+    const x = box.left + box.width / 2;
+    const y = box.top + box.ct + box.ch / 2;
+    // O cursor próprio (data-cursor) vale na capa do centro, não nos vizinhos.
+    const onCover = (at: number) =>
+      page.evaluate(
+        ([px, py]) =>
+          Boolean(
+            document
+              .elementFromPoint(px!, py!)
+              ?.closest('[data-cursor="cover"]'),
+          ),
+        [at, y],
+      );
+    expect(await onCover(x)).toBe(true);
+    expect(await onCover(x + box.cw / 2 + 12)).toBe(false);
+    await page.mouse.click(x, y);
     await expect(page).toHaveURL(
       new RegExp(`${PT.base}/${projectsPt[0]!.slug}$`),
     );

@@ -430,16 +430,26 @@
     pointer-events: auto;
   }
 
-  /* Fora da vista, mas na árvore de acessibilidade: o nome da imagem vale para quem lê. */
+  /* Invisível, mas na árvore de acessibilidade (o nome da imagem vale para quem lê), e
+     bem em cima da capa pintada no canvas: é o alvo do ponteiro, com o cursor próprio
+     (data-cursor). O clique sobe até a lista, que abre o projeto. */
   .work-cover {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    bottom: calc(100% + 1.25rem);
+    left: 50%;
+    width: var(--cw);
+    height: var(--ch);
     min-height: 0;
-    overflow: hidden;
     border: 0;
     aspect-ratio: auto;
-    clip-path: inset(50%);
+    opacity: 0;
+    pointer-events: auto;
+    translate: -50% 0;
+  }
+
+  /* A imagem sob o ponteiro começaria o arrasto nativo do navegador e cancelaria o nosso. */
+  .work-cover > * {
+    pointer-events: none;
   }
 
   /* Setas, "n de total" e barra de progresso ficam na coluna do nome, logo abaixo dele,

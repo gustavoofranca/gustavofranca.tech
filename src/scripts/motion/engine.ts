@@ -36,7 +36,11 @@ export function start() {
 
   window.__motion = {
     lenis,
-    refresh: () => ScrollTrigger.refresh(),
+    // O Lenis só remede a página com atraso: sem o resize ele pararia no limite antigo.
+    refresh() {
+      lenis.resize();
+      ScrollTrigger.refresh();
+    },
     destroy() {
       for (const trigger of ScrollTrigger.getAll()) trigger.kill();
       gsap.ticker.remove(tick);
