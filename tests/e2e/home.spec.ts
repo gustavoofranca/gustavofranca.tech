@@ -65,48 +65,83 @@ for (const [path, title, link, href] of [
   });
 }
 
-// Resto da home (visual branco): Lumina em bloco preto de ponta a ponta, contato em bloco
-// rubi, e nenhum título com o "//" do visual antigo.
-for (const [path, lumina, talk, locale] of [
-  ["/", "por dentro do Lumina", "Falar comigo", "pt"],
-  ["/en/", "inside Lumina", "Get in touch", "en"],
+// Resto da home: Lumina e contato em blocos pretos de ponta a ponta (contato com "França"
+// em rubi) e nenhum título com o "//" do visual antigo. Sem JS cada seção pinta o próprio
+// fundo; com movimento ela fica transparente e o body toma a cor do capítulo em vista
+// (chapters.spec.ts cobre todos os capítulos).
+const BLACK = "rgb(0, 0, 0)";
+for (const [path, lumina, contactName, talk, talkHref] of [
+  ["/", "por dentro do Lumina", "Vamos conversar", "Falar comigo", "/contato"],
+  ["/en/", "inside Lumina", "Let's talk", "Get in touch", "/en/contact"],
 ] as const) {
-  test(`home ${path}: Lumina preto, contato rubi e títulos sem //`, async ({
+  test.describe(`home ${path}, sem JavaScript`, () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("Lumina e contato pretos, França rubi e títulos sem //", async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const width = await page.evaluate(
+        () => document.documentElement.clientWidth,
+      );
+
+      const section = page.getByRole("region", { name: lumina });
+      await expect(section).toHaveCSS("background-color", BLACK);
+      const box = (await section.boundingBox())!;
+      expect(box.x).toBe(0);
+      expect(box.width).toBe(width);
+
+      const contact = page.getByRole("region", { name: contactName });
+      await expect(contact).toHaveCSS("background-color", BLACK);
+      await expect(contact.getByRole("link", { name: talk })).toHaveAttribute(
+        "href",
+        talkHref,
+      );
+      await expect(contact.locator("a[href^='mailto:']")).toHaveCount(1);
+      // "França" gigante: desenho, fora da árvore de acessibilidade.
+      const word = contact.locator("[aria-hidden=true]", { hasText: "França" });
+      await expect(word).toHaveCount(1);
+      await expect(word).toHaveCSS("color", "rgb(208, 12, 80)");
+
+      const headings = await page
+        .locator("main :is(h1, h2, h3)")
+        .evaluateAll((els) =>
+          els
+            .filter((el) => el.checkVisibility())
+            .map((el) => (el.textContent ?? "").trim()),
+        );
+      expect(headings.filter((text) => text.startsWith("//"))).toEqual([]);
+    });
+  });
+
+  test(`home ${path}: com movimento, o Lumina e o contato pintam a página de preto`, async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(path);
-    const width = await page.evaluate(
-      () => document.documentElement.clientWidth,
-    );
-
-    const section = page.getByRole("region", { name: lumina });
-    await expect(section).toHaveCSS("background-color", "rgb(0, 0, 0)");
-    const box = (await section.boundingBox())!;
-    expect(box.x).toBe(0);
-    expect(box.width).toBe(width);
-
-    const contact = page.getByRole("region", {
-      name: locale === "pt" ? "Vamos conversar" : "Let's talk",
-    });
-    await expect(contact).toHaveCSS("background-color", "rgb(208, 12, 80)");
-    await expect(contact.getByRole("link", { name: talk })).toHaveAttribute(
-      "href",
-      locale === "pt" ? "/contato" : "/en/contact",
-    );
-    await expect(contact.locator("a[href^='mailto:']")).toHaveCount(1);
-    // "França" gigante: desenho, fora da árvore de acessibilidade.
-    await expect(
-      contact.locator("[aria-hidden=true]", { hasText: "França" }),
-    ).toHaveCount(1);
-
-    const headings = await page
-      .locator("main :is(h1, h2, h3)")
-      .evaluateAll((els) =>
-        els
-          .filter((el) => el.checkVisibility())
-          .map((el) => (el.textContent ?? "").trim()),
-      );
-    expect(headings.filter((text) => text.startsWith("//"))).toEqual([]);
+    await expect(page.locator("html")).toHaveClass(/\bmotion-on\b/);
+    const body = page.locator("body");
+    await expect(body).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    for (const name of [lumina, contactName]) {
+      const section = page.getByRole("region", { name });
+      // Reposiciona a cada tentativa: o carrossel pode virar lista depois do load.
+      await expect(async () => {
+        await section.evaluate((el) => {
+          window.__motion?.lenis?.resize();
+          const y =
+            el.getBoundingClientRect().top + scrollY - innerHeight * 0.4;
+          window.__motion?.lenis?.scrollTo(y, {
+            immediate: true,
+            force: true,
+          });
+        });
+        await expect(body).toHaveCSS("background-color", BLACK, {
+          timeout: 1000,
+        });
+      }).toPass();
+      await expect(section).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(section).toHaveCSS("color", "rgb(255, 255, 255)");
+    }
   });
 }
 
