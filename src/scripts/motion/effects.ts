@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { parseCount, shouldPin } from "@/lib/motion";
+import { headerHeight } from "./anchors";
 
 // Efeitos dos capítulos da home: seções presas (Lumina, princípios, manifesto), contadores,
 // faixas da stack e contato. Só transform e opacity, e nada parte de invisível. Cada alvo
@@ -13,10 +14,6 @@ const all = (selector: string) => [
 ];
 const one = (selector: string) =>
   document.querySelector<HTMLElement>(selector) ?? undefined;
-
-function headerHeight() {
-  return one("body > header")?.offsetHeight ?? 0;
-}
 
 // Quais seções presas cabem agora ([data-pin], medindo o filho: o GSAP trava o tamanho do
 // elemento preso). No celular nenhuma prende.
@@ -31,6 +28,9 @@ function fitting(): Set<string> {
       .map((pin) => pin.dataset["pin"]!),
   );
 }
+
+// Branco sobre rubi some mais cedo que preto sobre branco: piso maior que o 0,15 geral.
+const DIM_ON_ACCENT = 0.35;
 
 // Prende o conteúdo no meio do espaço abaixo do cabeçalho por `screens` telas, com o
 // avanço da rolagem comandando a linha do tempo. O respiro no fim segura o resultado.
@@ -114,7 +114,7 @@ function build(fits: Set<string>) {
     )((t) =>
       t.fromTo(
         principles.querySelectorAll("li"),
-        { opacity: 0.15 },
+        { opacity: DIM_ON_ACCENT },
         { opacity: 1, stagger: 1 },
       ),
     );
@@ -132,7 +132,7 @@ function build(fits: Set<string>) {
     )((t) =>
       t.fromTo(
         phrase.querySelectorAll(".manifesto-word"),
-        { opacity: 0.15 },
+        { opacity: DIM_ON_ACCENT },
         { opacity: 1, stagger: 0.5 },
       ),
     );

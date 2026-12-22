@@ -108,6 +108,14 @@
     }
   }
 
+  /* Janela muito baixa (zoom de 400% vira 320 × 200): o cabeçalho rola junto e não cobre
+     nada. Depois da regra acima, que também casa nessa largura. */
+  @media (max-height: 480px) {
+    :root {
+      --header-h: 0px;
+    }
+  }
+
   html {
     /* Âncora e foco não param atrás do cabeçalho. Também vale para as linhas do tempo
        view() (inset automático), que passam a contar a partir dele. */

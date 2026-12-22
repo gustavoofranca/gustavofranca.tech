@@ -129,3 +129,45 @@ export function parseCount(
       suffix,
   };
 }
+
+// Lugar de leitura: o capítulo sob a linha (o cabeçalho) e o topo dele na janela.
+export type ReadingAnchor = { index: number; top: number };
+
+export function readingAnchor(
+  tops: number[],
+  line: number,
+): ReadingAnchor | null {
+  const index = tops.findLastIndex((top) => top <= line);
+  return index < 0 ? null : { index, top: tops[index]! };
+}
+
+function parseAnchor(raw: string | null, count: number): ReadingAnchor | null {
+  try {
+    const value = JSON.parse(raw ?? "null") as Partial<ReadingAnchor> | null;
+    const { index, top } = value ?? {};
+    if (typeof index !== "number" || typeof top !== "number") return null;
+    return index >= 0 && index < count ? { index, top } : null;
+  } catch {
+    return null;
+  }
+}
+
+// Onde o visitante deve ficar quando as seções presas entram. Ao recarregar ou voltar, o
+// navegador restaura a rolagem num layout ainda sem elas (e cada um de um jeito: por
+// pixel ou por elemento), então vale o lugar guardado na saída; se ele já mexeu, ou é
+// visita nova, vale o que está na tela.
+export function pickAnchor(state: {
+  visible: ReadingAnchor | null;
+  saved: string | null;
+  navigation: string | undefined;
+  moved: boolean;
+  scrollY: number;
+  count: number;
+}): ReadingAnchor | null {
+  if (state.scrollY <= 0) return null;
+  const restored =
+    state.navigation === "reload" || state.navigation === "back_forward";
+  const saved =
+    restored && !state.moved ? parseAnchor(state.saved, state.count) : null;
+  return saved ?? state.visible;
+}

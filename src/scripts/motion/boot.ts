@@ -23,6 +23,14 @@ function whenIdle() {
   }
 }
 
+// Quem já mexeu fica onde está: o motor não o leva de volta ao lugar guardado.
+for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+  addEventListener(type, () => (window.__moved = true), {
+    once: true,
+    passive: true,
+  });
+}
+
 if (document.readyState === "complete") whenIdle();
 else addEventListener("load", whenIdle, { once: true });
 

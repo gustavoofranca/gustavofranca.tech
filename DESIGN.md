@@ -92,7 +92,7 @@ Componente único, `StackSection.astro`, na home e no Sobre/About.
 
 - O movimento responde a mouse, arrasto, rolagem, clique, foco ou envio. A única coisa que começa sozinha é a entrada curta do nome no carregamento.
 - Só `transform` e `opacity`, com **três exceções**: a largura (`font-stretch`) das letras do nome (ADR 0007); a cor de fundo e do texto do `body` na troca de capítulo; e `width`, `height` e `border-radius` do cursor, um elemento fixo fora do fluxo (ADR 0008).
-- Nada fica invisível esperando rolagem ou JS: o que acende ou aparece parte de opacidade ≥ 0,15 e legível.
+- Nada fica invisível esperando rolagem ou JS: o que acende ou aparece parte de opacidade ≥ 0,15 e legível. Nos capítulos rubi presos (princípios e manifesto) o piso é 0,35.
 - GSAP (core e ScrollTrigger) e Lenis vivem em `src/scripts/motion/`, num chunk que baixa depois do `load`. Sem ele, a página fica como veio do HTML.
 - `prefers-reduced-motion: reduce`: o chunk não baixa (sem Lenis, seções presas nem cursor), nome parado sem entrada, carrossel sem prender e sem deslizar, scroll-driven desligado, fundos fixos por seção. O reset de `global.css` não alcança animação de scroll, view transition nem JS: cada efeito desliga sozinho.
 - Hover só com mouse: variante `hover-fine:` (`(hover: hover) and (pointer: fine)`).

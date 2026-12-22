@@ -5,6 +5,8 @@ import {
   cursorShape,
   cursorTarget,
   magnet,
+  pickAnchor,
+  readingAnchor,
   selectionColors,
   parseCount,
   shouldPin,
@@ -193,5 +195,59 @@ describe("parseCount", () => {
 
   test("sem número não há contagem", () => {
     expect(parseCount("rápido")).toBeNull();
+  });
+});
+
+describe("readingAnchor", () => {
+  test("é o último capítulo que já passou da linha, com o topo dele", () => {
+    expect(readingAnchor([-900, -100, 500], 58)).toEqual({
+      index: 1,
+      top: -100,
+    });
+  });
+
+  test("antes do primeiro capítulo não há lugar a manter", () => {
+    expect(readingAnchor([200, 900], 58)).toBeNull();
+    expect(readingAnchor([], 58)).toBeNull();
+  });
+});
+
+describe("pickAnchor", () => {
+  const visible = { index: 4, top: -316 };
+  const saved = { index: 5, top: -100 };
+  const base = {
+    visible,
+    saved: JSON.stringify(saved),
+    navigation: "reload",
+    moved: false,
+    scrollY: 4000,
+    count: 9,
+  };
+
+  test("recarregar ou voltar: vale o lugar guardado na saída", () => {
+    expect(pickAnchor(base)).toEqual(saved);
+    expect(pickAnchor({ ...base, navigation: "back_forward" })).toEqual(saved);
+  });
+
+  test("visita nova ou quem já mexeu: vale o que está na tela", () => {
+    expect(pickAnchor({ ...base, navigation: "navigate" })).toEqual(visible);
+    expect(pickAnchor({ ...base, moved: true })).toEqual(visible);
+  });
+
+  test("guardado ausente, quebrado ou de capítulo que sumiu é ignorado", () => {
+    for (const bad of [
+      null,
+      "{",
+      "null",
+      '{"index":"5","top":0}',
+      '{"index":12,"top":0}',
+      '{"index":-1,"top":0}',
+    ]) {
+      expect(pickAnchor({ ...base, saved: bad })).toEqual(visible);
+    }
+  });
+
+  test("no topo da página não há o que mover", () => {
+    expect(pickAnchor({ ...base, scrollY: 0 })).toBeNull();
   });
 });

@@ -18,7 +18,7 @@ function targetOf(hash: string): HTMLElement | null {
 
 // Altura que o cabeçalho cobre no topo da janela. Cabeçalho que rola junto com a página
 // não cobre nada. A 404 tem dois, um deles escondido (altura 0).
-function headerHeight(): number {
+export function headerHeight(): number {
   for (const header of document.querySelectorAll<HTMLElement>(
     "body > header",
   )) {

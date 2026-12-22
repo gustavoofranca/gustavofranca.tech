@@ -5,7 +5,7 @@ import { chapterPalette, selectionColors, type Chapter } from "@/lib/motion";
 // Cor por capítulo (home): a seção [data-chapter] que cruza a linha de 55% da janela pinta
 // o body, e as seções ficam transparentes. data-chapter-now no <html> troca os tokens de
 // cor na mesma hora (tokens.css), para o que sobra de outros capítulos na tela continuar
-// legível. Chamar depois de criar as seções presas: o .pin-spacer é que se mede.
+// legível. Chamar depois de criar as seções presas, que mudam a altura de cada uma.
 const VARS = ["--sel-bg", "--sel-fg", "--cursor-fill", "--cursor-ring"];
 
 export function startChapters(): () => void {
@@ -40,9 +40,8 @@ export function startChapters(): () => void {
 
   for (const section of sections) {
     const chapter = section.dataset["chapter"] as Chapter;
-    const parent = section.parentElement;
     ScrollTrigger.create({
-      trigger: parent?.classList.contains("pin-spacer") ? parent : section,
+      trigger: section,
       start: "top 55%",
       end: "bottom 55%",
       // Depois das seções presas, que mudam a altura da página.

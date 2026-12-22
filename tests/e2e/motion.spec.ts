@@ -968,7 +968,8 @@ test.describe("capítulos presos", () => {
         const last = page.locator(`[data-pin="${pin}"] ${item}`).last();
         const spacer = `.pin-spacer:has(> [data-pin="${pin}"])`;
         await jumpTo(page, spacer, -400);
-        await expect(last).toHaveCSS("opacity", "0.15");
+        // Piso dos capítulos rubi.
+        await expect(last).toHaveCSS("opacity", "0.35");
         await jumpTo(page, spacer, 1600);
         await expect(last).toHaveCSS("opacity", "1");
       }
@@ -1054,5 +1055,93 @@ test.describe("capítulos presos", () => {
       await expect(spacers(page)).toHaveCount(0);
       expect(await faded(page)).toEqual([]);
     });
+  });
+});
+
+// Recarregar no meio da home: as seções presas só entram quando o chunk chega, acima de
+// onde o visitante estava, e ele precisa continuar no mesmo capítulo.
+test.describe("recarregar no meio da home", () => {
+  test.use({
+    reducedMotion: "no-preference",
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+  });
+
+  // Capítulo sob o cabeçalho e onde o topo dele está na janela.
+  const reading = (page: Page) =>
+    page.evaluate(() => {
+      const line =
+        (document.querySelector<HTMLElement>("body > header")?.offsetHeight ??
+          0) + 1;
+      const list = [
+        ...document.querySelectorAll<HTMLElement>("[data-chapter]"),
+      ];
+      const el = list
+        .filter((s) => s.getBoundingClientRect().top <= line)
+        .at(-1);
+      return {
+        chapter: el?.dataset["chapter"],
+        top: Math.round(el?.getBoundingClientRect().top ?? 0),
+      };
+    });
+
+  async function ready(page: Page) {
+    await expect(page.locator("html")).toHaveClass(/\bmotion-on\b/);
+    // Sem placa de vídeo o carrossel vira lista logo depois do load e a página encolhe.
+    if (await drawsBySoftware(page)) {
+      await expect(page.locator("[data-carousel]")).toHaveAttribute(
+        "data-carousel-flat",
+        "",
+      );
+    }
+  }
+
+  // Um capítulo depois das seções presas e um que é ele mesmo preso.
+  for (const chapter of ["surface-2", "ink"]) {
+    test(`volta ao mesmo lugar do capítulo ${chapter}`, async ({ page }) => {
+      await page.goto("/");
+      await ready(page);
+      await page.evaluate((name) => {
+        window.__motion!.lenis!.resize();
+        const el = document.querySelector(`[data-chapter=${name}]`)!;
+        window.__motion!.lenis!.scrollTo(
+          el.getBoundingClientRect().top + scrollY + 100,
+          { immediate: true, force: true },
+        );
+      }, chapter);
+      await expect
+        .poll(async () => (await reading(page)).chapter)
+        .toBe(chapter);
+      const before = await reading(page);
+
+      for (let i = 0; i < 2; i++) {
+        await page.reload();
+        await ready(page);
+        await expect
+          .poll(async () => {
+            const now = await reading(page);
+            return (
+              now.chapter === before.chapter &&
+              Math.abs(now.top - before.top) <= 20
+            );
+          })
+          .toBe(true);
+      }
+    });
+  }
+});
+
+// Zoom de 400% (1280 × 800 vira 320 × 200): o cabeçalho preso cobriria meia tela.
+test.describe("janela muito baixa", () => {
+  test.use({ viewport: { width: 320, height: 200 } });
+
+  test("o cabeçalho rola junto com a página", async ({ page }) => {
+    await page.goto("/");
+    const header = page.locator("body > header");
+    await expect(header).toHaveCSS("position", "static");
+    await expect(page.locator("html")).toHaveCSS("scroll-padding-top", "0px");
+    await page.evaluate(() => scrollTo({ top: 600, behavior: "instant" }));
+    await expect(header).not.toBeInViewport();
   });
 });
