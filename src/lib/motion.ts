@@ -24,9 +24,8 @@ export function shouldPin(
   contentHeight: number,
   viewportHeight: number,
   viewportWidth: number,
-  { mobileOk = false }: { mobileOk?: boolean } = {},
 ): boolean {
-  return contentHeight <= viewportHeight && (viewportWidth >= 768 || mobileOk);
+  return contentHeight <= viewportHeight && viewportWidth >= 768;
 }
 
 const PALETTES = {

@@ -1031,8 +1031,9 @@ test("o botão próximo fica no mesmo lugar nos cinco projetos", async ({
 // Revisão da Tarefa 4, rodada 1.
 
 test.describe("revisão: janela, entrada e textura", () => {
-  test("mudar só a altura (barra de endereço) não mexe na rolagem nem no projeto", async ({
+  test("mudar só a altura não tira o projeto do lugar, e no toque (barra de endereço) nem rola", async ({
     page,
+    isMobile,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openScene(page);
@@ -1042,7 +1043,12 @@ test.describe("revisão: janela, entrada e textura", () => {
     await page.keyboard.press("ArrowRight");
     await expect.poll(() => currentIndex(page)).toBe(2);
     await expectScrollAt(page, 2);
-    const y = await page.evaluate(() => scrollY);
+    const place = () =>
+      page.evaluate(() => ({
+        y: scrollY,
+        top: document.querySelector("#projetos")!.getBoundingClientRect().top,
+      }));
+    const start = await place();
     const before = (await sceneBox(page)).cw;
     await page.setViewportSize({ width: 1280, height: 740 });
     await expect.poll(async () => (await sceneBox(page)).cw).not.toBe(before);
@@ -1050,7 +1056,10 @@ test.describe("revisão: janela, entrada e textura", () => {
     // que vale é a posição no fim, não a contagem de chamadas a window.scrollTo.
     await page.waitForTimeout(800);
     await frames(page, 4);
-    expect(await page.evaluate(() => scrollY)).toBe(y);
+    const end = await place();
+    if (isMobile) expect(end.y).toBe(start.y);
+    // Com mouse o topo da home encolhe junto com a janela: a rolagem compensa.
+    else expect(Math.abs(end.top - start.top)).toBeLessThan(3);
     expect(await currentIndex(page)).toBe(2);
   });
 

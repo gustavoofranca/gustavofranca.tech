@@ -25,10 +25,8 @@ describe("shouldPin", () => {
     expect(shouldPin(900, 800, 1280)).toBe(false);
   });
 
-  test("no celular só prende se for liberado, e ainda precisa caber", () => {
+  test("no celular não prende, mesmo cabendo", () => {
     expect(shouldPin(700, 800, 390)).toBe(false);
-    expect(shouldPin(700, 800, 390, { mobileOk: true })).toBe(true);
-    expect(shouldPin(900, 800, 390, { mobileOk: true })).toBe(false);
   });
 });
 

@@ -161,6 +161,62 @@ test.describe("com movimento", () => {
     expect(cls).toBeLessThan(0.05);
   });
 
+  test("mudar a altura da janela mantém o trecho em leitura", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "no celular nenhuma seção prende");
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openWithEngine(page);
+    const top = () =>
+      page
+        .locator("section[aria-labelledby=contact-title]")
+        .evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    await scrollToChapter(page, (await chapters(page)).length - 1);
+    const before = await top();
+    // 520: as seções deixam de caber e soltam. 900: prendem de novo.
+    for (const height of [520, 900]) {
+      await page.setViewportSize({ width: 1280, height });
+      // O ScrollTrigger remede 200 ms depois do resize e refaz as presas no quadro seguinte.
+      await page.waitForTimeout(900);
+      expect(Math.abs((await top()) - before), `${height}px`).toBeLessThan(3);
+    }
+  });
+
+  test("título do contato e números não aparecem prontos antes de entrar", async ({
+    page,
+  }) => {
+    await openWithEngine(page);
+    for (const selector of ["#numeros [data-count]", "#contact-title"]) {
+      // Logo abaixo da janela, e daí sobe devagar.
+      const flashes = await page.evaluate(async (target) => {
+        const el = document.querySelector<HTMLElement>(target)!;
+        const lenis = window.__motion!.lenis!;
+        const frame = () => new Promise(requestAnimationFrame);
+        const topOf = () => el.getBoundingClientRect().top;
+        lenis.resize();
+        lenis.scrollTo(scrollY + topOf() - innerHeight - 40, {
+          immediate: true,
+          force: true,
+        });
+        await frame();
+        await frame();
+        const text = el.textContent;
+        let count = 0;
+        while (topOf() > innerHeight * 0.92) {
+          lenis.scrollTo(scrollY + 8, { immediate: true, force: true });
+          await frame();
+          await frame();
+          const ready =
+            getComputedStyle(el).opacity === "1" && el.textContent === text;
+          if (topOf() < innerHeight - 1 && ready) count++;
+        }
+        return count;
+      }, selector);
+      expect(flashes, selector).toBe(0);
+    }
+  });
+
   test("ligar o movimento reduzido devolve cada seção ao próprio fundo", async ({
     page,
   }) => {

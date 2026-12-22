@@ -10,7 +10,7 @@ import { holdReading, keepReading } from "./reading";
 // Áreas com rolagem própria, onde o Lenis não toca na roda (além de quem leva o atributo
 // data-lenis-prevent, como a lista da paleta ⌘K). Por seletor porque o <pre> dos estudos
 // de caso vem do Markdown.
-const NESTED_SCROLL = "pre, .overflow-x-auto, .diagram-scroll";
+const NESTED_SCROLL = "pre, textarea, .overflow-x-auto, .diagram-scroll";
 
 // Motor do movimento: o Lenis suaviza a rolagem da própria janela (por isso não precisa
 // de scrollerProxy) e o relógio do GSAP é o único requestAnimationFrame dos dois.

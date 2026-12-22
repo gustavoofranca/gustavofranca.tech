@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { parseCount, shouldPin } from "@/lib/motion";
 import { headerHeight } from "./anchors";
+import { holdPlace } from "./reading";
 
 // Efeitos dos capítulos da home: seções presas (Lumina, princípios, manifesto), contadores,
 // faixas da stack e contato. Só transform e opacity, e nada parte de invisível. Cada alvo
@@ -56,16 +57,16 @@ function pinned(pin: HTMLElement, screens: number) {
   };
 }
 
-// Toca uma vez quando o elemento entra. Quem já passou da linha fica como está.
+// Toca uma vez quando o elemento entra. O estado inicial vale desde a borda da janela, para
+// ele não aparecer pronto e apagar. Quem já está à vista fica como está.
 function onEnter(el: Element, tween: () => gsap.core.Tween) {
-  if (el.getBoundingClientRect().top <= innerHeight * 0.9) return;
+  if (el.getBoundingClientRect().top <= innerHeight) return;
   const paused = tween().pause();
-  ScrollTrigger.create({
-    trigger: el,
-    start: "top 90%",
-    once: true,
-    onEnter: () => paused.play(),
-  });
+  const at = (start: string, run: () => void) =>
+    ScrollTrigger.create({ trigger: el, start, once: true, onEnter: run });
+  // Tempo quase zero: em zero o GSAP não desenha um tween que nunca tocou.
+  at("top bottom", () => paused.totalTime(0.001));
+  at("top 90%", () => paused.play());
 }
 
 function build(fits: Set<string>) {
@@ -196,6 +197,7 @@ export function startEffects(): () => void {
     if (frame || [...fitting()].join() === [...fits].join()) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
+      holdPlace();
       context.revert();
       fits = fitting();
       context = gsap.context(() => build(fits));

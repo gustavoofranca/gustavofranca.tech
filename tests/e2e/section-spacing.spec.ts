@@ -61,9 +61,16 @@ for (const [locale, home, about] of [
   }) => {
     await page.goto(home);
     const unit = await sectionY(page);
-    const stack = await box(page, "section#stack");
-    const timeline = await box(page, "section[aria-labelledby=timeline-title]");
-    expect(timeline.y - (stack.y + stack.height)).toBeCloseTo(0, 0);
+    // Numa medida só: o motor pode ligar entre duas e empurrar a página (seções presas).
+    const gap = await page.evaluate(() => {
+      const rect = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect();
+      return (
+        rect("section[aria-labelledby=timeline-title]").top -
+        rect("section#stack").bottom
+      );
+    });
+    expect(gap).toBeCloseTo(0, 0);
     // Seção de cor própria não divide o respiro com a vizinha.
     expect(await padding(page, "section#stack", "Bottom")).toBeCloseTo(unit, 0);
     expect(

@@ -942,6 +942,24 @@ test.describe("rolagem suave", () => {
     expect(await page.evaluate(() => scrollY)).toBe(before);
   });
 
+  test("a roda sobre o campo de mensagem rola o campo, não a página", async ({
+    page,
+  }) => {
+    await openWithEngine(page, "/contato");
+    const field = page.getByLabel("Mensagem");
+    await field.fill("linha\n".repeat(40));
+    await field.evaluate((el) => (el.scrollTop = 0));
+    await field.hover();
+    const before = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 120);
+    await expect
+      .poll(() => field.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+    // Tempo para um deslize indevido aparecer.
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  });
+
   test("com movimento reduzido a rolagem é a nativa", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
