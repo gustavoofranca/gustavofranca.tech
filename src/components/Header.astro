@@ -37,8 +37,13 @@ const links = [
 const needsJs = "[html:not([data-js])_&]:hidden";
 ---
 
-{/* Nome de view transition: na troca de página o cabeçalho fica parado (global.css). */}
-<header class="border-b border-line [view-transition-name:site-header]">
+{/* Preso no topo, com a altura em --header-h (global.css): mudou o que dá altura aqui,
+    mude lá. data-home: na home com movimento ele fica transparente e segue o body. Nome de
+    view transition: na troca de página o cabeçalho fica parado. */}
+<header
+  data-home={current === "home" || undefined}
+  class="sticky top-0 z-40 border-b border-line bg-bg [view-transition-name:site-header]"
+>
   <div class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-[clamp(1rem,3.4vw,3.25rem)] py-2">
     <a
       href={routePath("home", locale)}

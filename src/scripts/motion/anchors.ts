@@ -29,11 +29,19 @@ function headerHeight(): number {
   return 0;
 }
 
+// Onde o alvo para, abaixo do topo da janela: como na âncora nativa, que soma o
+// scroll-padding (o cabeçalho) ao scroll-margin do alvo.
+function offsetOf(target: HTMLElement): number {
+  return (
+    headerHeight() + (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
+  );
+}
+
 function goTo(target: HTMLElement, instant: boolean) {
   // A altura da página pode ter mudado agora há pouco, e o Lenis só a remede com atraso:
   // com o limite antigo ele pararia antes do alvo.
   window.__motion?.lenis?.resize();
-  const top = target.getBoundingClientRect().top + scrollY - headerHeight();
+  const top = target.getBoundingClientRect().top + scrollY - offsetOf(target);
   smoothScrollTo(Math.max(0, top), instant);
   if (!target.matches(FOCUSABLE)) target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
@@ -53,13 +61,14 @@ function onClick(event: MouseEvent) {
   goTo(target, false);
 }
 
-// Página aberta já com #secao. O navegador saltou sem descontar o cabeçalho; o motor só
-// chega depois do load, então só corrige se o visitante ainda não saiu do lugar.
+// Página aberta já com #secao. O navegador já saltou e o motor só chega depois do load:
+// só acerta a posição e leva o foco se o visitante ainda não saiu do lugar.
 function settleInitialHash() {
   const target = targetOf(location.hash);
   if (!target) return;
   const untouched =
-    scrollY === 0 || Math.abs(target.getBoundingClientRect().top) <= 2;
+    scrollY === 0 ||
+    Math.abs(target.getBoundingClientRect().top - offsetOf(target)) <= 2;
   const active = document.activeElement;
   if (!untouched || (active !== document.body && active !== target)) return;
   goTo(target, true);

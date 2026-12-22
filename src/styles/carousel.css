@@ -252,8 +252,9 @@
 
     .work-pin {
       position: sticky;
-      top: 0;
-      height: 100svh;
+      /* Abaixo do cabeçalho preso. */
+      top: var(--header-h);
+      height: calc(100svh - var(--header-h));
       overflow: hidden;
     }
 
@@ -361,10 +362,11 @@
     }
   }
 
-  /* Tela baixa (540 a 730 px): título da seção menor, folgas menores, e texto e controles
+  /* Tela baixa (janela de 540 a 787 px, ou seja, cena de até 730 px, o limite que o
+     script usa): título da seção menor, folgas menores, e texto e controles
      sobre fundo opaco, porque passam da largura da capa e podem cair sobre a curva dos
      vizinhos (preto ou cor sobre branco, 4,5:1 ou mais). */
-  @media (min-width: 760px) and (max-height: 730px) {
+  @media (min-width: 760px) and (max-height: 787px) {
     .work-title {
       top: 0.75rem;
       font-size: clamp(2rem, 8svh, 3.5rem);
@@ -503,7 +505,7 @@
   /* Tela baixa: o alvo de 40 px cresce para cima; bottom menor deixa o topo onde estava
      (2,75rem do fundo) e o link não cobre os links do projeto (teste "altura baixa
      800 × 540"). Vem depois da regra acima: no mesmo bloco, a última vence. */
-  @media (min-width: 760px) and (max-height: 730px) {
+  @media (min-width: 760px) and (max-height: 787px) {
     .work-all {
       bottom: 0.25rem;
     }
@@ -544,7 +546,7 @@
       [data-carousel-flat]
     )[data-carousel-state="on"]
     .work-pin {
-    height: 100svh;
+    height: calc(100svh - var(--header-h));
     min-height: 0;
   }
 }

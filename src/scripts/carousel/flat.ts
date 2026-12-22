@@ -6,14 +6,18 @@ export function holdView(section: HTMLElement): () => void {
   const after = document.getElementById("depois-dos-projetos");
   const before = after?.getBoundingClientRect().top ?? 0;
   const { top, bottom } = section.getBoundingClientRect();
+  // O cabeçalho preso cobre o topo da janela.
+  const edge =
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
+    0;
   return () => {
-    if (!after || top >= 0) return;
-    if (bottom <= 0) {
+    if (!after || top >= edge) return;
+    if (bottom <= edge) {
       const moved = after.getBoundingClientRect().top - before;
       if (moved !== 0) scrollBy({ top: moved, behavior: "instant" });
     } else {
       scrollBy({
-        top: section.getBoundingClientRect().top,
+        top: section.getBoundingClientRect().top - edge,
         behavior: "instant",
       });
     }

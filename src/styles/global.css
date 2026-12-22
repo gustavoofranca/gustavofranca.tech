@@ -95,7 +95,22 @@
 }
 
 @layer base {
+  /* Altura do cabeçalho preso (Header.astro): uma linha a partir de 640 px, duas abaixo.
+     Usam: âncoras (aqui), o topo da home (heroName.css) e a cena presa (carousel.css). */
+  :root {
+    --header-h: 3.5625rem;
+  }
+
+  @media (max-width: 639px) {
+    :root {
+      --header-h: 6.3125rem;
+    }
+  }
+
   html {
+    /* Âncora e foco não param atrás do cabeçalho. Também vale para as linhas do tempo
+       view() (inset automático), que passam a contar a partir dele. */
+    scroll-padding-top: var(--header-h);
     background-color: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
@@ -111,6 +126,14 @@
      viewport e muda o comportamento. */
   body {
     overflow-x: clip;
+  }
+
+  /* O que já fica preso no topo (cabeçalho e link de pular) está dentro da faixa do
+     scroll-padding: sem isto o Chrome sobe a página a cada Tab neles, tentando tirá-los de
+     lá. A margem desloca a caixa medida para baixo da faixa. */
+  body > header :is(a, button),
+  body > a[href="#conteudo"] {
+    scroll-margin-block: calc(-1 * var(--header-h)) var(--header-h);
   }
 
   h1,
@@ -139,6 +162,26 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Home com movimento: o cabeçalho não tem fundo nem cor própria, segue o body. Fora de
+   camada de propósito, para vencer os utilitários dos links e botões. O foco usa a cor do
+   texto, que contrasta com qualquer fundo do body (o rubi padrão sumiria sobre rubi). Sem
+   mix-blend-mode: branco invertido sobre rubi vira verde. */
+html.motion-on header[data-home] {
+  --focus: currentColor;
+  border-color: transparent;
+  background-color: transparent;
+  color: inherit;
+}
+
+html.motion-on header[data-home] :is(a, button, [aria-current], [aria-hidden]) {
+  border-color: currentColor;
+  color: inherit;
+}
+
+html.motion-on header[data-home] a::after {
+  background-color: currentColor;
 }
 
 /* O reset de movimento reduzido acima não alcança os efeitos abaixo (scroll-driven e

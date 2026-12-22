@@ -5,8 +5,6 @@
    o script troca esses valores pelo CSSOM (sem style="": a CSP barra). */
 .hero {
   --pad: clamp(1rem, 3.4vw, 3.25rem);
-  /* Altura do cabeçalho (uma linha acima de 640 px, duas abaixo). */
-  --hero-offset: 3.5625rem;
   --block-w: 25cqw;
   --block-h: max(calc(var(--fs) * 0.86), min(72cqh, calc(100% - 1.75rem)));
   /* Tamanho do nome: as sete letras ocupam 3,9 em de largura em qualquer posição do bloco
@@ -15,7 +13,7 @@
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
-  height: calc(100svh - var(--hero-offset));
+  height: calc(100svh - var(--header-h));
   min-height: 520px;
   max-height: 1100px;
   overflow: hidden;
@@ -35,12 +33,6 @@
   .hero {
     --block-w: 42cqw;
     --block-h: max(calc(var(--fs) * 0.86), min(64cqh, calc(100% - 1.75rem)));
-  }
-}
-
-@media (max-width: 639px) {
-  .hero {
-    --hero-offset: 6.3125rem;
   }
 }
 

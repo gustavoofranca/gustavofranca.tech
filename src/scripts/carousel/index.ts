@@ -223,8 +223,10 @@ export function start(section: HTMLElement): () => void {
 
   // --- rolagem -------------------------------------------------------------------
 
+  // Distância até o ponto em que a cena prende: o `top` do sticky (abaixo do cabeçalho).
   function railTop() {
-    return section.getBoundingClientRect().top;
+    const stick = parseFloat(getComputedStyle(pin).top) || 0;
+    return section.getBoundingClientRect().top - stick;
   }
 
   function syncFromScroll() {
