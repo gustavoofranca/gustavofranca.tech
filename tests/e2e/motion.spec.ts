@@ -747,6 +747,8 @@ test.describe("rolagem suave", () => {
 
   test("página aberta com #projetos fica na seção", async ({ page }) => {
     await openWithEngine(page, "/#projetos");
+    // O salto nativo já leva à seção; o foco nela só o motor dá.
+    await expect(page.locator("#projetos")).toBeFocused();
     await expect
       .poll(() => gapBelowHeader(page, "#projetos"))
       .toBeLessThanOrEqual(4);
