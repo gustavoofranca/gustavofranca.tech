@@ -6,16 +6,31 @@ import { smoothScrollTo } from "@/scripts/motion/scroll";
 // trecho; quem estava dentro da cena vê o começo da seção.
 export function holdView(section: HTMLElement): () => void {
   const after = document.getElementById("depois-dos-projetos");
-  const before = after?.getBoundingClientRect().top ?? 0;
+  // Quem já passou é ancorado no capítulo que está lendo, não no começo do que vem depois
+  // dos projetos: as seções presas mais abaixo também somem com o movimento reduzido.
+  let anchor = after;
+  for (const chapter of document.querySelectorAll<HTMLElement>(
+    "[data-chapter]",
+  )) {
+    if (
+      after &&
+      after.compareDocumentPosition(chapter) &
+        Node.DOCUMENT_POSITION_FOLLOWING &&
+      chapter.getBoundingClientRect().top <= innerHeight / 2
+    ) {
+      anchor = chapter;
+    }
+  }
+  const before = anchor?.getBoundingClientRect().top ?? 0;
   const { top, bottom } = section.getBoundingClientRect();
   // O cabeçalho preso cobre o topo da janela.
   const edge =
     parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
     0;
   return () => {
-    if (!after || top >= edge) return;
+    if (!anchor || top >= edge) return;
     if (bottom <= edge) {
-      const moved = after.getBoundingClientRect().top - before;
+      const moved = anchor.getBoundingClientRect().top - before;
       if (moved !== 0) smoothScrollTo(scrollY + moved, true);
     } else {
       smoothScrollTo(
