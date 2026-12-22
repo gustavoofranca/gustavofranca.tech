@@ -19,6 +19,7 @@ const STATIC_KEY_SET = {
   home: true,
   projects: true,
   about: true,
+  now: true,
   contact: true,
   privacy: true,
 } satisfies Record<Exclude<RouteKey, "project">, true>;

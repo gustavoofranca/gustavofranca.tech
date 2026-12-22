@@ -19,8 +19,15 @@ const primary = `${base} bg-accent text-on-accent hover-fine:bg-accent-strong`;
 const outline = `${base} border-2 border-fg text-fg`;
 ---
 
-{(links.demo || repos.length > 0) && (
-  <ul aria-label={dict.projects.links} class="flex flex-wrap gap-3">
+{(links.app || links.demo || repos.length > 0) && (
+  <ul role="list" aria-label={dict.projects.links} class="flex flex-wrap gap-3">
+    {links.app && (
+      <li>
+        <a href={links.app} class={primary}>
+          {dict.projects.app}
+        </a>
+      </li>
+    )}
     {links.demo && (
       <li>
         <a href={links.demo} class={primary}>

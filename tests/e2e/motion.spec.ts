@@ -594,3 +594,104 @@ test.describe("camadas do Lumina", () => {
     });
   }
 });
+
+test.describe("frase-manifesto", () => {
+  test.describe("movimento normal", () => {
+    test.use({ reducedMotion: "no-preference" });
+    test("a camada rubi acende por palavra com a rolagem", async ({ page }) => {
+      await page.goto("/");
+      expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
+        "manifesto-light",
+      );
+    });
+  });
+
+  test.describe("movimento reduzido", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("a camada some e a frase fica inteira em --fg", async ({ page }) => {
+      await page.goto("/");
+      expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
+        "none",
+      );
+      expect(
+        await page.evaluate(
+          () =>
+            getComputedStyle(
+              document.querySelector(".manifesto-word")!,
+              "::after",
+            ).content,
+        ),
+      ).toBe("none");
+      const phrase = page.getByTestId("manifesto");
+      await phrase.scrollIntoViewIfNeeded();
+      await expect(phrase).toBeVisible();
+      await expect(phrase.locator(".manifesto-word").first()).toHaveCSS(
+        "color",
+        await page.evaluate(() => getComputedStyle(document.body).color),
+      );
+    });
+  });
+});
+
+test.describe("barra de leitura com o carrossel preso", () => {
+  test.use({
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+  });
+
+  test("a camada some com a cena presa e volta fora dela", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    // Sem placa de vídeo o script marca a lista logo depois do load: esperar a marca antes
+    // de tirá-la, ou ele a repõe.
+    if (await drawsBySoftware(page)) {
+      await expect(page.locator("[data-carousel]")).toHaveAttribute(
+        "data-carousel-flat",
+        "",
+      );
+    }
+    // Sem placa de vídeo a cena vira lista (sem prender); aqui forçamos a cena presa, que
+    // é só CSS (sticky + view-timeline), para medir a camada em qualquer máquina.
+    await page.evaluate(() =>
+      document
+        .querySelector("[data-carousel]")
+        ?.removeAttribute("data-carousel-flat"),
+    );
+    const layer = page.getByTestId("reading-progress-layer");
+    await expect(layer).toHaveCSS("opacity", "1");
+    const mid = await page.evaluate(() => {
+      const r = document
+        .querySelector("[data-carousel]")!
+        .getBoundingClientRect();
+      return window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
+    });
+    await page.evaluate(
+      (y) => window.scrollTo({ top: y, behavior: "instant" }),
+      mid,
+    );
+    await expect
+      .poll(() => layer.evaluate((el) => +getComputedStyle(el).opacity))
+      .toBeLessThan(0.5);
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    await expect(layer).toHaveCSS("opacity", "1");
+  });
+
+  test("nos estudos de caso a camada fica visível", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/projetos/lumina");
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    await expect(page.getByTestId("reading-progress-layer")).toHaveCSS(
+      "opacity",
+      "1",
+    );
+  });
+
+  test("com movimento reduzido não há barra", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByTestId("reading-progress-layer")).toBeHidden();
+  });
+});

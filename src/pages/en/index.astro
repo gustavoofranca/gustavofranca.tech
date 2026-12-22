@@ -2,6 +2,8 @@
 import ContactCta from "@/components/home/ContactCta.astro";
 import ProjectCarousel from "@/components/home/ProjectCarousel.astro";
 import Hero from "@/components/home/Hero.astro";
+import HowIWork from "@/components/home/HowIWork.astro";
+import Manifesto from "@/components/home/Manifesto.astro";
 import MiniTimeline from "@/components/home/MiniTimeline.astro";
 import ProjectLayers from "@/components/home/ProjectLayers.astro";
 import ReadingProgress from "@/components/projects/ReadingProgress.astro";
@@ -26,7 +28,9 @@ const dict = t(locale);
   <Hero locale={locale} />
   <ProjectCarousel locale={locale} />
   <ProjectLayers locale={locale} />
+  <HowIWork locale={locale} />
   <StackSection locale={locale} variant="home" />
   <MiniTimeline locale={locale} />
+  <Manifesto locale={locale} />
   <ContactCta locale={locale} />
 </BaseLayout>

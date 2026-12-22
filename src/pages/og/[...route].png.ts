@@ -19,7 +19,7 @@ export const getStaticPaths = (async () => {
       const dict = t(locale);
       const names = await getStackNames(locale);
       const page = (
-        key: "projects" | "about" | "contact" | "privacy",
+        key: "projects" | "about" | "now" | "contact" | "privacy",
         title: string,
         subtitle: string,
       ) => ({
@@ -38,6 +38,7 @@ export const getStaticPaths = (async () => {
         },
         page("projects", dict.projects.title, dict.meta.projectsDescription),
         page("about", dict.about.title, dict.meta.aboutDescription),
+        page("now", dict.now.title, dict.meta.nowDescription),
         page("contact", dict.contact.title, dict.meta.contactDescription),
         page("privacy", dict.privacy.title, dict.meta.privacyDescription),
         ...(await getProjects(locale)).map((project) => ({

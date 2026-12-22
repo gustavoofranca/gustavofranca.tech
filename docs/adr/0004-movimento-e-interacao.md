@@ -57,6 +57,8 @@ As restrições que pesam:
 
 - A barra de leitura também aparece na home (mesmo componente, só CSS, `scroll(root)`).
 - O nome do topo da home sai preso à rolagem (`hero-exit` em `heroName.css`: `.hero-stage` sobe, encolhe e esmaece com `view()` do `.hero`, só `transform` e `opacity`). Como os outros efeitos de scroll, não existe no Firefox estável nem com movimento reduzido: lá o topo fica parado.
+- A barra some com o carrossel preso por `timeline-scope: --work-pinned` no `html` (em `ReadingProgress.astro`) mais o `view-timeline` da seção em `carousel.css`. Se o seletor do modo preso mudar, a barra deixa de sumir sem erro; sem `timeline-scope`, ela só não some.
+- Frase-manifesto: `::after` com `content: attr(data-word) / ""` (alternativa vazia), para a camada rubi não duplicar o texto para leitor de tela nem busca.
 - Foco na lista de `/projetos`: com mouse fino sobre um cartão, ou o link dele em foco por teclado, os outros `li` vão a `opacity` 0,45 (`:has()`, só CSS, sem movimento reduzido). Item escondido pelo filtro não conta.
 
 ## Referências
