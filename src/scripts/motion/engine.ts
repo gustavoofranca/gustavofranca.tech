@@ -1,6 +1,12 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { startAnchors } from "./anchors";
+
+// Áreas com rolagem própria, onde o Lenis não toca na roda (além de quem leva o atributo
+// data-lenis-prevent, como a lista da paleta ⌘K). Por seletor porque o <pre> dos estudos
+// de caso vem do Markdown.
+const NESTED_SCROLL = "pre, .overflow-x-auto, .diagram-scroll";
 
 // Motor do movimento: o Lenis suaviza a rolagem da própria janela (por isso não precisa
 // de scrollerProxy) e o relógio do GSAP é o único requestAnimationFrame dos dois.
@@ -9,7 +15,14 @@ export function start() {
   gsap.registerPlugin(ScrollTrigger);
 
   // syncTouch desligado: no toque a rolagem continua a nativa.
-  const lenis = new Lenis({ syncTouch: false, autoRaf: false });
+  const lenis = new Lenis({
+    syncTouch: false,
+    autoRaf: false,
+    prevent: (node) => node.matches(NESTED_SCROLL),
+    // Shift + roda é rolagem horizontal: fica com o navegador (o Lenis a leria como
+    // vertical).
+    virtualScroll: ({ event }) => !event.shiftKey,
+  });
   lenis.on("scroll", ScrollTrigger.update);
 
   // O ticker conta em segundos, o Lenis em milissegundos.
@@ -30,7 +43,12 @@ export function start() {
       gsap.ticker.lagSmoothing(500, 33);
       lenis.destroy();
       document.documentElement.classList.remove("motion-on");
+      stopAnchors();
       delete window.__motion;
     },
   };
+
+  // Depois do window.__motion (a rolagem passa por ele) e com as posições já medidas.
+  ScrollTrigger.refresh();
+  const stopAnchors = startAnchors();
 }

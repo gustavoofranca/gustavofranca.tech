@@ -50,6 +50,7 @@ const repoName = (url: string) => url.split("/").filter(Boolean).at(-1) ?? url;
           tabindex="0"
           aria-label={text.title}
           data-carousel-list
+          data-lenis-prevent-horizontal
           class="work-list"
         >
           {projects.map((project) => {

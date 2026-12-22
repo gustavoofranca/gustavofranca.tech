@@ -90,7 +90,12 @@ export function PaletteBody({
         placeholder={dict.placeholder}
         className={paletteInputClass}
       />
-      <Cmdk.List className="max-h-[min(24rem,50dvh)] overflow-y-auto p-2">
+      {/* data-lenis-prevent: a roda rola a lista, não a página atrás do diálogo; o
+          overscroll-contain segura também no fim da lista. */}
+      <Cmdk.List
+        data-lenis-prevent
+        className="max-h-[min(24rem,50dvh)] overflow-y-auto overscroll-contain p-2"
+      >
         <Cmdk.Empty className="px-3 py-6 text-center text-base text-muted">
           {dict.empty}
         </Cmdk.Empty>

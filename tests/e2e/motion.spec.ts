@@ -695,3 +695,96 @@ test.describe("barra de leitura com o carrossel preso", () => {
     await expect(page.getByTestId("reading-progress-layer")).toBeHidden();
   });
 });
+
+// Rolagem suave (Lenis, src/scripts/motion). O motor chega depois do load: cada teste
+// espera a classe motion-on antes de interagir.
+async function openWithEngine(page: Page, path = "/") {
+  await page.goto(path);
+  await expect(page.locator("html")).toHaveClass(/\bmotion-on\b/);
+}
+
+// Distância do topo da seção ao fim do cabeçalho; cabeçalho que rola com a página não
+// cobre nada, e a referência é o topo da janela.
+function gapBelowHeader(page: Page, selector: string) {
+  return page.evaluate((sel) => {
+    const header = document.querySelector("body > header")!;
+    const stuck = ["fixed", "sticky"].includes(
+      getComputedStyle(header).position,
+    );
+    const edge = stuck ? header.getBoundingClientRect().bottom : 0;
+    const top = document.querySelector(sel)!.getBoundingClientRect().top;
+    return Math.abs(top - edge);
+  }, selector);
+}
+
+test.describe("rolagem suave", () => {
+  test.use({
+    reducedMotion: "no-preference",
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+  });
+
+  for (const how of ["clique", "Enter"] as const) {
+    test(`"Ver projetos" (${how}) chega à seção e leva o foco`, async ({
+      page,
+    }) => {
+      await openWithEngine(page);
+      const link = page.getByRole("link", { name: "Ver projetos" });
+      if (how === "clique") {
+        await link.click();
+      } else {
+        await link.focus();
+        await page.keyboard.press("Enter");
+      }
+      await expect
+        .poll(() => gapBelowHeader(page, "#projetos"))
+        .toBeLessThanOrEqual(4);
+      await expect(page.locator("#projetos")).toBeFocused();
+      expect(new URL(page.url()).hash).toBe("#projetos");
+    });
+  }
+
+  test("página aberta com #projetos fica na seção", async ({ page }) => {
+    await openWithEngine(page, "/#projetos");
+    await expect
+      .poll(() => gapBelowHeader(page, "#projetos"))
+      .toBeLessThanOrEqual(4);
+  });
+
+  test("a roda sobre a lista da paleta rola a lista, não a página", async ({
+    page,
+  }) => {
+    await openWithEngine(page);
+    await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+    await expect(async () => {
+      if (!(await page.locator("dialog[open]").count())) {
+        await page.keyboard.press("Control+K");
+      }
+      await expect(page.locator("dialog[open]")).toHaveCount(1, {
+        timeout: 500,
+      });
+    }).toPass();
+    const list = page.locator("dialog[open] [cmdk-list]");
+    await expect(list).toBeVisible();
+    const before = await page.evaluate(() => scrollY);
+    await list.hover();
+    // Várias voltas: passa do fim da lista, onde a rolagem vazaria para a página.
+    for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 400);
+    await expect
+      .poll(() => list.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+    // Tempo para um deslize indevido aparecer.
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  });
+
+  test("com movimento reduzido a rolagem é a nativa", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    // Passa do prazo em que o motor ligaria (load + navegador livre, até 1,5 s).
+    await page.waitForTimeout(2000);
+    await expect(page.locator("html.motion-on")).toHaveCount(0);
+    await expect(page.locator(".lenis")).toHaveCount(0);
+  });
+});
