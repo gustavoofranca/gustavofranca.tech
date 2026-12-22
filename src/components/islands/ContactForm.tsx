@@ -133,7 +133,7 @@ export function ContactForm({ locale, siteKey, action, labels }: Props) {
       action={action}
       aria-label={labels.label}
       onSubmit={onSubmit}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-8"
     >
       <FormField
         id="contact-name"
@@ -181,14 +181,14 @@ export function ContactForm({ locale, siteKey, action, labels }: Props) {
       {/* Altura reservada (65 px é a do widget) para não empurrar o botão quando ele aparece. */}
       <div
         ref={widgetRef}
-        className="min-h-[65px] [html:not([data-theme])_&]:hidden"
+        className="min-h-[65px] [html:not([data-js])_&]:hidden"
       />
 
       <div className="flex flex-col gap-3">
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex min-h-10 pressable items-center justify-center self-start rounded-(--radius-control) bg-fg px-4 text-sm font-medium text-bg hover:bg-muted disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex min-h-12 pressable items-center justify-center self-start border-2 border-accent bg-accent px-6 text-base font-semibold text-on-accent disabled:cursor-wait disabled:opacity-70 hover-fine:border-accent-strong hover-fine:bg-accent-strong"
         >
           {sending ? labels.sending : labels.send}
         </button>
@@ -196,13 +196,13 @@ export function ContactForm({ locale, siteKey, action, labels }: Props) {
             O erro não transiciona, para ser lido na hora. */}
         <p
           role="status"
-          className="text-sm font-medium text-fg empty:hidden motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-out-expo) motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0"
+          className="text-base font-semibold text-fg empty:hidden motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-out-expo) motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0"
         >
           {status.kind === "sent" ? labels.success : ""}
         </p>
         <p
           role="alert"
-          className="text-sm font-medium text-accent empty:hidden"
+          className="text-base font-semibold text-accent empty:hidden"
         >
           {status.kind === "error" ? status.message : ""}
         </p>

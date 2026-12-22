@@ -13,23 +13,26 @@ const { locale } = Astro.props;
 const dict = t(locale);
 const whatsapp = getPublicEnv().PUBLIC_WHATSAPP;
 // Botões que só funcionam com JS somem sem ele (mesma regra do Header).
-const needsJs = "[html:not([data-theme])_&]:hidden";
+const needsJs = "[html:not([data-js])_&]:hidden";
 const buttonClass =
-  "inline-flex min-h-10 items-center rounded-(--radius-control) border border-line px-3 text-sm text-muted pressable hover:border-faint hover:text-fg";
+  "inline-flex min-h-10 items-center border-2 border-fg px-3 text-sm font-semibold text-fg pressable hover-fine:border-accent hover-fine:text-accent";
 const linkClass =
-  "inline-flex min-h-10 items-center rounded-(--radius-control) text-muted underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg hover:underline";
+  "inline-flex min-h-10 items-center font-semibold text-fg underline decoration-2 underline-offset-4 transition-colors duration-(--duration-fast) hover-fine:text-accent";
 ---
 
 <aside aria-labelledby="direct-links-title">
-  <h2 id="direct-links-title" class="font-mono text-sm text-faint">
+  <h2 id="direct-links-title" class="text-lg font-extrabold tracking-tight">
     {dict.sections.links}
   </h2>
-  <ul class="mt-4 flex flex-col gap-3">
+  <ul
+    role="list"
+    class="mt-4 flex flex-col divide-y divide-line border-y border-line *:py-3"
+  >
     <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <a
         href={`mailto:${CONTACT_EMAIL}`}
         translate="no"
-        class:list={[linkClass, "font-mono text-sm break-all"]}
+        class:list={[linkClass, "break-all"]}
       >
         {CONTACT_EMAIL}
       </a>
@@ -63,7 +66,7 @@ const linkClass =
     data-copied={dict.contact.emailCopied}
     data-failed={dict.contact.copyFailed}
     role="status"
-    class="mt-2 min-h-5 text-sm text-faint"
+    class="mt-2 min-h-5 text-sm text-muted"
   ></p>
 </aside>
 

@@ -13,6 +13,16 @@ test.describe("cabeçalho e acessibilidade básica", () => {
     await expect(page.locator("#conteudo")).toBeFocused();
   });
 
+  test("o link da home mostra o nome e não existe botão de tema", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.locator("header").getByRole("link", { name: /Gustavo França/ }),
+    ).toHaveText("Gustavo França");
+    await expect(page.getByRole("button", { name: /tema/i })).toHaveCount(0);
+  });
+
   test("<html lang> segue o idioma da página", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
@@ -73,7 +83,11 @@ test.describe("404", () => {
     const res = await page.goto("/nao-existe");
     expect(res?.status()).toBe(404);
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-    await expect(page.getByText("command not found")).toBeVisible();
+    await expect(page).toHaveTitle(/Página não encontrada/);
+    await expect(
+      page.getByRole("heading", { name: "Página não encontrada" }),
+    ).toBeVisible();
+    await expect(page.getByText("command not found")).toHaveCount(0);
     await expect(page.getByText("/nao-existe")).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Voltar ao início" }),
@@ -85,6 +99,10 @@ test.describe("404", () => {
     const res = await page.goto("/en/nao-existe");
     expect(res?.status()).toBe(404);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveTitle(/Page not found/);
+    await expect(
+      page.getByRole("heading", { name: "Page not found" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Back to home" }),
     ).toHaveAttribute("href", "/en/");

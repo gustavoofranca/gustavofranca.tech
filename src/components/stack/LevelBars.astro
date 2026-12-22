@@ -1,0 +1,43 @@
+---
+import { t, type Locale } from "@/lib/i18n";
+import { STACK_LEVELS, type StackLevel } from "@/lib/stack";
+
+interface Props {
+  level: StackLevel;
+  locale: Locale;
+  // Na legenda o nome do nível já está visível ao lado; no item ele vai oculto.
+  withText?: boolean;
+  class?: string;
+}
+
+const { level, locale, withText = true, class: className } = Astro.props;
+const dict = t(locale).stack;
+const label = dict.levels[level];
+// Barras cheias: básico 1, intermediário 2, avançado 3 (a posição na lista de níveis).
+const filled = STACK_LEVELS.indexOf(level) + 1;
+// Alturas crescentes, como um sinal de força. Cheia = sólida; vazia = só contorno, para
+// o nível não depender da cor (1.4.1) nem sumir em forced-colors, onde as cores comuns
+// são trocadas mas as palavras-chave do sistema (CanvasText) valem. Classes literais: o
+// Tailwind só gera o que encontra escrito no código.
+const HEIGHT = ["h-2", "h-3", "h-4"];
+---
+
+<span
+  aria-hidden="true"
+  title={withText ? label : undefined}
+  data-level={level}
+  class:list={["inline-flex shrink-0 items-end gap-0.5", className]}
+>
+  {STACK_LEVELS.map((_, index) => (
+    <span
+      data-on={index < filled ? "" : undefined}
+      class:list={[
+        "w-1.5 border border-muted data-[on]:border-accent data-[on]:bg-accent forced-colors:border-[CanvasText] forced-colors:data-[on]:bg-[CanvasText]",
+        HEIGHT[index],
+      ]}
+    />
+  ))}
+</span>
+{withText && (
+  <span class="sr-only">{dict.levelOf.replace("{level}", label)}</span>
+)}

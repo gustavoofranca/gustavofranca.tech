@@ -1,4 +1,6 @@
 import { getCollection } from "astro:content";
+import { manifestoFor, nowFor, principlesFor } from "@/lib/aboutExtras";
+import { getFlags } from "@/lib/env";
 import type { Locale } from "@/lib/i18n";
 import { buildIconSprite, iconSpriteFile } from "@/lib/iconSprite";
 import { stackName, visibleStackAreas } from "@/lib/stack";
@@ -16,6 +18,7 @@ export {
   assertKnownStack,
   assertLocaleMatchesId,
   assertTranslationPairs,
+  nextProject,
   projectSlug,
   sortProjects,
 } from "@/lib/contentRules";
@@ -105,6 +108,18 @@ export async function getAbout() {
   const [entry] = await getCollection("about");
   if (!entry) throw new Error("src/content/about.json está vazio ou ausente.");
   return entry.data;
+}
+
+export async function getPrinciples(locale: Locale) {
+  return principlesFor(await getAbout(), locale, getFlags().hideDrafts);
+}
+
+export async function getManifesto(locale: Locale) {
+  return manifestoFor(await getAbout(), locale, getFlags().hideDrafts);
+}
+
+export async function getNow(locale: Locale) {
+  return nowFor(await getAbout(), locale, getFlags().hideDrafts);
 }
 
 export async function getExperience() {

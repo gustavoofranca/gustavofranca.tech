@@ -110,16 +110,11 @@ test.describe("paleta de comandos", () => {
     expect(copied).toBe("contato@gustavofranca.tech");
   });
 
-  test("alternar tema pela paleta troca e guarda o tema", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "dark" });
+  test("a paleta não tem comando de tema", async ({ page }) => {
     await openPage(page);
     await openPalette(page);
     await page.keyboard.type("tema");
-    await page.keyboard.press("Enter");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await expect(dialog(page)).toBeHidden();
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(dialog(page).getByText("Nada encontrado.")).toBeVisible();
   });
 
   test("mudar de idioma mantém a página", async ({ page }) => {

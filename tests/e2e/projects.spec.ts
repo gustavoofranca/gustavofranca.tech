@@ -28,7 +28,8 @@ test("lista com 5 cartões e o arquivo acadêmico", async ({ page }) => {
 });
 
 // A capa é o LCP provável do estudo de caso e o destino da transição do cartão: a
-// moldura reserva 16:10 mesmo com a imagem ainda por chegar (CLS).
+// moldura reserva o espaço mesmo com a imagem ainda por chegar (CLS): 16:10, limitada a
+// 70svh para a capa não passar de uma tela em monitor largo.
 for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
   test(`${path}: a capa aparece no topo e reserva o espaço sem a imagem`, async ({
     page,
@@ -37,7 +38,7 @@ for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
     await page.goto(path);
     const cover = page.getByTestId("case-cover");
     const box = await cover.boundingBox();
-    expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(1.6, 1);
+    expect((box?.width ?? 0) / (box?.height ?? 1)).toBeGreaterThanOrEqual(1.55);
     await expect(cover.locator("img")).toHaveAttribute("fetchpriority", "high");
   });
 }
@@ -149,7 +150,7 @@ test.describe("sem JavaScript", () => {
   });
 });
 
-test("Conexão Metodista: sem botão de código e com link para o site", async ({
+test("Conexão Metodista: sem botão de código e com Acessar o app (sistema em produção)", async ({
   page,
 }) => {
   await page.goto("/projetos/conexao-metodista");
@@ -157,10 +158,10 @@ test("Conexão Metodista: sem botão de código e com link para o site", async (
     "Conexão Metodista",
   );
   await expect(page.getByRole("link", { name: "Código" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Demo" })).toHaveAttribute(
-    "href",
-    "https://www.conexaometodista.com.br",
-  );
+  await expect(page.getByRole("link", { name: "Demo" })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Acessar o app" }),
+  ).toHaveAttribute("href", "https://www.conexaometodista.com.br");
 });
 
 test("Lumina em inglês: selo 'live', dois repositórios e diagrama uma vez", async ({
@@ -181,6 +182,63 @@ test("só projetos 'live' mostram o selo de no ar", async ({ page }) => {
   await expect(page.getByText("no ar", { exact: true })).toHaveCount(0);
   await expect(page.getByText("fora do ar", { exact: true })).toBeVisible();
 });
+
+// Hierarquia dos títulos: h1, h2 da lista, h3 dos projetos, h2 do arquivo (sem pulo).
+for (const [path, lista, arquivo] of [
+  ["/projetos", "Projetos", "Arquivo acadêmico"],
+  ["/en/projects", "Projects", "Academic archive"],
+] as const) {
+  test(`${path}: títulos em ordem, sem pular nível`, async ({ page }) => {
+    await page.goto(path);
+    const headings = await page
+      .locator("main")
+      .getByRole("heading")
+      .evaluateAll((els) =>
+        els.map((el) => ({
+          level: Number(el.tagName.slice(1)),
+          text: el.textContent?.trim() ?? "",
+        })),
+      );
+    expect(headings.slice(0, 2)).toEqual([
+      { level: 1, text: headings[0]?.text },
+      { level: 2, text: lista },
+    ]);
+    expect(headings.filter((h) => h.level === 3)).toHaveLength(5);
+    expect(headings.at(-1)).toEqual({ level: 2, text: arquivo });
+    for (let i = 1; i < headings.length; i++) {
+      expect(
+        (headings[i]?.level ?? 0) - (headings[i - 1]?.level ?? 0),
+      ).toBeLessThanOrEqual(1);
+    }
+    const { violations } = await new AxeBuilder({ page })
+      .withRules(["heading-order"])
+      .analyze();
+    expect(violations).toEqual([]);
+  });
+}
+
+// A faixa do próximo projeto é um link só, em bloco rubi, antes do rodapé.
+for (const [from, name, to] of [
+  ["/projetos/lumina", /Próximo projeto/, "/projetos/conexao-metodista"],
+  ["/projetos/prime-edu", /Próximo projeto/, "/projetos/lumina"],
+  ["/en/projects/lumina", /Next project/, "/en/projects/conexao-metodista"],
+] as const) {
+  test(`${from}: a faixa do próximo projeto leva a ${to}`, async ({ page }) => {
+    await page.goto(from);
+    const band = page.getByRole("link", { name });
+    await expect(band).toHaveAttribute("href", to);
+    await expect(band).toHaveClass(/on-accent/);
+    // Foco pelo teclado: o contorno aparece (outline-style só com :focus-visible).
+    await band.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(band).toBeFocused();
+    await expect(band).toHaveCSS("outline-style", "solid");
+    await expect(band).not.toHaveCSS("outline-width", "0px");
+    await band.click();
+    await expect(page).toHaveURL(to);
+  });
+}
 
 test("estudo de caso tem JSON-LD CreativeWork e um só h1", async ({ page }) => {
   await page.goto("/projetos/lumina");
@@ -231,22 +289,55 @@ test.describe("em 360 px", () => {
   });
 });
 
-for (const colorScheme of ["dark", "light"] as const) {
-  for (const path of [...LIST_PATHS, ...CASE_PATHS]) {
-    test(`axe sem violações sérias em ${path} (${colorScheme})`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-      await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      const serious = violations.filter(
-        (v) => v.impact === "serious" || v.impact === "critical",
-      );
-      expect(
-        serious.map(
-          (v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`,
-        ),
-      ).toEqual([]);
-    });
-  }
+for (const path of [...LIST_PATHS, ...CASE_PATHS]) {
+  test(`axe sem violações sérias em ${path}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter(
+      (v) => v.impact === "serious" || v.impact === "critical",
+    );
+    expect(
+      serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`),
+    ).toEqual([]);
+  });
 }
+
+// `.on-accent` fica em @layer base: o utilitário `hover-fine:bg-accent-strong` precisa vencê-lo.
+test("faixa Próximo projeto escurece com o mouse sobre ela", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "sem hover: o Pixel 7 emula toque, não mouse fino");
+  await page.goto("/projetos/lumina");
+  const band = page.getByRole("link", { name: /Próximo projeto/ });
+  await band.scrollIntoViewIfNeeded();
+  await expect(band).toHaveCSS("background-color", "rgb(208, 12, 80)");
+  await band.hover();
+  await expect(band).toHaveCSS("background-color", "rgb(144, 12, 62)");
+});
+
+test("em 1280x800 a capa do estudo de caso não passa de 70svh (560 px)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route(/\.(avif|webp|png)$/, (route) => route.abort());
+  await page.goto("/projetos/lumina");
+  const box = await page.getByTestId("case-cover").boundingBox();
+  expect(box?.height ?? 0).toBeLessThanOrEqual(560);
+  expect(box?.height ?? 0).toBeGreaterThan(300);
+});
+
+test("a lista de projetos só atrasa a volta a 1, nunca o apagar", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "sem hover: o Pixel 7 emula toque, não mouse fino");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/projetos");
+  const items = page.locator("li[data-project-slug]");
+  await expect(items.nth(1)).toHaveCSS("transition-delay", "0.1s");
+  await page.getByTestId("project-card").first().hover();
+  await expect(items.nth(1)).toHaveCSS("opacity", "0.45");
+  await expect(items.nth(1)).toHaveCSS("transition-delay", "0s");
+});

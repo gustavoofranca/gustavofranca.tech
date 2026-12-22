@@ -1,9 +1,9 @@
 // Orçamento de JS da home (.claude/rules/qualidade.md): soma o gzip de todo JS que a
 // home carrega sem interação (scripts inline, <script src>, modulepreload, ilhas e
 // renderers do Astro, e os imports estáticos de cada chunk, em cascata) e falha acima
-// de 80 KB. import() dinâmico fica de fora: é o que só baixa sob demanda (o corpo da
+// de 80 KB (e, à parte, 6 KB para o carrossel, no fim do arquivo). import() dinâmico fica de fora: é o que só baixa sob demanda (o corpo da
 // paleta ⌘K, por exemplo). Rode depois do npm run build.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { parse } from "parse5";
@@ -104,5 +104,30 @@ console.log(`JS da home: ${kb(total)} gzip (limite ${kb(LIMIT_BYTES)}).`);
 
 if (total > LIMIT_BYTES) {
   console.error("Orçamento de JS estourado.");
+  process.exit(1);
+}
+
+// Carrossel curvo (src/scripts/carousel): baixa sob demanda, por import() dinâmico, então
+// não entra na conta da home acima. O boot (que entra na home) já foi somado lá. Teto à
+// parte: 6 KB gzip nos chunks `carousel*.js`. Falha também se nenhum for encontrado, para
+// uma mudança de nome do chunk não desligar a checagem sem ninguém ver.
+const CAROUSEL_LIMIT_BYTES = 6 * 1024;
+const assets = `${root}_astro/`;
+const carouselFiles = readdirSync(assets).filter((file) =>
+  /^carousel[.-].*\.js$/.test(file),
+);
+if (carouselFiles.length === 0) {
+  console.error("Nenhum chunk carousel*.js em dist/client/_astro.");
+  process.exit(1);
+}
+const carouselBytes = carouselFiles.reduce(
+  (sum, file) => sum + gzipSize(readFileSync(`${assets}${file}`, "utf8")),
+  0,
+);
+console.log(
+  `Carrossel: ${kb(carouselBytes)} gzip (limite ${kb(CAROUSEL_LIMIT_BYTES)}).`,
+);
+if (carouselBytes > CAROUSEL_LIMIT_BYTES) {
+  console.error("Orçamento do carrossel estourado.");
   process.exit(1);
 }

@@ -1,7 +1,7 @@
 # 0006. Camadas do Lumina em 3D com CSS e rolagem
 
 - **Data:** 2026-12-13
-- **Status:** aceita
+- **Status:** aceita. Nota (ADR 0007): no visual branco a cena fica num bloco preto (`.on-ink`) de ponta a ponta, entre o carrossel e a stack; as regras abaixo não mudaram.
 
 ## Contexto
 

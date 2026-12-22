@@ -70,10 +70,10 @@ export function ProjectFilter({ items, kinds, stacks, labels }: Props) {
                 aria-pressed={pressed}
                 onClick={() => setKind(option.id)}
                 className={cn(
-                  "inline-flex min-h-10 pressable items-center rounded-full border px-4 font-mono text-sm",
+                  "inline-flex min-h-10 pressable items-center border px-4 text-sm font-semibold",
                   pressed
-                    ? "border-accent bg-surface text-fg"
-                    : "border-line text-muted hover:text-fg",
+                    ? "border-fg bg-fg text-bg"
+                    : "border-line text-muted hover:border-fg hover:text-fg",
                 )}
               >
                 {option.label}
@@ -82,14 +82,14 @@ export function ProjectFilter({ items, kinds, stacks, labels }: Props) {
           })}
         </div>
         <div className="flex items-center gap-2">
-          <label htmlFor={selectId} className="font-mono text-sm text-faint">
+          <label htmlFor={selectId} className="text-sm text-muted">
             {labels.stack}
           </label>
           <select
             id={selectId}
             value={stack}
             onChange={(event) => setStack(event.target.value)}
-            className="min-h-10 rounded-(--radius-control) border border-line bg-surface px-3 text-sm text-fg"
+            className="min-h-10 border border-line bg-bg px-3 text-sm text-fg"
           >
             <option value="">{labels.all}</option>
             {stacks.map((option) => (
@@ -100,7 +100,7 @@ export function ProjectFilter({ items, kinds, stacks, labels }: Props) {
           </select>
         </div>
       </div>
-      <p role="status" className="font-mono text-sm text-faint">
+      <p role="status" className="text-sm text-muted">
         {status}
       </p>
     </div>

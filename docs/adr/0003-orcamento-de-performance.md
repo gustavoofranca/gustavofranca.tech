@@ -1,6 +1,7 @@
 # 0003. Orçamento de performance: como medir e o que mudou para cumprir
 
 - **Data:** 2026-10-30
+- **Nota (2026-12-21, visual branco, ADR 0007):** as fontes agora são a Archivo em dois arquivos (texto em 400–800, 25,7 KB; nome com eixo de largura, 3,4 KB) e a JetBrains Mono só em código (27,4 KB, fora da home); a home tem teto de 52 KB de fonte. O carrossel em WebGL tem teto próprio de 6 KB gzip, conferido por `npm run budget`. O botão de tema e o `data-theme` não existem mais. Os números e a Inter abaixo são históricos.
 - **Status:** aceita. O LCP das quatro páginas passa desde os subconjuntos de fonte (ver Consequências), com pouca folga na home.
 
 ## Contexto
@@ -33,7 +34,7 @@ De verdade:
 
   Resultado: Inter 47,1 → 23,6 KB, JetBrains Mono 39,5 → 26,7 KB (86,6 → 50,3 KB). Métricas verticais (`head`, `hhea`, `OS/2`) idênticas às do original, então o `Inter Fallback` continua certo. Os `.woff2` gerados ficam no Git em `src/assets/fonts/`, com a licença OFL de cada família ao lado (nenhuma das duas declara Reserved Font Name, então o nome da família fica). O build não roda o gerador. A saída é determinística (mesmo SHA-256 em duas execuções).
 
-- **Conferência de glifos (`npm run audit:fonts`, no CI depois do build):** todo caractere do HTML de `dist/client` (texto e atributos, inclusive os props das ilhas e o JSON-LD) e do JS publicado (a paleta monta textos no navegador) precisa estar no `cmap` de cada `.woff2` publicado; senão falha listando `U+XXXX (caractere)`. Lógica pura em `src/lib/fontCoverage.ts` (com teste); o `cmap` sai do HarfBuzz (`harfbuzzjs`). Exceção explícita (`SYSTEM_FALLBACK_CODE_POINTS`): ‑ (U+2011), ←, ⌘, ✓ e ❯, que já não existiam no arquivo do Fontsource e sempre foram desenhados com a fonte do sistema.
+- **Conferência de glifos (`npm run audit:fonts`, no CI depois do build):** todo caractere do HTML de `dist/client` (texto e atributos, inclusive os props das ilhas e o JSON-LD) e do JS publicado (a paleta monta textos no navegador) precisa estar no `cmap` de cada `.woff2` publicado; senão falha listando `U+XXXX (caractere)`. Lógica pura em `src/lib/fontCoverage.ts` (com teste); o `cmap` sai do HarfBuzz (`harfbuzzjs`). Sem exceção: caractere fora das fontes (⌘, ←, ✓, hífen sem quebra) faz o Chrome no Windows varrer as fontes do sistema antes da primeira pintura (~500 ms de LCP na home), então símbolo vira SVG inline (`currentColor`, `aria-hidden`).
 - **Orçamento de JS (`npm run budget`)** soma o gzip de tudo que a home carrega sem interação: scripts inline, `<script src>`, `modulepreload`, ilhas e renderers do Astro e os imports estáticos de cada chunk. `import()` dinâmico (o corpo da paleta) fica de fora.
 
 ## Alternativas consideradas
@@ -67,7 +68,7 @@ De verdade:
 - **Pendente no Caddy de borda: `encode zstd gzip`.** O LHCI mede `dist/client` com compressão (o servidor estático dele usa `compression()`), mas o contêiner Node serve os arquivos sem comprimir. Se o Caddy não comprimir, o JS da home chega com ~209 KB (e não ~65 KB do `client.js`) e nenhum número deste ADR vale em produção. Listado no README e no ADR 0002.
 - **Fallback de fonte só onde há Arial.** O `Inter Fallback` usa `local("Arial")`, `local("ArialMT")` e `local("Liberation Sans")`. No Android essas fontes costumam não existir, então lá o fallback com métricas ajustadas não entra e a troca da Inter pode mover o layout (CLS) como antes. Medido só em Windows e no runner Linux; não medido em Android.
 - **Gerar os subconjuntos de novo** (`npm run fonts:subset`, depois `npm run build` e `npm run audit:fonts`) quando:
-  - aparecer no conteúdo um caractere fora de Latim-1 e Pontuação Geral (o `audit:fonts` falha e diz qual): acrescentar a faixa em `TEXT` no `scripts/subset-fonts.mjs`. Se o caractere não existir no arquivo latino do Fontsource, trocar a origem pelo arquivo `latin-ext` ou aceitar a fonte do sistema e pô-lo em `SYSTEM_FALLBACK_CODE_POINTS`;
+  - aparecer no conteúdo um caractere fora de Latim-1 e Pontuação Geral (o `audit:fonts` falha e diz qual): acrescentar a faixa em `TEXT` no `scripts/subset-fonts.mjs`. Se o caractere não existir no arquivo latino do Fontsource, trocar a origem pelo arquivo `latin-ext` ou trocar o caractere por SVG;
   - entrar no CSS um peso fora de 400–600 (`font-bold`, ou `<strong>` fora do `prose`, que o Tailwind deixa em `bolder` = 700): ampliar `WEIGHT` no script e o `font-weight` dos dois `@font-face` em `global.css`. Sem isso o navegador desenha com o 600;
   - o CSS passar a usar `font-variant-numeric` ou outro recurso OpenType: acrescentar a tag em `SHAPING`;
   - o `@fontsource-variable` mudar de versão.

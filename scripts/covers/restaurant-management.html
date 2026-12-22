@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Capa Restaurant Management</title>
+    <link rel="stylesheet" href="covers.css" />
+    <style>
+      .nome {
+        font-size: 150px;
+      }
+      .janela {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 520px;
+        border: 3px solid #000;
+        background: #fff;
+        display: grid;
+        grid-template-columns: 210px 1fr 330px;
+      }
+      .lado {
+        border-right: 3px solid #000;
+        padding: 24px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .marca {
+        width: 46px;
+        height: 46px;
+        background: var(--accent);
+        margin-bottom: 14px;
+      }
+      .item {
+        height: 18px;
+        background: var(--line);
+      }
+      .item.on {
+        background: #000;
+        width: 80%;
+      }
+      .centro {
+        padding: 24px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .topo {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      .barra {
+        height: 22px;
+        background: var(--line);
+      }
+      .aba {
+        height: 36px;
+        width: 110px;
+        border: 3px solid #000;
+      }
+      .aba.on {
+        background: #000;
+      }
+      .mesas {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 18px;
+      }
+      .mesa {
+        height: 118px;
+        border: 3px solid #000;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        font-weight: 800;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+      .mesa i {
+        display: block;
+        height: 10px;
+        width: 60%;
+        background: var(--line);
+      }
+      .mesa.ocupada {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .mesa.ocupada i {
+        background: rgba(255, 255, 255, 0.55);
+      }
+      .mesa.reservada {
+        border-style: dashed;
+      }
+      .pedido {
+        border-left: 3px solid #000;
+        padding: 24px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .pedido h2 {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .linha {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .linha span {
+        display: block;
+        height: 16px;
+        background: var(--line);
+      }
+      .linha b {
+        display: block;
+        width: 44px;
+        height: 16px;
+        background: #000;
+      }
+      .total {
+        margin-top: 6px;
+        height: 54px;
+        background: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="nome">Restaurant<br />Management</h1>
+    <div class="palco" style="top: 360px; height: 420px; overflow: hidden">
+      <div class="janela">
+        <div class="lado">
+          <div class="marca"></div>
+          <div class="item on"></div>
+          <div class="item" style="width: 70%"></div>
+          <div class="item" style="width: 85%"></div>
+          <div class="item" style="width: 60%"></div>
+        </div>
+        <div class="centro">
+          <div class="topo">
+            <div class="aba on"></div>
+            <div class="aba"></div>
+            <div class="aba"></div>
+            <div class="barra" style="flex: 1; margin-left: 20px"></div>
+          </div>
+          <div class="mesas">
+            <div class="mesa">1<i></i></div>
+            <div class="mesa ocupada">2<i></i></div>
+            <div class="mesa">3<i></i></div>
+            <div class="mesa reservada">4<i></i></div>
+            <div class="mesa ocupada">5<i></i></div>
+            <div class="mesa ocupada">6<i></i></div>
+            <div class="mesa">7<i></i></div>
+            <div class="mesa reservada">8<i></i></div>
+            <div class="mesa">9<i></i></div>
+            <div class="mesa">10<i></i></div>
+          </div>
+        </div>
+        <div class="pedido">
+          <h2>Mesa 2</h2>
+          <div class="linha"><span style="width: 62%"></span><b></b></div>
+          <div class="linha"><span style="width: 50%"></span><b></b></div>
+          <div class="linha"><span style="width: 70%"></span><b></b></div>
+          <div class="linha"><span style="width: 44%"></span><b></b></div>
+          <div class="total"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rodape">
+      <span class="tipo">Web</span
+      ><span class="stack">Angular, TypeScript</span>
+    </div>
+  </body>
+</html>

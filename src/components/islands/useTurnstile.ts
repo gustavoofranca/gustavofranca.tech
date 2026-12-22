@@ -13,7 +13,7 @@ type TurnstileApi = {
     options: {
       sitekey: string;
       language: string;
-      theme: "light" | "dark";
+      theme: "light";
       size: "flexible";
     },
   ): string | null | undefined;
@@ -74,15 +74,12 @@ export function useTurnstile(
       (api) => {
         const element = container.current;
         if (cancelled || !element) return;
-        const theme =
-          document.documentElement.dataset["theme"] === "light"
-            ? "light"
-            : "dark";
         widgetId.current =
           api.render(element, {
             sitekey: siteKey,
             language: locale === "pt" ? "pt-br" : "en",
-            theme,
+            // O site é só branco: o widget também.
+            theme: "light",
             size: "flexible",
           }) ?? undefined;
       },

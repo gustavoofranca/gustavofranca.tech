@@ -178,6 +178,9 @@ test.describe("contato com JavaScript", () => {
     await expect(page.locator("#contact-name-error")).toHaveText(
       "Informe seu nome.",
     );
+    // O erro não depende da cor: ícone ao lado do texto e borda de 2 px.
+    await expect(page.locator("#contact-name-error svg")).toHaveCount(1);
+    await expect(name).toHaveCSS("border-bottom-width", "2px");
     expect(posted).toBe(false);
   });
 

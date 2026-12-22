@@ -1,8 +1,7 @@
 ---
-import ProjectCard from "@/components/home/ProjectCard.astro";
-import SectionTitle from "@/components/home/SectionTitle.astro";
 import { ProjectFilter } from "@/components/islands/ProjectFilter";
 import ArchiveList from "@/components/projects/ArchiveList.astro";
+import ProjectRow from "@/components/projects/ProjectRow.astro";
 import { getProjects, getStackNames, projectSlug } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -17,7 +16,7 @@ const [projects, names] = await Promise.all([
   getStackNames(locale),
 ]);
 
-// A ilha recebe só o necessário para filtrar; os cartões continuam HTML estático.
+// A ilha recebe só o necessário para filtrar; as linhas continuam HTML estático.
 const items = projects.map((p) => ({
   slug: projectSlug(p.id),
   data: { kind: p.data.kind, stack: p.data.stack },
@@ -32,16 +31,21 @@ const stacks = [...names]
   .sort((a, b) => a.name.localeCompare(b.name));
 ---
 
-<div class="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 md:py-16">
-  <header class="max-w-[70ch]">
-    <h1 class="text-4xl font-semibold tracking-tight">{dict.projects.title}</h1>
-    <p class="mt-3 text-lg text-muted">{dict.projects.intro}</p>
+<div class="page-x pt-[clamp(2.5rem,6vw,5rem)] pb-[clamp(4rem,9vw,8rem)]">
+  <header>
+    <h1 class="text-[clamp(3rem,10vw,9rem)] leading-[0.9] font-extrabold tracking-[-0.04em]">
+      {dict.projects.title}
+    </h1>
+    <p class="mt-6 max-w-[70ch] text-lg text-muted">{dict.projects.intro}</p>
   </header>
 
-  <section aria-labelledby="projects-title" class="mt-12">
-    <SectionTitle id="projects-title" label={dict.sections.allProjects} />
+  <section aria-labelledby="projects-list-title" class="mt-12 md:mt-16">
+    {/* h2 só para leitor de tela: sem ele os títulos dos projetos (h3) pulariam do h1. */}
+    <h2 id="projects-list-title" class="sr-only">
+      {dict.sections.allProjects}
+    </h2>
     {/* Sem JS o filtro não funciona: some junto com os outros controles de JS. */}
-    <div class="mt-4 [html:not([data-theme])_&]:hidden">
+    <div class="[html:not([data-js])_&]:hidden">
       <ProjectFilter
         client:visible
         items={items}
@@ -57,10 +61,13 @@ const stacks = [...names]
         }}
       />
     </div>
-    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul
+      role="list"
+      class="project-grid mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2"
+    >
       {projects.map((project, index) => (
         <li data-project-slug={projectSlug(project.id)}>
-          <ProjectCard
+          <ProjectRow
             project={project}
             locale={locale}
             priority={index === 0}
@@ -72,3 +79,32 @@ const stacks = [...names]
 
   <ArchiveList locale={locale} />
 </div>
+
+<style>
+  /* Foco na lista: com um cartão ativo, os outros apagam. Hover só com mouse fino; o
+     foco por teclado vale sempre. Item escondido pelo filtro (hidden) não conta. Só
+     opacity, e só sem movimento reduzido (o conteúdo fica inteiro à vista).
+     https://developer.mozilla.org/en-US/docs/Web/CSS/:has */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Atraso só na volta a 1 (regra base); ao apagar, 0. Sem ele, passar o mouse de um
+       cartão ao vizinho, pelo vão entre eles, fazia a lista piscar. */
+    .project-grid > li {
+      transition: opacity var(--duration-base) var(--ease-out-expo) 100ms;
+    }
+
+    /* :has() não aninha em :has(): o link em foco vale em qualquer lugar do li. */
+    .project-grid:has(> li:not([hidden]) :global(a:focus-visible))
+      > li:not(:has(:global(a:focus-visible))) {
+      transition-delay: 0ms;
+      opacity: 0.45;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .project-grid:has(> li:not([hidden]) :global(.project-card:hover))
+        > li:not(:has(:global(.project-card:hover))) {
+        transition-delay: 0ms;
+        opacity: 0.45;
+      }
+    }
+  }
+</style>

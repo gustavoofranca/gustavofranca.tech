@@ -6,18 +6,19 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { auditHtml } from "../src/lib/distAudit.ts";
+import { draftTexts, findDraftLeaks } from "../src/lib/drafts.ts";
+import { parseFlags } from "../src/lib/flags.ts";
 
 const root = fileURLToPath(new URL("../dist/client", import.meta.url));
 
-function htmlFiles(dir) {
+function allFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) return htmlFiles(full);
-    return entry.name.endsWith(".html") ? [full] : [];
+    return entry.isDirectory() ? allFiles(full) : [full];
   });
 }
 
-const files = htmlFiles(root);
+const files = allFiles(root).filter((file) => file.endsWith(".html"));
 if (files.length === 0) {
   console.error("Nenhum HTML em dist/client. Rode npm run build antes.");
   process.exit(1);
@@ -36,3 +37,29 @@ if (failures > 0) {
   process.exit(1);
 }
 console.log(`Auditoria da CSP: ${files.length} página(s) sem problema.`);
+
+// Publicação com rascunhos escondidos (PUBLIC_HIDE_DRAFTS=true): nenhum TODO(gustavo)
+// nem texto provisório em arquivo de texto de dist/client.
+if (parseFlags(process.env).hideDrafts) {
+  const content = (path) =>
+    readFileSync(new URL(`../src/content/${path}`, import.meta.url), "utf8");
+  const drafts = draftTexts(JSON.parse(content("about.json")));
+  // Os números são curtos demais ("XX") para procurar: procura o bloco deles.
+  if (/^metricsTodo:/m.test(content("projects/lumina.pt.mdx"))) {
+    drafts.push('data-testid="lumina-metrics"');
+  }
+  let leaks = 0;
+  for (const file of allFiles(root)) {
+    if (!/\.(html|js|json|xml|txt|svg|css)$/.test(file)) continue;
+    const path = relative(root, file).replaceAll("\\", "/");
+    for (const draft of findDraftLeaks(readFileSync(file, "utf8"), drafts)) {
+      console.error(`  ${path}: rascunho publicado: ${draft}`);
+      leaks += 1;
+    }
+  }
+  if (leaks > 0) {
+    console.error(`\nRascunhos: ${leaks} vazamento(s) em dist/client.`);
+    process.exit(1);
+  }
+  console.log("Rascunhos: nenhum em dist/client.");
+}

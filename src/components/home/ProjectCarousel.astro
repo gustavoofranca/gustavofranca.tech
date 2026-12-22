@@ -1,0 +1,195 @@
+---
+import { Image } from "astro:assets";
+import { getProjects, getStackNames, projectSlug } from "@/lib/content";
+import { t, type Locale } from "@/lib/i18n";
+import { routePath } from "@/lib/routes";
+import "@/styles/carousel.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const text = dict.carousel;
+const [projects, names] = await Promise.all([
+  getProjects(locale),
+  getStackNames(locale),
+]);
+const count = projects.length;
+// Uma faixa por passo (projetos menos um): a altura dela é a distância de rolagem
+// enquanto a cena fica presa. Com um projeto não há passo, e a faixa fica vazia.
+const steps = Math.max(count - 1, 0);
+const repoName = (url: string) => url.split("/").filter(Boolean).at(-1) ?? url;
+---
+
+{count > 0 && (
+  <>
+    {/* O HTML é a base: a lista rola na horizontal sem JavaScript. O efeito curvo
+          (src/scripts/carousel/) entra por cima e mostra o canvas e os botões. A
+          altura da cena presa vem só do CSS, para a página não mudar de tamanho
+          quando o script chega. Os data-* de texto são para o script. */}
+    <section
+      id="projetos"
+      class="work"
+      data-carousel
+      data-count={count}
+      data-counter={text.counter}
+      aria-labelledby="projetos-title"
+    >
+      <div data-carousel-pin class="work-pin">
+        <a href="#depois-dos-projetos" class="work-skip">
+          {text.skip}
+        </a>
+        <h2 id="projetos-title" class="work-title">
+          {text.title}
+        </h2>
+        {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex -- lista rolável precisa de foco e nome (WCAG 2.1.1) */}
+        <ul
+          role="list"
+          tabindex="0"
+          aria-label={text.title}
+          data-carousel-list
+          class="work-list"
+        >
+          {projects.map((project) => {
+            const { data } = project;
+            const slug = projectSlug(project.id);
+            const tech = data.stack.map((id) => names.get(id) ?? id);
+            const repos = data.links.repo ?? [];
+            return (
+              <li
+                data-carousel-item
+                data-title={data.title}
+                data-tech={tech.join(", ")}
+                data-art={data.coverIsArt ? true : undefined}
+                class="work-item"
+              >
+                <div class="work-cover">
+                  {data.coverIsArt ? (
+                    <div class="work-art on-accent" aria-hidden="true">
+                      <p class="work-art-title">{data.title}</p>
+                      <p translate="no" class="work-art-tech">
+                        {tech.join(" · ")}
+                      </p>
+                    </div>
+                  ) : (
+                    <Image
+                      src={data.cover}
+                      alt={data.coverAlt}
+                      widths={[640, 1280]}
+                      sizes="(min-width: 920px) 56rem, 86vw"
+                      width={1280}
+                      height={800}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                </div>
+                <div class="work-info">
+                  <h3 class="work-name">{data.title}</h3>
+                  <div>
+                    <p class="work-summary">{data.summary}</p>
+                    <div class="work-links">
+                      <a
+                        href={routePath("project", locale, slug)}
+                        class="work-button work-button-main"
+                      >
+                        {text.viewProject}
+                        <span class="sr-only"> {data.title}</span>
+                      </a>
+                      {data.links.app && (
+                        <a href={data.links.app} class="work-button">
+                          {dict.projects.app}
+                          <span class="sr-only"> {data.title}</span>
+                        </a>
+                      )}
+                      {data.links.demo && (
+                        <a href={data.links.demo} class="work-button">
+                          {dict.projects.demo}
+                          <span class="sr-only"> {data.title}</span>
+                        </a>
+                      )}
+                      {repos.map((url) => (
+                        <a href={url} class="work-button">
+                          {dict.projects.code}
+                          {repos.length > 1 && (
+                            <span translate="no" class="work-repo">
+                              {repoName(url)}
+                            </span>
+                          )}
+                          <span class="sr-only"> {data.title}</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
+        <canvas
+          data-carousel-canvas
+          class="work-canvas"
+          aria-hidden="true"
+          hidden
+        />
+        <div class="work-foot">
+          {count > 1 && (
+            <div data-carousel-controls class="work-controls" hidden>
+              <button type="button" data-dir="-1" aria-label={text.previous}>
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  aria-hidden="true"
+                >
+                  <path d="M20 12H5M11 5l-7 7 7 7" />
+                </svg>
+              </button>
+              <button type="button" data-dir="1" aria-label={text.next}>
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h15M13 5l7 7-7 7" />
+                </svg>
+              </button>
+              <span class="work-bar" aria-hidden="true">
+                <i data-carousel-bar />
+              </span>
+              <span data-carousel-counter class="work-counter">
+                {text.counter
+                  .replace("{n}", "1")
+                  .replace("{total}", String(count))}
+              </span>
+            </div>
+          )}
+          <a href={routePath("projects", locale)} class="work-all">
+            {text.viewAll}
+          </a>
+        </div>
+        <p data-carousel-live class="sr-only" aria-live="polite" />
+      </div>
+      <div data-carousel-track class="work-track" aria-hidden="true">
+        {Array.from({ length: steps }, () => (
+          <span />
+        ))}
+      </div>
+    </section>
+    <div id="depois-dos-projetos" tabindex="-1" class="work-after" />
+  </>
+)}
+
+<script>
+  import "@/scripts/carousel/boot";
+</script>

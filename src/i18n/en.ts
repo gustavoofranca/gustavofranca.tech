@@ -10,6 +10,12 @@ const en = {
       "Projects by Gustavo França with case studies: context, architecture, challenges and results.",
     aboutDescription:
       "Who Gustavo França is: education, background, languages and the stack he uses, with the projects that back up each technology.",
+    nowDescription:
+      "What Gustavo França is studying, building and reading right now.",
+    contactDescriptionNoForm:
+      "Get in touch with Gustavo França, full-stack developer: email and GitHub.",
+    privacyDescriptionNoForm:
+      "How Gustavo França's site handles your data: there is no form, and this site sets no cookies.",
     contactDescription:
       "Get in touch with Gustavo França, full-stack developer: contact form, email and GitHub.",
     privacyDescription:
@@ -27,9 +33,6 @@ const en = {
     about: "About",
     contact: "Contact",
   },
-  theme: {
-    toggle: "Toggle theme",
-  },
   language: {
     switchLabel: "Change language",
     pt: "Português",
@@ -37,15 +40,10 @@ const en = {
   },
   hero: {
     available: "open to opportunities",
-    role: "Full\u2011stack developer: web, APIs and mobile.",
+    role: "Full-stack developer: web, APIs and mobile.",
     seeProjects: "View projects",
     downloadCv: "Download CV",
     talkToMe: "Get in touch",
-  },
-  terminal: {
-    title: "gustavo@franca: ~",
-    firstCommand: "cat stack.json",
-    secondCommand: "open lumina --live",
   },
   home: {
     allProjects: "All projects",
@@ -61,17 +59,26 @@ const en = {
       caseStudy: "Read the Lumina case study",
     },
   },
+  carousel: {
+    title: "Projects",
+    viewProject: "View project",
+    viewAll: "View all projects",
+    skip: "Skip projects",
+    previous: "Previous project",
+    next: "Next project",
+    // {n} and {total} are replaced in the browser.
+    counter: "{n} of {total}",
+  },
   sections: {
-    featuredProjects: "// featured projects",
-    insideLumina: "// inside Lumina",
-    stack: "// stack",
-    timeline: "// timeline",
-    contact: "// contact",
-    allProjects: "// projects",
-    academicArchive: "// academic archive",
-    languages: "// languages",
-    links: "// direct links",
-    courses: "// courses",
+    howIWork: "How I work",
+    manifesto: "Manifesto",
+    insideLumina: "Inside Lumina",
+    timeline: "Timeline",
+    allProjects: "Projects",
+    academicArchive: "Academic archive",
+    languages: "Languages",
+    links: "Direct links",
+    courses: "Courses",
   },
   stack: {
     title: "What I work with",
@@ -83,6 +90,18 @@ const en = {
       intermediate: "intermediate",
       advanced: "advanced",
     },
+  },
+  now: {
+    soon: "Coming soon.",
+    title: "Now",
+    updated: "Updated",
+    studying: "Studying",
+    building: "Building",
+    reading: "Reading",
+  },
+  lumina: {
+    // aria-label da faixa de números do bloco "Por dentro do Lumina".
+    metricsTitle: "Lumina in numbers",
   },
   about: {
     title: "About me",
@@ -112,7 +131,9 @@ const en = {
     diagramScroll: "Architecture diagram, scroll sideways",
     stackList: "Technologies used",
     viewCaseStudy: "Read the case study",
+    nextProject: "Next project",
     demo: "Demo",
+    app: "Open the app",
     code: "Code",
     live: "live",
     inTeam: "team project",
@@ -121,6 +142,7 @@ const en = {
   },
   contact: {
     title: "Let's talk",
+    introNoForm: "Write to me by email.",
     intro: "Write to me and I'll reply by email.",
     form: {
       label: "Contact form",
@@ -185,7 +207,28 @@ const en = {
       {
         heading: "Cookies",
         paragraphs: [
-          "This site sets no cookies. Your theme choice (light or dark) is kept only in your browser, and goes away when you clear the site's data. Cloudflare Turnstile is a third-party service that loads only on the contact page and follows its own privacy policy.",
+          "This site sets no cookies and stores nothing in your browser. Cloudflare Turnstile is a third-party service that loads only on the contact page and follows its own privacy policy.",
+        ],
+      },
+      {
+        heading: "Your rights",
+        paragraphs: [
+          "Under Brazil's LGPD, you can ask for a copy or the deletion of a message you sent me. Write to {email}.",
+        ],
+      },
+    ],
+    // Site sem formulário (PUBLIC_CONTACT_FORM=false).
+    noFormSections: [
+      {
+        heading: "Contact by email",
+        paragraphs: [
+          "This site has no form. If you write to {email}, your message stays in my inbox, like any email, and I use your address only to reply.",
+        ],
+      },
+      {
+        heading: "Cookies",
+        paragraphs: [
+          "This site sets no cookies and stores nothing in your browser.",
         ],
       },
       {
@@ -198,8 +241,7 @@ const en = {
     turnstilePolicy: "Cloudflare Turnstile privacy policy",
   },
   notFound: {
-    title: "404",
-    command: "command not found",
+    title: "Page not found",
     description: "This page doesn't exist or has moved.",
     backHome: "Back to home",
   },
@@ -218,13 +260,13 @@ const en = {
       actions: "Actions",
     },
     actions: {
-      toggleTheme: "Toggle theme",
       switchLanguage: "Switch to Português",
       copyEmail: "Copy email",
       hireMe: "Hire Gustavo",
     },
   },
   footer: {
+    now: "Now",
     rights: "All rights reserved.",
     privacy: "Privacy",
     builtWith: "Built with Astro and React.",

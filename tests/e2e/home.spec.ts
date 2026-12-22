@@ -1,10 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { expectExpectedLabel } from "./helpers/period";
+import { projectsOf } from "./helpers/projects";
 
-for (const [path, cta] of [
-  ["/", "Ver projetos"],
-  ["/en/", "View projects"],
+for (const [path, cta, locale] of [
+  ["/", "Ver projetos", "pt"],
+  ["/en/", "View projects", "en"],
 ] as const) {
   test(`home ${path}`, async ({ page }) => {
     await page.goto(path);
@@ -12,7 +13,14 @@ for (const [path, cta] of [
       "Gustavo França",
     );
     await expect(page.getByRole("link", { name: cta })).toBeVisible();
-    await expect(page.getByTestId("project-card")).toHaveCount(3);
+    await expect(page.getByRole("link", { name: cta }).first()).toHaveAttribute(
+      "href",
+      "#projetos",
+    );
+    // Todos os projetos do conteúdo, não só os destaques.
+    await expect(page.locator("[data-carousel-item]")).toHaveCount(
+      projectsOf(locale).length,
+    );
   });
 }
 
@@ -57,6 +65,51 @@ for (const [path, title, link, href] of [
   });
 }
 
+// Resto da home (visual branco): Lumina em bloco preto de ponta a ponta, contato em bloco
+// rubi, e nenhum título com o "//" do visual antigo.
+for (const [path, lumina, talk, locale] of [
+  ["/", "por dentro do Lumina", "Falar comigo", "pt"],
+  ["/en/", "inside Lumina", "Get in touch", "en"],
+] as const) {
+  test(`home ${path}: Lumina preto, contato rubi e títulos sem //`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const width = await page.evaluate(
+      () => document.documentElement.clientWidth,
+    );
+
+    const section = page.getByRole("region", { name: lumina });
+    await expect(section).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    const box = (await section.boundingBox())!;
+    expect(box.x).toBe(0);
+    expect(box.width).toBe(width);
+
+    const contact = page.getByRole("region", {
+      name: locale === "pt" ? "Vamos conversar" : "Let's talk",
+    });
+    await expect(contact).toHaveCSS("background-color", "rgb(208, 12, 80)");
+    await expect(contact.getByRole("link", { name: talk })).toHaveAttribute(
+      "href",
+      locale === "pt" ? "/contato" : "/en/contact",
+    );
+    await expect(contact.locator("a[href^='mailto:']")).toHaveCount(1);
+    // "França" gigante: desenho, fora da árvore de acessibilidade.
+    await expect(
+      contact.locator("[aria-hidden=true]", { hasText: "França" }),
+    ).toHaveCount(1);
+
+    const headings = await page
+      .locator("main :is(h1, h2, h3)")
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.checkVisibility())
+          .map((el) => (el.textContent ?? "").trim()),
+      );
+    expect(headings.filter((text) => text.startsWith("//"))).toEqual([]);
+  });
+}
+
 // A mini linha do tempo da home usa o mesmo período do Sobre: formatura no futuro
 // não pode aparecer como data fechada.
 for (const [path, label] of [
@@ -75,56 +128,6 @@ for (const [path, label] of [
     );
   });
 }
-
-test("movimento reduzido mostra o terminal completo", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const terminal = page.getByTestId("hero-terminal");
-  await expect(terminal).toContainText("open lumina --live");
-  // As máscaras da digitação ficam transparentes: nada do texto fica coberto.
-  const masks = terminal.locator(".typing-mask");
-  await expect(masks).toHaveCount(2);
-  for (const mask of await masks.all()) {
-    await expect(mask).toHaveCSS("opacity", "0");
-  }
-});
-
-test("o terminal tem aria-hidden e fica fora da árvore de acessibilidade", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(page.getByTestId("hero-terminal")).toHaveAttribute(
-    "aria-hidden",
-    "true",
-  );
-  const tree = await page.locator("main").ariaSnapshot();
-  expect(tree).not.toContain("cat stack.json");
-  expect(tree).not.toContain("open lumina");
-});
-
-// WCAG 2.2.2: nada no hero se move sozinho para sempre; a aurora roda uma vez.
-test("a aurora roda uma vez e nenhuma animação do hero é infinita", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  const blobs = page.locator(".aurora-blob");
-  await expect(blobs).toHaveCount(2);
-  for (const blob of await blobs.all()) {
-    await expect(blob).toHaveCSS("animation-iteration-count", "1");
-  }
-  const infinite = await page
-    .locator("#hero-title")
-    .evaluate(
-      (title) =>
-        (
-          title.closest("section")?.getAnimations({ subtree: true }) ?? []
-        ).filter(
-          (animation) => animation.effect?.getTiming().iterations === Infinity,
-        ).length,
-    );
-  expect(infinite).toBe(0);
-});
 
 // Sem public/cv-gustavo-franca.pdf no repositório, o botão não pode aparecer
 // (o caso "com CV" fica no teste unit de hasCv: o e2e roda contra o build pronto).
@@ -147,23 +150,126 @@ test.describe("em 360 px", () => {
   }
 });
 
-// Movimento reduzido: o axe mede o contraste do estado final, sem a máscara da digitação.
-for (const colorScheme of ["dark", "light"] as const) {
-  for (const path of ["/", "/en/"]) {
-    test(`axe sem violações sérias em ${path} (${colorScheme})`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-      await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      const serious = violations.filter(
-        (v) => v.impact === "serious" || v.impact === "critical",
-      );
-      expect(
-        serious.map(
-          (v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`,
-        ),
-      ).toEqual([]);
-    });
-  }
+// Movimento reduzido: o axe mede o estado final. O site tem um tema só.
+for (const path of ["/", "/en/"]) {
+  test(`axe sem violações sérias em ${path}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter(
+      (v) => v.impact === "serious" || v.impact === "critical",
+    );
+    expect(
+      serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`),
+    ).toEqual([]);
+  });
+}
+
+// Topo: o nome gigante é desenho; o h1 diz o nome inteiro uma vez, e o texto visível
+// aparece sem JavaScript.
+for (const [path, name, first, second] of [
+  ["/", "Gustavo França", "Ver projetos", "Falar comigo"],
+  ["/en/", "Gustavo França", "View projects", "Get in touch"],
+] as const) {
+  test(`topo ${path}: um h1, dois botões e o nome visível`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    const hero = page.getByTestId("hero");
+    await expect(hero.getByRole("link", { name: first })).toBeVisible();
+    await expect(hero.getByRole("link", { name: second })).toBeVisible();
+    // Só o h1 carrega o nome na árvore de acessibilidade: as letras são aria-hidden.
+    const tree = await page.getByTestId("hero").ariaSnapshot();
+    expect(tree).toContain('heading "Gustavo França"');
+    expect(tree.match(/Gustavo(?! França)/g)).toBeNull();
+  });
+}
+
+test.describe("sem JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("o nome gigante já está desenhado, inteiro e dentro da tela", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const letters = page.locator("[data-hero-name] > span");
+    await expect(letters).toHaveCount(7);
+    await expect(letters.first()).toBeVisible();
+    const box = await page.locator("[data-hero-name]").boundingBox();
+    const first = await letters.first().boundingBox();
+    const last = await letters.last().boundingBox();
+    expect(first!.x).toBeGreaterThanOrEqual(0);
+    expect(last!.x + last!.width).toBeLessThanOrEqual(box!.x + box!.width);
+  });
+});
+
+// O nome cabe em qualquer largura, em qualquer posição do bloco, sem cortar o G.
+for (const width of [360, 768, 1280, 1920]) {
+  test(`o nome não estoura nem é cortado em ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const hero = page.getByTestId("hero");
+    const heroBox = (await hero.boundingBox())!;
+    const letters = page.locator("[data-hero-name] > span");
+    const first = (await letters.first().boundingBox())!;
+    const last = (await letters.last().boundingBox())!;
+    expect(first.x).toBeGreaterThanOrEqual(heroBox.x);
+    expect(last.x + last.width).toBeLessThanOrEqual(heroBox.x + heroBox.width);
+    // Altura do topo inteira: a letra de cima não passa do topo da caixa.
+    expect(first.y).toBeGreaterThanOrEqual(heroBox.y);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });
+}
+
+// "Como eu trabalho" e a frase-manifesto (rascunhos do about.json).
+for (const [path, title, manifestoTitle] of [
+  ["/", "Como eu trabalho", "Manifesto"],
+  ["/en/", "How I work", "Manifesto"],
+] as const) {
+  test(`home ${path}: Como eu trabalho tem quatro princípios`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: title });
+    await expect(
+      section.getByRole("heading", { level: 2, name: title }),
+    ).toBeVisible();
+    await expect(section.getByTestId("principle")).toHaveCount(4);
+  });
+
+  test(`home ${path}: o manifesto aparece uma vez para o leitor de tela`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: manifestoTitle });
+    await expect(
+      section.getByRole("heading", { level: 2, name: manifestoTitle }),
+    ).toHaveCount(1);
+    const phrase = section.getByTestId("manifesto");
+    // innerText sem tirar nada: a frase aparece uma única vez (cópia e Ctrl+F).
+    const text = (await phrase.innerText()).replace(/\s+/g, " ").trim();
+    const words = await phrase.locator(".manifesto-word").count();
+    expect(words).toBeGreaterThan(3);
+    expect(text.split(" ").length).toBe(words);
+  });
+}
+
+for (const path of ["/", "/en"]) {
+  test(`${path}: a faixa de números do Lumina mostra 3 itens`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const items = page.getByTestId("lumina-metric");
+    await expect(items).toHaveCount(3);
+    await expect(page.getByTestId("lumina-metrics").locator("dd")).toHaveCount(
+      3,
+    );
+    await expect(page.locator("main")).not.toContainText("TODO(gustavo)");
+  });
 }

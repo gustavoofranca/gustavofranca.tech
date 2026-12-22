@@ -16,10 +16,6 @@ describe("t", () => {
         : [prefix];
     expect(keys(en)).toEqual(keys(pt));
   });
-
-  it("o rótulo do tema continua casando com /tema/i no PT", () => {
-    expect(t("pt").theme.toggle).toMatch(/tema/i);
-  });
 });
 
 describe("formatMonth", () => {

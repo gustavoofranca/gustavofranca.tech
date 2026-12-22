@@ -14,13 +14,20 @@ const repos = links.repo ?? [];
 const repoName = (url: string) => url.split("/").filter(Boolean).at(-1) ?? url;
 
 const base =
-  "inline-flex min-h-10 items-center gap-2 rounded-(--radius-control) px-4 text-sm font-medium pressable";
-const primary = `${base} bg-fg text-bg hover:bg-accent`;
-const outline = `${base} border border-line text-fg hover:border-accent`;
+  "inline-flex min-h-12 items-center gap-2 px-5 text-base font-semibold pressable";
+const primary = `${base} bg-accent text-on-accent hover-fine:bg-accent-strong`;
+const outline = `${base} border-2 border-fg text-fg`;
 ---
 
-{(links.demo || repos.length > 0) && (
-  <ul aria-label={dict.projects.links} class="flex flex-wrap gap-3">
+{(links.app || links.demo || repos.length > 0) && (
+  <ul role="list" aria-label={dict.projects.links} class="flex flex-wrap gap-3">
+    {links.app && (
+      <li>
+        <a href={links.app} class={primary}>
+          {dict.projects.app}
+        </a>
+      </li>
+    )}
     {links.demo && (
       <li>
         <a href={links.demo} class={primary}>
@@ -33,7 +40,7 @@ const outline = `${base} border border-line text-fg hover:border-accent`;
         <a href={url} class={outline}>
           {dict.projects.code}
           {repos.length > 1 && (
-            <span translate="no" class="font-mono text-sm text-muted">
+            <span translate="no" class="text-sm font-normal text-muted">
               {repoName(url)}
             </span>
           )}

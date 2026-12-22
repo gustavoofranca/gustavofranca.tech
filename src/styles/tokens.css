@@ -1,121 +1,65 @@
-/* Única fonte de cores, fontes, raios e durações. Nenhum literal de cor fora deste arquivo. */
+/* Única fonte de cores, fontes e durações. Nenhum literal de cor fora deste arquivo
+   (e do espelho em src/lib/og.ts). O site tem um tema só: branco, letra preta, rubi. */
 
-/* Escuro é o padrão (cartão de visita). */
 :root {
-  color-scheme: dark;
-  --bg: #09090b;
-  --surface: #131316;
-  --fg: #fafafa;
-  --muted: #a1a1aa;
-  --faint: #8a8a96;
-  --line: #27272a;
-  --accent: #a78bfa;
-  --accent-strong: #7c3aed;
-  --accent-2: #67e8f9;
-  --live: #4ade80;
-  --code-string: #86efac;
-  /* Nível de conhecimento na stack (pontos no estilo dos botões de janela do macOS). */
-  --level-basic: #28c840;
-  --level-intermediate: #ff9f0a;
-  --level-advanced: #ff5f57;
-  /* Aurora e grade do hero: cor com alfa embutido, porque cada tema pede intensidade diferente. */
-  --aurora-1: rgb(124 58 237 / 0.45);
-  --aurora-2: rgb(6 182 212 / 0.3);
-  --grid-line: rgb(255 255 255 / 0.045);
-  --shadow-terminal: 0 24px 64px -24px rgb(0 0 0 / 0.9);
-  /* Luz que segue o cursor nos cartões de projeto: accent com alfa, fraca o bastante para
-     não mexer no contraste do texto por cima. */
-  --glow-accent: rgb(167 139 250 / 0.1);
-  /* Botões de janela do macOS no terminal do hero (hover). Decorativos (aria-hidden):
-     os mesmos tons nos dois temas, como no macOS. Não reaproveitam --level-*, que têm
-     outro significado e escurecem no tema claro. */
-  --window-close: #ff5f57;
-  --window-minimize: #febc2e;
-  --window-zoom: #28c840;
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #000000;
+  --muted: #55555c;
+  --line: #d9d9de;
+  --accent: #d00c50;
+  --accent-strong: #900c3e;
+  --on-accent: #ffffff;
+  --focus: var(--accent);
+
   --duration-fast: 150ms;
   --duration-base: 250ms;
-  /* Tempo por caractere digitado no terminal do hero e deriva única da aurora
-     (abaixo de 5 s: WCAG 2.2.2). */
-  --duration-type: 65ms;
-  --duration-aurora: 4.5s;
-  /* Um ciclo do pulso do selo "disponível" (3 ciclos e para: WCAG 2.2.2). */
-  --duration-pulse: 1.2s;
-  /* Desaceleração das chegadas (aurora, hover, luz). */
+  /* Desaceleração das chegadas (hover, luz). */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Claro: mesmos tokens, redefinidos. Ciano e verde escurecidos para manter contraste de texto (WCAG AA). */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --fg: #18181b;
-  --muted: #52525b;
-  --faint: #62626c;
-  --line: #e4e4e7;
-  --accent: #7c3aed;
-  --accent-strong: #6d28d9;
-  --accent-2: #0e7490;
-  --live: #15803d;
-  --code-string: #166534;
-  /* Tons do macOS escurecidos: os originais ficam abaixo de 3:1 no fundo claro (WCAG 1.4.11). */
-  --level-basic: #1f8a34;
-  --level-intermediate: #c26a00;
-  --level-advanced: #d63a31;
-  --aurora-1: rgb(139 92 246 / 0.22);
-  --aurora-2: rgb(6 182 212 / 0.16);
-  --grid-line: rgb(24 24 27 / 0.06);
-  --shadow-terminal: 0 24px 56px -28px rgb(24 24 27 / 0.28);
-  --glow-accent: rgb(124 58 237 / 0.06);
-}
+/* Blocos de cor própria: redefinem os tokens para tudo o que estiver dentro, então
+   texto, linha e foco já saem com o contraste certo.
+   Em @layer base de propósito: fora de camada, estas regras venceriam qualquer utilitário
+   posto no mesmo elemento (ex.: hover-fine:bg-accent-strong na faixa .on-accent). */
+@layer base {
+  .on-ink {
+    --bg: #000000;
+    --fg: #ffffff;
+    --muted: #b8b8c0;
+    --line: #3a3a40;
+    --focus: #ffffff;
+    background-color: var(--bg);
+    color: var(--fg);
+  }
 
-/* Manter em sincronia com o bloco :root[data-theme="light"] acima (CSS não deixa compartilhar). */
-/* Sem escolha salva e sem JS, o sistema decide. Com JS, o ThemeScript sempre define data-theme. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    color-scheme: light;
-    --bg: #fafafa;
-    --surface: #ffffff;
-    --fg: #18181b;
-    --muted: #52525b;
-    --faint: #62626c;
-    --line: #e4e4e7;
-    --accent: #7c3aed;
-    --accent-strong: #6d28d9;
-    --accent-2: #0e7490;
-    --live: #15803d;
-    --code-string: #166534;
-    --level-basic: #1f8a34;
-    --level-intermediate: #c26a00;
-    --level-advanced: #d63a31;
-    --aurora-1: rgb(139 92 246 / 0.22);
-    --aurora-2: rgb(6 182 212 / 0.16);
-    --grid-line: rgb(24 24 27 / 0.06);
-    --shadow-terminal: 0 24px 56px -28px rgb(24 24 27 / 0.28);
-    --glow-accent: rgb(124 58 237 / 0.06);
+  .on-accent {
+    --bg: var(--accent);
+    --fg: #ffffff;
+    --muted: #ffffff;
+    --line: rgb(255 255 255 / 0.4);
+    --focus: #ffffff;
+    background-color: var(--bg);
+    color: var(--fg);
   }
 }
 
-/* `inline` faz as utilitárias apontarem para as variáveis acima, que mudam com o tema. */
+/* `inline` faz as utilitárias apontarem para as variáveis acima, que mudam por bloco. */
 @theme inline {
   --color-bg: var(--bg);
-  --color-surface: var(--surface);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
-  --color-faint: var(--faint);
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
-  --color-accent-2: var(--accent-2);
-  --color-live: var(--live);
-  --color-code-string: var(--code-string);
-  --color-level-basic: var(--level-basic);
-  --color-level-intermediate: var(--level-intermediate);
-  --color-level-advanced: var(--level-advanced);
+  --color-on-accent: var(--on-accent);
   --font-sans:
-    "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
+    "Archivo Variable", "Archivo Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-code:
     "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --radius-card: 0.75rem;
-  --radius-control: 0.5rem;
+  /* Letras do nome (só GustavoFranç, eixo de largura aberto); o resto cai na Archivo. */
+  --font-name:
+    "Archivo Nome", "Archivo Variable", "Archivo Fallback", sans-serif;
+  --radius-card: 0;
+  --radius-control: 0;
 }

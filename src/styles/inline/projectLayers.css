@@ -19,29 +19,30 @@
   display: flex;
   align-items: end;
   padding: 0.5rem 0.875rem;
-  border: 1px solid var(--c);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--fg) 4%, var(--surface));
+  border: 2px solid var(--c);
+  background: color-mix(in srgb, var(--fg) 6%, var(--bg));
   color: var(--fg);
-  font: 500 15px var(--font-mono);
+  font: 700 16px var(--font-sans);
   transform: translateZ(calc(var(--n) * var(--gap)));
 }
 .layers-plate:nth-child(1) {
   --n: 1.5;
   --c: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .layers-plate:nth-child(2) {
   --n: 0.5;
 }
 .layers-plate:nth-child(3) {
   --n: -0.5;
-  --c: var(--accent-2);
+  --c: var(--accent);
 }
 .layers-plate:nth-child(4) {
   --n: -1.5;
 }
 .layers-plate:nth-child(2n) {
-  --c: var(--faint);
+  --c: var(--muted);
 }
 @media (min-width: 48rem) {
   .layers-scene {
@@ -53,7 +54,7 @@
   }
   .layers-plate {
     --gap: 5rem;
-    font-size: 17px;
+    font-size: 19px;
   }
 }
 @supports (animation-timeline: view()) {

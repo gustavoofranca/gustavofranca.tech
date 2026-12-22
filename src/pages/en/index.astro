@@ -1,9 +1,12 @@
 ---
 import ContactCta from "@/components/home/ContactCta.astro";
-import FeaturedProjects from "@/components/home/FeaturedProjects.astro";
+import ProjectCarousel from "@/components/home/ProjectCarousel.astro";
 import Hero from "@/components/home/Hero.astro";
+import HowIWork from "@/components/home/HowIWork.astro";
+import Manifesto from "@/components/home/Manifesto.astro";
 import MiniTimeline from "@/components/home/MiniTimeline.astro";
 import ProjectLayers from "@/components/home/ProjectLayers.astro";
+import ReadingProgress from "@/components/projects/ReadingProgress.astro";
 import StackSection from "@/components/stack/StackSection.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { t } from "@/lib/i18n";
@@ -19,11 +22,15 @@ const dict = t(locale);
   description={dict.meta.homeDescription}
   path="/en/"
   jsonLd={[personJsonLd(locale)]}
+  preloadFonts
 >
+  <ReadingProgress />
   <Hero locale={locale} />
-  <FeaturedProjects locale={locale} />
+  <ProjectCarousel locale={locale} />
   <ProjectLayers locale={locale} />
+  <HowIWork locale={locale} />
   <StackSection locale={locale} variant="home" />
   <MiniTimeline locale={locale} />
+  <Manifesto locale={locale} />
   <ContactCta locale={locale} />
 </BaseLayout>

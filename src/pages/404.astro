@@ -1,4 +1,5 @@
 ---
+import SectionTitle from "@/components/home/SectionTitle.astro";
 import Shell from "@/components/Shell.astro";
 import { LOCALES } from "@/i18n/locales";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -10,7 +11,7 @@ import notFoundLocale from "@/scripts/inline/notFoundLocale.js?raw";
 // Os dois idiomas vão no HTML (inglês oculto) e o script do fim do <body> deixa só o certo.
 const dict = t("pt");
 const linkClass =
-  "inline-flex min-h-10 items-center rounded-(--radius-control) text-accent underline underline-offset-4 hover:text-fg";
+  "inline-flex min-h-12 items-center font-semibold underline decoration-2 underline-offset-4 hover-fine:text-accent";
 ---
 
 <BaseLayout
@@ -27,26 +28,30 @@ const linkClass =
       <div
         data-locale={locale}
         lang={locale === "pt" ? "pt-BR" : "en"}
+        data-title={text.notFound.title}
         hidden={locale !== "pt"}
         class="flex flex-1 flex-col"
       >
         <Shell locale={locale} path="/404" palette={false}>
-          <section class="mx-auto w-full max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
-            <h1 class="text-4xl font-semibold">{text.notFound.title}</h1>
-            <div class="mt-6 rounded-(--radius-card) border border-line bg-surface p-4 font-mono text-sm break-words text-muted">
-              <span class="text-accent" aria-hidden="true">
-                ${" "}
-              </span>
-              <span lang="en">{text.notFound.command}</span>
-              {": "}
-              <span data-path />
-            </div>
-            <p class="mt-6 max-w-prose text-lg text-muted">
+          <section class="page-x pt-[clamp(3rem,7vw,6rem)] pb-[clamp(4rem,9vw,8rem)]">
+            <SectionTitle
+              id={`not-found-${locale}`}
+              as="h1"
+              label={text.notFound.title}
+            />
+            <p
+              class="mt-6 text-xl font-semibold break-words empty:hidden"
+              data-path
+            />
+            <p class="mt-4 max-w-prose text-xl text-muted">
               {text.notFound.description}
             </p>
-            <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-1">
+            <ul role="list" class="mt-8 flex flex-wrap gap-x-8 gap-y-2">
               <li>
-                <a href={routePath("home", locale)} class={linkClass}>
+                <a
+                  href={routePath("home", locale)}
+                  class="pressable inline-flex min-h-12 items-center border-2 border-accent bg-accent px-5 font-semibold text-on-accent hover-fine:border-accent-strong hover-fine:bg-accent-strong"
+                >
                   {text.notFound.backHome}
                 </a>
               </li>

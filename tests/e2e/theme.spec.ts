@@ -1,55 +1,43 @@
 import { expect, test } from "@playwright/test";
 
-const html = (page: import("@playwright/test").Page) => page.locator("html");
-
-test.describe("sistema escuro", () => {
-  test.use({ colorScheme: "dark" });
-
-  test("tema persiste e não pisca", async ({ page }) => {
+// O site tem um tema só: branco. O sistema escuro não muda nada.
+for (const colorScheme of ["dark", "light"] as const) {
+  test(`fundo branco com o sistema em ${colorScheme}`, async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme });
+    const page = await context.newPage();
     await page.goto("/");
-    await expect(html(page)).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("button", { name: /tema/i }).click();
-    await page.reload();
-    await expect(html(page)).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(255, 255, 255)",
+    );
+    await expect(page.locator("html")).toHaveAttribute("data-js", "");
+    const attrs = await page
+      .locator("html")
+      .evaluate((el) => el.getAttributeNames());
+    expect(attrs.filter((name) => /theme/.test(name))).toEqual([]);
+    await context.close();
   });
+}
 
-  test("valor salvo inválido cai no sistema (escuro)", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("gf-theme", "banana"));
-    await page.goto("/");
-    await expect(html(page)).toHaveAttribute("data-theme", "dark");
-  });
+test("apaga o tema salvo em visita antiga", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("gf-theme", "dark"));
+  await page.goto("/");
+  expect(
+    await page.evaluate(() => localStorage.getItem("gf-theme")),
+  ).toBeNull();
 });
 
-test.describe("sistema claro", () => {
-  test.use({ colorScheme: "light" });
-
-  test("sem valor salvo segue o sistema", async ({ page }) => {
-    await page.goto("/");
-    await expect(html(page)).toHaveAttribute("data-theme", "light");
-  });
-
-  test("valor salvo inválido cai no sistema (claro)", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("gf-theme", "banana"));
-    await page.goto("/");
-    await expect(html(page)).toHaveAttribute("data-theme", "light");
-  });
-
-  test("storage bloqueado segue o sistema e não gera erro", async ({
-    page,
-  }) => {
-    const errors: Error[] = [];
-    page.on("pageerror", (error) => errors.push(error));
-    await page.addInitScript(() => {
-      Object.defineProperty(window, "localStorage", {
-        get() {
-          throw new Error("blocked");
-        },
-      });
+test("storage bloqueado não gera erro", async ({ page }) => {
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("blocked");
+      },
     });
-    await page.goto("/");
-    await expect(html(page)).toHaveAttribute("data-theme", "light");
-    await page.getByRole("button", { name: /tema/i }).click();
-    await expect(html(page)).toHaveAttribute("data-theme", "dark");
-    expect(errors).toEqual([]);
   });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-js", "");
+  expect(errors).toEqual([]);
 });

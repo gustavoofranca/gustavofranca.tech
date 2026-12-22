@@ -1,0 +1,16 @@
+---
+import jsFlag from "@/scripts/inline/js.js?raw";
+
+// Marca o <html> com data-js antes da primeira pintura: quem depende de JavaScript
+// (botão ⌘K, filtro, copiar e-mail) fica escondido sem ele, via
+// `[html:not([data-js])_&]:hidden`. Também apaga o `gf-theme` que visitas antigas
+// deixaram no navegador (o site não tem mais tema). src/scripts/inline/js.js é inline,
+// sem imports, e quase não tem comentário porque cada byte vai para toda página.
+//
+// Primeira coisa do <body> (BaseLayout), não do <head>: o Astro põe a <meta> da CSP no
+// fim do <head>, e uma CSP em <meta> só vale para o que vem depois dela. Ainda roda
+// antes de qualquer conteúdo ser pintado.
+---
+
+{/* set:html devolve o texto sem mudar um byte: o hash da CSP (astro.config.mjs) bate. */}
+<script is:inline set:html={jsFlag} />

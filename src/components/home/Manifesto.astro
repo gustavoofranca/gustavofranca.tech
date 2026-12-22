@@ -1,0 +1,77 @@
+---
+import { getManifesto } from "@/lib/content";
+import { t, type Locale } from "@/lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const words = (await getManifesto(locale)).split(/\s+/).filter(Boolean);
+---
+
+{/* Vazio enquanto a frase for rascunho (PUBLIC_HIDE_DRAFTS). */}
+{words.length > 0 && (
+  <section aria-labelledby="manifesto-title" class="section-y page-x">
+    <h2 id="manifesto-title" class="sr-only">
+      {dict.sections.manifesto}
+    </h2>
+    {/* O <p> traz o texto uma vez só (innerText, cópia e busca). A camada rubi de cada
+      palavra é um ::after com o texto vindo de data-word e alternativa vazia, então
+      não entra no texto da página nem no leitor de tela. */}
+    <p
+      data-testid="manifesto"
+      class="manifesto max-w-[18ch] text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance"
+    >
+      {words.map((word, i) => (
+        <Fragment>
+          {i > 0 && " "}
+          <span class="manifesto-word" data-word={word}>
+            {word}
+          </span>
+        </Fragment>
+      ))}
+    </p>
+  </section>
+)}
+
+<style>
+  .manifesto-word {
+    position: relative;
+    display: inline-block;
+  }
+  /* Camada rubi sobre a palavra, só com opacity (estilo.md não deixa animar color).
+     Sem suporte ou com movimento reduzido: a frase fica inteira em --fg e a camada
+     não existe. Cada palavra tem a própria view(): o mesmo nome em cada span, e o filho
+     enxerga o do ancestral mais próximo. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .manifesto-word {
+        view-timeline-name: --manifesto-word;
+        view-timeline-axis: block;
+        color: var(--muted);
+      }
+      .manifesto-word::after {
+        /* A 2ª declaração dá texto alternativo vazio; a 1ª é o fallback. */
+        content: attr(data-word);
+        content: attr(data-word) / "";
+        position: absolute;
+        inset: 0;
+        color: var(--accent);
+        opacity: 0;
+        animation-name: manifesto-light;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --manifesto-word;
+        animation-range: entry 100% cover 45%;
+      }
+    }
+  }
+
+  @keyframes manifesto-light {
+    to {
+      opacity: 1;
+    }
+  }
+</style>

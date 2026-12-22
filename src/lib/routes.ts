@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/locales";
 
 export type RouteKey =
-  "home" | "projects" | "project" | "about" | "contact" | "privacy";
+  "home" | "projects" | "project" | "about" | "now" | "contact" | "privacy";
 
 export type RouteMatch = { key: RouteKey; locale: Locale; slug?: string };
 
@@ -12,6 +12,7 @@ const SEGMENTS: Record<Locale, Record<Exclude<RouteKey, "home">, string>> = {
     projects: "projetos",
     project: "projetos",
     about: "sobre",
+    now: "agora",
     contact: "contato",
     privacy: "privacidade",
   },
@@ -19,13 +20,14 @@ const SEGMENTS: Record<Locale, Record<Exclude<RouteKey, "home">, string>> = {
     projects: "projects",
     project: "projects",
     about: "about",
+    now: "now",
     contact: "contact",
     privacy: "privacy",
   },
 };
 
 // Rotas sem slug, usadas para o caminho inverso (segmento → chave).
-const STATIC_KEYS = ["projects", "about", "contact", "privacy"] as const;
+const STATIC_KEYS = ["projects", "about", "now", "contact", "privacy"] as const;
 
 export function routePath(
   key: RouteKey,

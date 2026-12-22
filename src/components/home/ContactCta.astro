@@ -1,4 +1,5 @@
 ---
+import SectionTitle from "@/components/home/SectionTitle.astro";
 import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -11,27 +12,38 @@ const { locale } = Astro.props;
 const dict = t(locale);
 ---
 
+{/* Bloco rubi de ponta a ponta. Dentro de .on-accent só valem os tokens novos (fg,
+    muted, on-accent...): o branco do botão vem de on-accent. */}
 <section
   aria-labelledby="contact-title"
-  class="mx-auto w-full max-w-5xl px-4 pb-20 sm:px-6 md:pb-28"
+  class="on-accent overflow-hidden pt-[clamp(4rem,9vw,8rem)]"
 >
-  <h2 id="contact-title" class="text-4xl font-semibold tracking-tight">
-    {dict.contact.title}
-  </h2>
-  <p class="mt-3 max-w-prose text-lg text-muted">{dict.home.contactText}</p>
-  <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-    <a
-      href={routePath("contact", locale)}
-      class="inline-flex min-h-10 items-center rounded-(--radius-control) bg-fg px-4 text-sm font-medium text-bg pressable hover:bg-muted"
-    >
-      {dict.hero.talkToMe}
-    </a>
-    <a
-      href={`mailto:${CONTACT_EMAIL}`}
-      translate="no"
-      class="inline-flex min-h-10 items-center rounded-(--radius-control) font-mono text-sm text-muted underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg hover:underline"
-    >
-      {CONTACT_EMAIL}
-    </a>
+  <div class="page-x">
+    <SectionTitle id="contact-title" label={dict.contact.title} />
+    <p class="mt-5 max-w-prose text-xl">{dict.home.contactText}</p>
+    <div class="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
+      <a
+        href={routePath("contact", locale)}
+        class="pressable inline-flex min-h-12 items-center border-2 border-on-accent bg-on-accent px-5 font-semibold text-accent hover-fine:bg-accent-strong hover-fine:text-on-accent"
+      >
+        {dict.hero.talkToMe}
+      </a>
+      <a
+        href={`mailto:${CONTACT_EMAIL}`}
+        translate="no"
+        class="inline-flex min-h-12 items-center font-semibold underline decoration-2 underline-offset-4 hover-fine:decoration-4"
+      >
+        {CONTACT_EMAIL}
+      </a>
+    </div>
+  </div>
+  {/* Desenho: a palavra não entra na árvore de acessibilidade. As letras de "França"
+      já estão na fonte do nome, que a home baixa de qualquer jeito. */}
+  <div
+    aria-hidden="true"
+    translate="no"
+    class="mt-[clamp(1.5rem,4vw,3rem)] px-[clamp(0.5rem,1.7vw,1.6rem)] pb-[0.3em] font-name text-[min(27vw,32rem)] leading-[0.82] font-extrabold whitespace-nowrap select-none"
+  >
+    França
   </div>
 </section>

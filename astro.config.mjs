@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { readdirSync, readFileSync } from "node:fs";
 import { cspHash } from "./src/lib/csp.ts";
+import { parseFlags } from "./src/lib/flags.ts";
 
 // Hash de cada script/estilo is:inline do site. Eles vivem em arquivos próprios e entram
 // na página com set:html (texto idêntico), então o hash sai do arquivo, num lugar só.
@@ -20,6 +21,12 @@ async function inlineHashes(dir) {
     ),
   );
 }
+
+// Com PUBLIC_HIDE_DRAFTS, a página Agora (se ainda for rascunho) sai do sitemap.
+const about = JSON.parse(
+  readFileSync(new URL("./src/content/about.json", import.meta.url), "utf8"),
+);
+const hideNow = parseFlags(process.env).hideDrafts && Boolean(about.now.todo);
 
 // client:afterload (src/directives/afterLoad.ts): hidrata depois do load. Integração
 // local só para registrar a diretiva; não há pacote para isso.
@@ -95,6 +102,7 @@ export default defineConfig({
     react(),
     mdx(),
     sitemap({
+      filter: (page) => !(hideNow && /\/(agora|en\/now)\/?$/.test(page)),
       // Mesma regra de barra final do canonical (src/lib/seo.ts, canonicalPath): só as
       // duas homes terminam em "/". O @astrojs/sitemap emitiria "/sobre/" (formato diretório).
       serialize(item) {
@@ -108,5 +116,11 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Fonte nunca vira data: URI no CSS (a CSP não libera data: em font-src) e o
+      // arquivo do nome (3,4 KB) fica abaixo do limite padrão de 4 KB, que o embutiria.
+      assetsInlineLimit: (file) =>
+        file.endsWith(".woff2") ? false : undefined,
+    },
   },
 });

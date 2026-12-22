@@ -1,5 +1,5 @@
 ---
-import LevelDot from "@/components/stack/LevelDot.astro";
+import LevelBars from "@/components/stack/LevelBars.astro";
 import TechIcon from "@/components/stack/TechIcon.astro";
 import type { Locale } from "@/lib/i18n";
 import type { StackLevel } from "@/lib/stack";
@@ -23,18 +23,17 @@ interface Props {
 const { name, icon, level, locale, brand, withIcon, title } = Astro.props;
 ---
 
-{/* O ponto aparece antes do nome (order-first), mas no DOM vem depois: o leitor de
-    tela lê "React, nível: avançado". As maiúsculas são só do CSS; o texto fica com a
-    grafia original para o leitor de tela. */}
+{/* Nome e barras, sem moldura. No DOM o nome vem antes das barras e do texto de nível:
+    o leitor de tela lê "React (nível: avançado)". */}
 <li data-testid="stack-item" class="flex">
   <span
     title={title}
-    class="inline-flex min-h-8 items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs font-medium tracking-wide text-fg uppercase transition-colors duration-(--duration-fast) hover-fine:border-accent"
+    class="inline-flex min-h-10 items-center gap-2.5 font-semibold"
   >
     {withIcon && <TechIcon slug={icon} />}
     <span data-testid="stack-name" translate={brand ? "no" : undefined}>
       {name}
     </span>
-    <LevelDot level={level} locale={locale} class="order-first" />
+    <LevelBars level={level} locale={locale} />
   </span>
 </li>

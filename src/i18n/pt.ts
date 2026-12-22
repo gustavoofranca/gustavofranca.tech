@@ -11,6 +11,12 @@ const pt = {
       "Projetos de Gustavo França com estudo de caso: contexto, arquitetura, desafios e resultado.",
     aboutDescription:
       "Quem é Gustavo França: formação, trajetória, idiomas e a stack que usa, com os projetos que provam cada tecnologia.",
+    nowDescription:
+      "O que Gustavo França está estudando, construindo e lendo neste momento.",
+    contactDescriptionNoForm:
+      "Fale com Gustavo França, desenvolvedor full-stack: e-mail e GitHub.",
+    privacyDescriptionNoForm:
+      "Como o site de Gustavo França trata os seus dados: não há formulário, e o site não grava cookies.",
     contactDescription:
       "Fale com Gustavo França, desenvolvedor full-stack: formulário de contato, e-mail e GitHub.",
     privacyDescription:
@@ -29,9 +35,6 @@ const pt = {
     about: "Sobre",
     contact: "Contato",
   },
-  theme: {
-    toggle: "Alternar tema",
-  },
   language: {
     switchLabel: "Mudar idioma",
     pt: "Português",
@@ -39,17 +42,11 @@ const pt = {
   },
   hero: {
     available: "disponível para oportunidades",
-    // \u2011 é hífen inseparável: a linha não quebra em "full-/stack".
-    role: "Desenvolvedor full\u2011stack: web, APIs e mobile.",
+    // "full-stack" não quebra no hífen: o Hero o embrulha em nowrap.
+    role: "Desenvolvedor full-stack: web, APIs e mobile.",
     seeProjects: "Ver projetos",
     downloadCv: "Baixar CV",
     talkToMe: "Falar comigo",
-  },
-  // Saída de terminal: igual nos dois idiomas, decorativa (aria-hidden).
-  terminal: {
-    title: "gustavo@franca: ~",
-    firstCommand: "cat stack.json",
-    secondCommand: "open lumina --live",
   },
   home: {
     allProjects: "Todos os projetos",
@@ -65,23 +62,32 @@ const pt = {
       caseStudy: "Ver o estudo de caso do Lumina",
     },
   },
+  carousel: {
+    title: "Projetos",
+    viewProject: "Ver projeto",
+    viewAll: "Ver todos os projetos",
+    skip: "Pular projetos",
+    previous: "Projeto anterior",
+    next: "Próximo projeto",
+    // {n} e {total} são trocados no navegador.
+    counter: "{n} de {total}",
+  },
   sections: {
-    featuredProjects: "// projetos em destaque",
-    insideLumina: "// por dentro do Lumina",
-    stack: "// stack",
-    timeline: "// trajetória",
-    contact: "// contato",
-    allProjects: "// projetos",
-    academicArchive: "// arquivo acadêmico",
-    languages: "// idiomas",
-    links: "// links diretos",
-    courses: "// cursos",
+    howIWork: "Como eu trabalho",
+    manifesto: "Manifesto",
+    insideLumina: "Por dentro do Lumina",
+    timeline: "Trajetória",
+    allProjects: "Projetos",
+    academicArchive: "Arquivo acadêmico",
+    languages: "Idiomas",
+    links: "Links diretos",
+    courses: "Cursos",
   },
   stack: {
-    // Título da seção de stack (home e Sobre), abaixo do rótulo "// stack".
+    // Título da seção de stack (home e Sobre).
     title: "Com o que eu trabalho",
     usedIn: "usado em",
-    // Nível de conhecimento: o ponto colorido tem este texto oculto ao lado, e a
+    // Nível de conhecimento: a barra de nível tem este texto oculto ao lado, e a
     // legenda mostra os três (cor não pode ser o único meio, WCAG 1.4.1).
     levelLegend: "Legenda dos níveis de conhecimento",
     // {level} é trocado pelo nome do nível. Entre parênteses: o leitor de tela lê
@@ -92,6 +98,18 @@ const pt = {
       intermediate: "intermediário",
       advanced: "avançado",
     },
+  },
+  now: {
+    soon: "Em breve.",
+    title: "Agora",
+    updated: "Atualizado em",
+    studying: "Estudando",
+    building: "Construindo",
+    reading: "Lendo",
+  },
+  lumina: {
+    // aria-label da faixa de números do bloco "Por dentro do Lumina".
+    metricsTitle: "Números do Lumina",
   },
   about: {
     title: "Sobre mim",
@@ -127,7 +145,9 @@ const pt = {
     diagramScroll: "Diagrama de arquitetura, role para os lados",
     stackList: "Tecnologias usadas",
     viewCaseStudy: "Ver estudo de caso",
+    nextProject: "Próximo projeto",
     demo: "Demo",
+    app: "Acessar o app",
     code: "Código",
     live: "no ar",
     inTeam: "em equipe",
@@ -136,6 +156,7 @@ const pt = {
   },
   contact: {
     title: "Vamos conversar",
+    introNoForm: "Me escreva por e-mail.",
     intro: "Escreva e eu respondo por e-mail.",
     form: {
       label: "Formulário de contato",
@@ -202,7 +223,28 @@ const pt = {
       {
         heading: "Cookies",
         paragraphs: [
-          "Este site não grava cookies. A sua escolha de tema (claro ou escuro) fica guardada só no seu navegador, e some quando você limpa os dados do site. O Turnstile, do Cloudflare, é um serviço de terceiro que carrega só na página de contato e segue a política de privacidade dele.",
+          "Este site não grava cookies e não guarda nada no seu navegador. O Turnstile, do Cloudflare, é um serviço de terceiro que carrega só na página de contato e segue a política de privacidade dele.",
+        ],
+      },
+      {
+        heading: "Seus direitos",
+        paragraphs: [
+          "Pela LGPD, você pode pedir uma cópia ou a exclusão de uma mensagem que me enviou. Escreva para {email}.",
+        ],
+      },
+    ],
+    // Site sem formulário (PUBLIC_CONTACT_FORM=false).
+    noFormSections: [
+      {
+        heading: "Contato por e-mail",
+        paragraphs: [
+          "Este site não tem formulário. Se você me escrever para {email}, a mensagem fica na minha caixa de entrada, como qualquer e-mail, e uso o seu endereço só para responder.",
+        ],
+      },
+      {
+        heading: "Cookies",
+        paragraphs: [
+          "Este site não grava cookies e não guarda nada no seu navegador.",
         ],
       },
       {
@@ -215,8 +257,7 @@ const pt = {
     turnstilePolicy: "Política de privacidade do Cloudflare Turnstile",
   },
   notFound: {
-    title: "404",
-    command: "command not found",
+    title: "Página não encontrada",
     description: "Essa página não existe ou mudou de lugar.",
     backHome: "Voltar ao início",
   },
@@ -235,13 +276,13 @@ const pt = {
       actions: "Ações",
     },
     actions: {
-      toggleTheme: "Alternar tema",
       switchLanguage: "Mudar para English",
       copyEmail: "Copiar e-mail",
       hireMe: "Contratar o Gustavo",
     },
   },
   footer: {
+    now: "Agora",
     rights: "Todos os direitos reservados.",
     privacy: "Privacidade",
     builtWith: "Feito com Astro e React.",

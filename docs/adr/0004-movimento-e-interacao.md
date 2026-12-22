@@ -1,7 +1,7 @@
 # 0004. Movimento e interação: CSS nativo, um script de 0,5 KB e cada efeito com o seu desligamento
 
 - **Data:** 2026-10-31
-- **Status:** aceita
+- **Status:** aceita. **Substituída em parte pelo ADR 0007 (visual branco):** saíram a aurora, o terminal, o pulso do selo, a luz do cartão e o tema escuro; ficam o sublinhado do menu, a barra de leitura, a linha do tempo, as camadas do Lumina, a transição entre páginas e o desligamento de cada efeito. Veja `DESIGN.md` › Movimento para a lista atual.
 
 ## Contexto
 
@@ -22,6 +22,9 @@ As restrições que pesam:
   - transição entre páginas: `@view-transition { navigation: auto }` (cross-document, sem JS), também dentro de `no-preference`;
   - hover: `@media (hover: hover) and (pointer: fine)` (variante `hover-fine:` no Tailwind), com par em `:focus-visible` ou `:has(a:focus-visible)` onde o hover indica estado.
 - **Luz do cartão:** um `<script>` empacotado pelo Astro (`src/scripts/cardLight.ts`, ~0,5 KB gzip; a conta da posição é pura, em `src/lib/cardLight.ts`, com teste) e o CSS em `src/styles/cardLight.css`, importado pelo `ProjectCard` e embutido no HTML. Um ouvinte `pointermove` delegado e passivo, só para `pointerType === "mouse"`, no máximo uma escrita por quadro (`requestAnimationFrame`), e a posição vai em `--light-x`/`--light-y` com `element.style.setProperty`, que a CSP permite (ela barra `setAttribute("style")` e `style.cssText`). Custo por quadro, enquanto o mouse anda sobre um cartão: recálculo de estilo do cartão (as variáveis herdam para os filhos); o círculo de luz anda com `transform` e ganha camada própria com `will-change: transform` só durante o hover, então o deslocamento dele é composição; a borda acesa (gradiente na posição do cursor, com máscara) repinta a área do cartão a cada quadro. Não liga com toque nem com movimento reduzido: aí a luz fica parada no topo, que é também o estado de foco do teclado. Quando a luz termina de apagar (`transitionend`) ou o cartão recebe foco sem o mouse em cima, a posição é apagada e a luz volta ao topo; apagar já na saída do mouse faria a luz pular durante o esmaecimento.
+
+  > **Removida no visual branco** (Tarefa 6): o cartão virou a linha de projeto (`ProjectRow`), sem luz que segue o cursor; `cardLight.ts`, `cardLight.css` e o teste saíram. Resta o zoom da capa no hover/foco. O texto acima é histórico.
+
 - **Borda acesa só com máscara:** o anel fica dentro de `@supports (mask-composite: exclude) or (-webkit-mask-composite: xor)`, com `-webkit-mask` antes da propriedade padrão. Sem máscara, o `::after` seria um gradiente accent opaco por cima do texto do cartão; sem o `@supports`, ele simplesmente não existe.
 - **Cursor do terminal no hover:** o bloco do cursor é um `::before`, e o piscar do hover anima só ele. A opacidade do pai (entrada e piscadas da sequência) multiplica, então passar o mouse durante a digitação não mostra o cursor antes da hora em nenhum motor, e a sequência não é tocada.
 - **Nada que se repete sozinho:** pulso do selo 3 × 1,2 s; o cursor do terminal pisca uma vez no fim da sequência automática (que acaba em ~4,3 s: digitação até ~3,3 s e uma piscada de 1 s; com 4 piscadas ela passava de 5 s, contra o WCAG 2.2.2) e mais 4 vezes por hover (disparado pelo usuário).
@@ -49,6 +52,14 @@ As restrições que pesam:
 - Componente com CSS próprio na home: cuidar do limite de 4 KB por folha embutida (ver o tamanho do `<style>` no `dist`).
 - O cabeçalho tem `view-transition-name: site-header`. Só um elemento visível por página pode ter esse nome; a 404, que tem dois cabeçalhos, esconde um com `hidden` (não é capturado).
 - Se o Lightning CSS passar a emitir o atalho certo (com `animation-timeline` só como reset), as propriedades longas continuam válidas; nada a mudar.
+
+## Atualização (2026-12-21)
+
+- A barra de leitura também aparece na home (mesmo componente, só CSS, `scroll(root)`).
+- O nome do topo da home sai preso à rolagem (`hero-exit` em `heroName.css`: `.hero-stage` sobe, encolhe e esmaece com `view()` do `.hero`, só `transform` e `opacity`). Como os outros efeitos de scroll, não existe no Firefox estável nem com movimento reduzido: lá o topo fica parado.
+- A barra some com o carrossel preso por `timeline-scope: --work-pinned` no `html` (em `ReadingProgress.astro`) mais o `view-timeline` da seção em `carousel.css`. Se o seletor do modo preso mudar, a barra deixa de sumir sem erro; sem `timeline-scope`, ela só não some.
+- Frase-manifesto: `::after` com `content: attr(data-word) / ""` (alternativa vazia), para a camada rubi não duplicar o texto para leitor de tela nem busca.
+- Foco na lista de `/projetos`: com mouse fino sobre um cartão, ou o link dele em foco por teclado, os outros `li` vão a `opacity` 0,45 (`:has()`, só CSS, sem movimento reduzido). Item escondido pelo filtro não conta.
 
 ## Referências
 

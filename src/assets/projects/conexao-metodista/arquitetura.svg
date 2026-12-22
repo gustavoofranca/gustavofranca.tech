@@ -3,20 +3,20 @@
   <desc id="descricao">O navegador carrega o front-end em React, instalável como PWA, que conversa com o Supabase. As regras de acesso ficam no próprio banco.</desc>
   <defs>
     <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill="#a1a1aa"/>
+      <path d="M0 0 L10 5 L0 10 z" fill="#000000"/>
     </marker>
   </defs>
-  <rect width="960" height="420" rx="16" fill="#09090b"/>
-  <rect x="30" y="165" width="170" height="80" rx="10" fill="#131316" stroke="#a1a1aa" stroke-width="1.5"/>
-  <text x="115" y="201" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#fafafa" text-anchor="middle">Browser</text>
-  <text x="115" y="223" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12.5" fill="#a1a1aa" text-anchor="middle">PWA</text>
-  <rect x="280" y="155" width="220" height="100" rx="10" fill="#131316" stroke="#a78bfa" stroke-width="1.5"/>
-  <text x="390" y="191" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#fafafa" text-anchor="middle">Front-end</text>
-  <text x="390" y="213" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12.5" fill="#a1a1aa" text-anchor="middle">React · Vite</text>
-  <text x="390" y="235" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12.5" fill="#a1a1aa" text-anchor="middle">Tailwind · Leaflet</text>
-  <rect x="620" y="160" width="220" height="90" rx="10" fill="#131316" stroke="#67e8f9" stroke-width="1.5"/>
-  <text x="730" y="201" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#fafafa" text-anchor="middle">Supabase</text>
-  <text x="730" y="223" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12.5" fill="#a1a1aa" text-anchor="middle">PostgreSQL · Auth · RLS</text>
-  <path d="M200 205 L278 205" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#seta)"/>
-  <path d="M500 205 L618 205" stroke="#a1a1aa" stroke-width="1.5" fill="none" marker-end="url(#seta)"/>
+  <rect width="960" height="420" fill="#ffffff"/>
+  <rect x="30" y="165" width="170" height="80" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  <text x="115" y="201" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">Browser</text>
+  <text x="115" y="223" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">PWA</text>
+  <rect x="280" y="155" width="220" height="100" fill="#ffffff" stroke="#d00c50" stroke-width="3"/>
+  <text x="390" y="191" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">Front-end</text>
+  <text x="390" y="213" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">React · Vite</text>
+  <text x="390" y="235" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">Tailwind · Leaflet</text>
+  <rect x="620" y="160" width="220" height="90" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  <text x="730" y="201" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">Supabase</text>
+  <text x="730" y="223" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">PostgreSQL · Auth · RLS</text>
+  <path d="M200 205 L278 205" stroke="#000000" stroke-width="1.5" fill="none" marker-end="url(#seta)"/>
+  <path d="M500 205 L618 205" stroke="#000000" stroke-width="1.5" fill="none" marker-end="url(#seta)"/>
 </svg>

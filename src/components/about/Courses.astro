@@ -12,11 +12,13 @@ const dict = t(locale);
 const { courses } = await getAbout();
 ---
 
-<section aria-labelledby="courses-title" class="pb-16 md:pb-24">
+<section aria-labelledby="courses-title">
   <SectionTitle id="courses-title" label={dict.sections.courses} />
-  <ul class="mt-4 flex flex-col gap-2">
+  <ul role="list" class="mt-8 border-t border-line md:mt-10">
     {courses.map((course) => (
-      <li class="border-b border-line pb-2 text-base">{course[locale]}</li>
+      <li class="border-b border-line py-4 text-lg font-semibold">
+        {course[locale]}
+      </li>
     ))}
   </ul>
 </section>

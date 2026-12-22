@@ -15,12 +15,12 @@ const dict = t(locale);
 <div
   role="group"
   aria-label={dict.language.switchLabel}
-  class="inline-flex items-center font-mono text-sm"
+  class="inline-flex items-center text-sm"
 >
   {LOCALES.map((code, index) => (
     <>
       {index > 0 && (
-        <span aria-hidden="true" class="text-faint">
+        <span aria-hidden="true" class="text-muted">
           /
         </span>
       )}

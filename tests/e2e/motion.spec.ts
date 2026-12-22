@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { drawsBySoftware } from "./helpers/renderer";
 
 // Movimento e interação (docs/adr/0004-movimento-e-interacao.md). O reset global de
-// movimento reduzido não alcança scroll-driven, view transitions nem a luz movida por
-// JS: cada efeito precisa desligar sozinho, e é isso que este arquivo confere.
+// movimento reduzido não alcança scroll-driven nem view transitions:
+// cada efeito precisa desligar sozinho, e é isso que este arquivo confere.
 
 const PAGES = ["/", "/sobre", "/projetos", "/projetos/lumina"];
 
@@ -66,11 +67,10 @@ test.describe("com movimento reduzido", () => {
         expect(duration).toBeLessThanOrEqual(0.01);
       }
       for (const [selector, pseudo] of [
-        [".aurora"],
-        [".available-dot", "::after"],
         ["ol.timeline", "::before"],
         [".timeline-dot", "::after"],
         ["[data-testid=reading-progress]"],
+        [".hero-stage"],
       ] as const) {
         expect(["none", "-"]).toContain(
           await animationOf(page, selector, pseudo),
@@ -81,7 +81,7 @@ test.describe("com movimento reduzido", () => {
       if ((await progress.count()) > 0) await expect(progress).toBeHidden();
 
       if ((await card.count()) > 0) {
-        // Sem luz seguindo o cursor (o script não liga) e sem zoom na capa.
+        // Sem estilo inline e sem zoom na capa.
         expect(await card.getAttribute("style")).toBeNull();
         await expect(card.locator("img")).toHaveCSS("scale", "none");
       }
@@ -131,7 +131,7 @@ test.describe("com mouse e sem movimento reduzido", () => {
     viewport: { width: 1280, height: 800 },
   });
 
-  test("a luz do cartão segue o cursor pelo CSSOM, sem violar a CSP", async ({
+  test("passar o mouse na linha dá zoom na capa, sem estilo inline nem violar a CSP", async ({
     page,
   }) => {
     const violations: string[] = [];
@@ -140,19 +140,34 @@ test.describe("com mouse e sem movimento reduzido", () => {
         violations.push(message.text());
       }
     });
-    await page.goto("/");
+    await page.goto("/projetos");
     const card = page.getByTestId("project-card").first();
     await card.scrollIntoViewIfNeeded();
-    await card.hover({ position: { x: 40, y: 200 } });
-    await card.hover({ position: { x: 70, y: 230 } });
-
-    // A posição do hover do Playwright conta da caixa interna (1 px dentro da borda).
-    const light = (name: string) =>
-      card.evaluate((el, prop) => el.style.getPropertyValue(prop), name);
-    await expect.poll(() => light("--light-x")).toMatch(/^7[01]px$/);
-    expect(await light("--light-y")).toMatch(/^23[01]px$/);
+    await card.hover({ position: { x: 40, y: 100 } });
     await expect(card.locator("img")).toHaveCSS("scale", "1.03");
+    expect(await card.getAttribute("style")).toBeNull();
     expect(violations).toEqual([]);
+  });
+
+  test("o nome sai do topo preso à rolagem", async ({ page }) => {
+    await page.goto("/");
+    expect(await animationOf(page, ".hero-stage")).toBe("hero-exit");
+    const stage = () =>
+      page.evaluate(() => {
+        const style = getComputedStyle(document.querySelector(".hero-stage")!);
+        return { transform: style.transform, opacity: style.opacity };
+      });
+    const top = await stage();
+    expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(top.transform);
+    expect(top.opacity).toBe("1");
+
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6));
+    await expect
+      .poll(async () => Number((await stage()).opacity))
+      .toBeLessThan(1);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(async () => (await stage()).opacity).toBe("1");
   });
 
   // A capa do cartão vira a capa do estudo de caso (ADR 0005). Enter é o mesmo caminho
@@ -201,68 +216,95 @@ test.describe("com mouse e sem movimento reduzido", () => {
     ]);
   });
 
-  test("a barra de leitura existe só nos estudos de caso", async ({ page }) => {
-    await page.goto("/projetos/lumina");
-    const progress = page.getByTestId("reading-progress");
-    // No topo ela está em scaleX(0), largura zero: aparece depois de rolar.
-    await expect(progress).toHaveCSS("display", "block");
-    await page.evaluate(() => window.scrollTo(0, 2000));
-    await expect(progress).toBeVisible();
-    expect(await animationOf(page, "[data-testid=reading-progress]")).toBe(
-      "reading-progress",
-    );
+  test("a barra de leitura existe na home e nos estudos de caso", async ({
+    page,
+  }) => {
+    for (const path of ["/", "/en", "/projetos/lumina"]) {
+      await page.goto(path);
+      const progress = page.getByTestId("reading-progress");
+      await expect(progress).toHaveCount(1);
+      // No topo ela está em scaleX(0), largura zero: aparece depois de rolar.
+      await expect(progress).toHaveCSS("display", "block");
+      await page.evaluate(() => window.scrollTo(0, 2000));
+      expect(await animationOf(page, "[data-testid=reading-progress]")).toBe(
+        "reading-progress",
+      );
+    }
 
-    for (const path of ["/", "/sobre", "/projetos"]) {
+    for (const path of ["/sobre", "/projetos"]) {
       await page.goto(path);
       await expect(page.getByTestId("reading-progress")).toHaveCount(0);
     }
   });
 
-  test("o ponto 'disponível' pulsa um número finito de vezes", async ({
+  test("na lista de projetos, o mouse sobre um cartão apaga os outros", async ({
     page,
   }) => {
-    await page.goto("/");
-    const timing = await page.evaluate(() => {
-      const style = getComputedStyle(
-        document.querySelector(".available-dot") ?? document.body,
-        "::after",
-      );
-      return [style.animationName, style.animationIterationCount];
+    await page.goto("/projetos");
+    const items = page.locator("li[data-project-slug]");
+    const first = items.nth(0);
+    const second = items.nth(1);
+    await page.getByTestId("project-card").first().hover();
+    await expect(second).toHaveCSS("opacity", "0.45");
+    await expect(first).toHaveCSS("opacity", "1");
+
+    await page.mouse.move(0, 0);
+    await expect(first).toHaveCSS("opacity", "1");
+    await expect(second).toHaveCSS("opacity", "1");
+
+    // Foco por teclado: Tab até o link do segundo cartão (mouse fora da lista).
+    const link = page.getByTestId("project-card").nth(1).locator("h3 a");
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press("Tab");
+      if (await link.evaluate((el) => el === document.activeElement)) break;
+    }
+    await expect(link).toBeFocused();
+    await expect(first).toHaveCSS("opacity", "0.45");
+    await expect(second).toHaveCSS("opacity", "1");
+  });
+
+  test("o nome do topo alarga sob o bloco com o mouse e a altura não varia", async ({
+    page,
+  }) => {
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (/content security policy/i.test(message.text())) {
+        violations.push(message.text());
+      }
     });
-    expect(timing).toEqual(["available-pulse", "3"]);
+    await page.goto("/");
+    const hero = page.getByTestId("hero");
+    const last = page.locator("[data-hero-name] > span").last();
+    const stretch = () =>
+      last.evaluate((el) => getComputedStyle(el).fontStretch);
+    const before = await stretch();
+    const height = (await hero.boundingBox())!.height;
+    await page.mouse.move(40, 300);
+    await page.mouse.move(1200, 300, { steps: 8 });
+    await expect.poll(stretch).not.toBe(before);
+    await expect
+      .poll(async () => parseFloat(await stretch()))
+      .toBeGreaterThan(100);
+    expect((await hero.boundingBox())!.height).toBe(height);
+    expect(violations).toEqual([]);
   });
 
-  test("a sequência automática do terminal pisca o cursor uma vez e acaba antes de 5 s", async ({
+  test("o nome do topo não se move com movimento reduzido", async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    // Fim de cada animação da sequência (atraso + duração × repetições), em ms. O
-    // piscar do hover é do ::before e não conta: é disparado pelo usuário.
-    const timings = await page.getByTestId("hero-terminal").evaluate((el) =>
-      el
-        .getAnimations({ subtree: true })
-        .filter(
-          (a): a is CSSAnimation =>
-            a instanceof CSSAnimation &&
-            ["type", "appear", "blink"].includes(a.animationName),
-        )
-        .map((a) => {
-          const timing = a.effect?.getTiming();
-          return {
-            name: a.animationName,
-            iterations: Number(timing?.iterations),
-            end:
-              Number(timing?.delay ?? 0) +
-              Number(timing?.duration ?? 0) * Number(timing?.iterations ?? 1),
-          };
-        }),
-    );
-    const blink = timings.filter((timing) => timing.name === "blink");
-    expect(blink.map((timing) => timing.iterations)).toEqual([1]);
-    expect(Math.max(...timings.map((timing) => timing.end))).toBeLessThan(5000);
+    const last = page.locator("[data-hero-name] > span").last();
+    const stretch = () =>
+      last.evaluate((el) => getComputedStyle(el).fontStretch);
+    const before = await stretch();
+    await page.mouse.move(40, 300);
+    await page.mouse.move(1200, 300, { steps: 8 });
+    await page.waitForTimeout(400);
+    expect(await stretch()).toBe(before);
   });
 
-  test("na stack, o número da área e a borda da pílula acendem em accent com o mouse", async ({
+  test("na stack, o número da área acende em accent com o mouse", async ({
     page,
   }) => {
     await page.goto("/");
@@ -280,10 +322,6 @@ test.describe("com mouse e sem movimento reduzido", () => {
     await expect(number).not.toHaveCSS("color", accent);
     await row.getByRole("heading").hover();
     await expect(number).toHaveCSS("color", accent);
-
-    const pill = row.getByTestId("stack-item").first().locator("> span");
-    await pill.hover();
-    await expect(pill).toHaveCSS("border-top-color", accent);
   });
 
   test("a linha do tempo acende com o scroll", async ({ page }) => {
@@ -294,90 +332,6 @@ test.describe("com mouse e sem movimento reduzido", () => {
     expect(await animationOf(page, ".timeline-dot", "::after")).toBe(
       "timeline-light",
     );
-  });
-
-  test("o hover no terminal pisca o cursor sem recomeçar a digitação nem mostrá-lo antes", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const terminal = page.getByTestId("hero-terminal");
-    // Início de cada animação da sequência (digitação e entradas), por alvo e nome.
-    const sequence = () =>
-      terminal.evaluate((el) =>
-        el
-          .getAnimations({ subtree: true })
-          .filter(
-            (a): a is CSSAnimation =>
-              a instanceof CSSAnimation &&
-              ["type", "appear"].includes(a.animationName),
-          )
-          .map((a) => {
-            const target =
-              a.effect instanceof KeyframeEffect ? a.effect.target : null;
-            return `${target?.className ?? "?"}|${a.animationName}|${String(a.startTime)}`;
-          }),
-      );
-    const before = await sequence();
-    expect(before.length).toBeGreaterThan(0);
-
-    await terminal.hover();
-    const state = await page.locator(".cursor").evaluate((cursor) => {
-      const own = cursor
-        .getAnimations()
-        .find((a) => a instanceof CSSAnimation && a.animationName === "appear");
-      const delay = Number(own?.effect?.getTiming().delay ?? 0);
-      return {
-        // O cursor ainda espera a digitação acabar: tem que continuar invisível.
-        waiting: own !== undefined && Number(own.currentTime ?? 0) < delay,
-        opacity: getComputedStyle(cursor).opacity,
-        blink: cursor
-          .getAnimations({ subtree: true })
-          .some(
-            (a) =>
-              a instanceof CSSAnimation &&
-              a.animationName === "blink" &&
-              a.effect instanceof KeyframeEffect &&
-              a.effect.pseudoElement === "::before",
-          ),
-      };
-    });
-    expect(state.blink).toBe(true);
-    expect(state.waiting ? state.opacity : "0").toBe("0");
-
-    // Nada da sequência recomeçou: o que ainda roda tem o mesmo início de antes.
-    for (const entry of await sequence()) expect(before).toContain(entry);
-  });
-
-  test("depois do mouse, o foco do teclado mostra a luz parada no topo", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const card = page.getByTestId("project-card").nth(1);
-    await card.scrollIntoViewIfNeeded();
-    await card.hover({ position: { x: 40, y: 200 } });
-    await card.hover({ position: { x: 70, y: 230 } });
-    await expect
-      .poll(() => card.evaluate((el) => el.style.getPropertyValue("--light-x")))
-      .not.toBe("");
-
-    await page.mouse.move(2, 2);
-    // A posição só volta ao topo depois que a luz termina de apagar.
-    await expect.poll(() => card.getAttribute("style")).toBe("");
-
-    await card.locator("h3 a").focus();
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Tab");
-    await expect(card.locator("h3 a")).toBeFocused();
-    expect(
-      await card.evaluate((el) =>
-        getComputedStyle(el).getPropertyValue("--light-x"),
-      ),
-    ).toBe("50%");
-    await expect
-      .poll(() =>
-        card.evaluate((el) => getComputedStyle(el, "::after").opacity),
-      )
-      .toBe("1");
   });
 });
 
@@ -450,10 +404,8 @@ test.describe("no toque", () => {
     viewport: { width: 412, height: 915 },
   });
 
-  test("passar o ponteiro no cartão não acende a luz nem dá zoom", async ({
-    page,
-  }) => {
-    await page.goto("/");
+  test("passar o ponteiro na linha não dá zoom", async ({ page }) => {
+    await page.goto("/projetos");
     const card = page.getByTestId("project-card").first();
     await card.scrollIntoViewIfNeeded();
     await card.hover({ position: { x: 40, y: 200 } });
@@ -576,6 +528,15 @@ test.describe("camadas do Lumina", () => {
       test("abrem ao rolar e fecham ao voltar", async ({ page }) => {
         await page.emulateMedia({ reducedMotion: "no-preference" });
         await page.goto("/");
+        // Sem placa de vídeo (desenho por software) a home vira lista logo depois do load;
+        // esperar isso evita que a altura da página mude no meio da medição. Com placa, a
+        // cena fica e não há o que esperar.
+        if (await drawsBySoftware(page)) {
+          await expect(page.locator("[data-carousel]")).toHaveAttribute(
+            "data-carousel-flat",
+            "",
+          );
+        }
         // Fechada: 1,5 nível x 0,4 rem entre placas.
         await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
         await expect.poll(() => liftAt(page, 0.5)).toBeCloseTo(open, 0);
@@ -632,4 +593,105 @@ test.describe("camadas do Lumina", () => {
       });
     });
   }
+});
+
+test.describe("frase-manifesto", () => {
+  test.describe("movimento normal", () => {
+    test.use({ reducedMotion: "no-preference" });
+    test("a camada rubi acende por palavra com a rolagem", async ({ page }) => {
+      await page.goto("/");
+      expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
+        "manifesto-light",
+      );
+    });
+  });
+
+  test.describe("movimento reduzido", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("a camada some e a frase fica inteira em --fg", async ({ page }) => {
+      await page.goto("/");
+      expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
+        "none",
+      );
+      expect(
+        await page.evaluate(
+          () =>
+            getComputedStyle(
+              document.querySelector(".manifesto-word")!,
+              "::after",
+            ).content,
+        ),
+      ).toBe("none");
+      const phrase = page.getByTestId("manifesto");
+      await phrase.scrollIntoViewIfNeeded();
+      await expect(phrase).toBeVisible();
+      await expect(phrase.locator(".manifesto-word").first()).toHaveCSS(
+        "color",
+        await page.evaluate(() => getComputedStyle(document.body).color),
+      );
+    });
+  });
+});
+
+test.describe("barra de leitura com o carrossel preso", () => {
+  test.use({
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+  });
+
+  test("a camada some com a cena presa e volta fora dela", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    // Sem placa de vídeo o script marca a lista logo depois do load: esperar a marca antes
+    // de tirá-la, ou ele a repõe.
+    if (await drawsBySoftware(page)) {
+      await expect(page.locator("[data-carousel]")).toHaveAttribute(
+        "data-carousel-flat",
+        "",
+      );
+    }
+    // Sem placa de vídeo a cena vira lista (sem prender); aqui forçamos a cena presa, que
+    // é só CSS (sticky + view-timeline), para medir a camada em qualquer máquina.
+    await page.evaluate(() =>
+      document
+        .querySelector("[data-carousel]")
+        ?.removeAttribute("data-carousel-flat"),
+    );
+    const layer = page.getByTestId("reading-progress-layer");
+    await expect(layer).toHaveCSS("opacity", "1");
+    const mid = await page.evaluate(() => {
+      const r = document
+        .querySelector("[data-carousel]")!
+        .getBoundingClientRect();
+      return window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
+    });
+    await page.evaluate(
+      (y) => window.scrollTo({ top: y, behavior: "instant" }),
+      mid,
+    );
+    await expect
+      .poll(() => layer.evaluate((el) => +getComputedStyle(el).opacity))
+      .toBeLessThan(0.5);
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    await expect(layer).toHaveCSS("opacity", "1");
+  });
+
+  test("nos estudos de caso a camada fica visível", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/projetos/lumina");
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    await expect(page.getByTestId("reading-progress-layer")).toHaveCSS(
+      "opacity",
+      "1",
+    );
+  });
+
+  test("com movimento reduzido não há barra", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByTestId("reading-progress-layer")).toBeHidden();
+  });
 });

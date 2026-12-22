@@ -1,12 +1,12 @@
 # Portfólio — gustavofranca.tech
 
-Portfólio de desenvolvedor do Gustavo Henrique França: home com hero em terminal, projetos com estudos de caso, página sobre, contato com formulário e paleta de comandos (⌘K). Bilíngue: PT na raiz, EN em `/en`.
+Portfólio de desenvolvedor do Gustavo Henrique França: home com nome gigante e carrossel curvo de projetos, projetos com estudos de caso, página sobre, contato com formulário e paleta de comandos (⌘K). Bilíngue: PT na raiz, EN em `/en`.
 
 ## Stack
 
 - **Astro 7** com saída estática: toda página é pré-renderizada. A única rota de servidor é `/api/contato`, atendida pelo `@astrojs/node` (standalone). [ADR 0001](docs/adr/0001-astro-com-ilhas-react.md)
 - **React 19** só nas ilhas com estado (paleta, formulário, filtro de projetos), hidratadas o mais tarde possível.
-- **Tailwind 4** com tokens em `src/styles/tokens.css` (dois temas). Identidade visual em [`DESIGN.md`](DESIGN.md).
+- **Tailwind 4** com tokens em `src/styles/tokens.css` (um tema só: branco, preto e rubi). Identidade visual em [`DESIGN.md`](DESIGN.md).
 - Conteúdo em coleções do Astro (MDX e JSON) com schema Zod em `src/content.config.ts`.
 - E-mail por SMTP (nodemailer), anti-spam com Cloudflare Turnstile, honeypot, tempo mínimo e limite por IP.
 - Testes: Vitest (unidade), Playwright + axe (e2e e acessibilidade), Lighthouse CI (orçamento).
@@ -27,28 +27,30 @@ O pre-commit (lefthook) exige o [gitleaks](https://github.com/gitleaks/gitleaks)
 
 ## Comandos
 
-| Comando                | O que faz                                                                                       |
-| ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `npm run dev`          | Servidor de desenvolvimento em `http://localhost:4321`                                          |
-| `npm run build`        | Gera `dist/` (antes, lista os `TODO(gustavo)`; com `CONTENT_STRICT=true` falha se sobrar algum) |
-| `npm run preview`      | Serve o build (servidor Node do adapter)                                                        |
-| `npm run check`        | `astro check` + `tsc`                                                                           |
-| `npm run lint`         | ESLint + `prettier --check`                                                                     |
-| `npm run test`         | Vitest                                                                                          |
-| `npm run test:e2e`     | Playwright contra o build de produção (inclui a varredura de acessibilidade)                    |
-| `npm run audit:dist`   | Confere a CSP de cada HTML de `dist/client` (depois do build)                                   |
-| `npm run audit:fonts`  | Confere se as fontes publicadas têm glifo para todo caractere do build (depois do build)        |
-| `npm run fonts:subset` | Gera de novo os subconjuntos das fontes em `src/assets/fonts/` (só ao mudar caractere ou peso)  |
-| `npm run budget`       | JS da home, gzip, limite de 80 KB (depois do build)                                             |
-| `npm run lhci`         | Lighthouse CI em quatro páginas, com o orçamento (depois do build)                              |
-| `npm run audit:deps`   | `npm audit` em duas camadas (ver Segurança)                                                     |
+| Comando                  | O que faz                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`            | Servidor de desenvolvimento em `http://localhost:4321`                                                                          |
+| `npm run build`          | Gera `dist/` (antes, lista os `TODO(gustavo)`; com `CONTENT_STRICT=true` falha se sobrar algum)                                 |
+| `npm run preview`        | Serve o build (servidor Node do adapter)                                                                                        |
+| `npm run check`          | `astro check` + `tsc`                                                                                                           |
+| `npm run lint`           | ESLint + `prettier --check`                                                                                                     |
+| `npm run test`           | Vitest                                                                                                                          |
+| `npm run test:e2e`       | Playwright contra o build de produção (inclui a varredura de acessibilidade)                                                    |
+| `npm run audit:dist`     | Confere a CSP de cada HTML de `dist/client` (depois do build)                                                                   |
+| `npm run audit:fonts`    | Confere se as fontes publicadas têm glifo para todo caractere do build (depois do build)                                        |
+| `npm run fonts:subset`   | Gera de novo os subconjuntos das fontes em `src/assets/fonts/` (só ao mudar caractere ou peso)                                  |
+| `npm run budget`         | JS da home, gzip, limite de 80 KB (depois do build)                                                                             |
+| `npm run lhci`           | Lighthouse CI em quatro páginas, com o orçamento (depois do build)                                                              |
+| `npm run covers`         | Gera `src/assets/projects/<slug>/cover.png` (1440x900) a partir de `scripts/covers/<slug>.html`; rode ao mudar uma capa de arte |
+| `npm run covers:capture` | Captura as telas públicas do Conexão Metodista pela rede (`scripts/covers/assets/`); manual, fora do CI                         |
+| `npm run audit:deps`     | `npm audit` em duas camadas (ver Segurança)                                                                                     |
 
 Verificação completa antes de commitar: `check`, `lint`, `test`, `build`, `audit:dist`, `audit:fonts`, `budget`, `test:e2e`, `lhci`. O CI (`.github/workflows/ci.yml`) roda a mesma sequência e o `audit:deps`.
 
 ## Como adicionar um projeto
 
 1. Escolha o slug (vira a URL: `/projetos/<slug>` e `/en/projects/<slug>`).
-2. Coloque os prints em `src/assets/projects/<slug>/`: `cover.png` (16:10, aparece no cartão e no topo do estudo de caso) e o que mais o estudo usar (diagrama em SVG, print de celular).
+2. Coloque os prints em `src/assets/projects/<slug>/`: `cover.png` (16:10, aparece no cartão e no topo do estudo de caso) e o que mais o estudo usar (diagrama em SVG, print de celular). Sem print real, a capa de arte sai de `scripts/covers/<slug>.html` com `npm run covers`.
 3. Crie `src/content/projects/<slug>.pt.mdx` copiando o frontmatter de um projeto existente (`lumina.pt.mdx`). Campos validados em `src/content.config.ts`:
    - `title`, `summary` (até 160 caracteres), `locale: pt`;
    - `kind` (`web`, `api`, `mobile`), `role` (`solo` ou `team`) e `roleNote` opcional;
@@ -56,7 +58,8 @@ Verificação completa antes de commitar: `check`, `lint`, `test`, `build`, `aud
    - `stack`: ids que existem em `src/content/stack.json` (id desconhecido derruba o build);
    - `status` (`live` mostra o selo "no ar", `offline`, `archived`);
    - `featured` (no máximo 3 por idioma aparecem na home) e `order` (posição na lista);
-   - `links.demo` e `links.repo` (lista), ambos opcionais e validados como URL;
+   - `links.app` (sistema em produção, botão "Acessar o app", mostrado antes dos outros), `links.demo` e `links.repo`, todos opcionais e validados como URL;
+   - `metrics` e `metricsTodo` opcionais (números em destaque; hoje só o Lumina, e o `metricsTodo` leva o TODO do gate de produção);
    - `cover` (caminho relativo para o print) e `coverAlt` (descreve o que aparece na imagem).
 4. Escreva o corpo na ordem fixa de `.claude/rules/conteudo.md`: contexto, meu papel, arquitetura (com o porquê), desafios, resultado, o que faria diferente. Nada sobre o Gustavo é inventado: o que faltar vira `TODO(gustavo): <o que falta>`.
 5. Crie `<slug>.en.mdx` com o mesmo frontmatter (`locale: en`) e o texto traduzido. O build exige o par PT/EN.
@@ -69,7 +72,7 @@ Regras em [`.claude/rules/qualidade.md`](.claude/rules/qualidade.md); decisões 
 
 - **Acessibilidade:** `tests/e2e/a11y-and-layout.spec.ts` percorre todas as rotas PT e EN (e as duas 404) nos temas escuro e claro: axe sem violação séria ou crítica, exatamente um `h1` e nada de rolagem horizontal em 360 px.
 - **JS da home:** `npm run budget` soma o que a home carrega sem interação (scripts inline, módulos, ilhas e seus imports estáticos); `import()` dinâmico, como o corpo da paleta, fica de fora.
-- **Fontes:** Inter e JetBrains Mono saem de subconjuntos próprios em `src/assets/fonts/` (latim, pesos 400–600, só os recursos OpenType de forma), gerados por `npm run fonts:subset` a partir do `@fontsource-variable` e versionados com a licença OFL ao lado. Peso fora de 400–600 ou caractere novo fora do Latim-1 e da Pontuação Geral: ampliar `scripts/subset-fonts.mjs`, gerar de novo e ajustar o `font-weight` do `@font-face` em `global.css`. O `npm run audit:fonts` falha listando o caractere sem glifo. [ADR 0003](docs/adr/0003-orcamento-de-performance.md)
+- **Fontes:** Archivo (texto e nome, dois arquivos) e JetBrains Mono (só código) saem de subconjuntos próprios em `src/assets/fonts/` (latim, Archivo em 400–800, Mono em 400–600, só os recursos OpenType de forma), gerados por `npm run fonts:subset` a partir do `@fontsource-variable` e versionados com a licença OFL ao lado. Peso fora desses intervalos ou caractere novo fora do Latim-1 e da Pontuação Geral: ampliar `scripts/subset-fonts.mjs`, gerar de novo e ajustar o `font-weight` do `@font-face` em `global.css`. O `npm run audit:fonts` falha listando o caractere sem glifo. [ADR 0003](docs/adr/0003-orcamento-de-performance.md)
 - **Lighthouse:** `lighthouserc.json` mede `/`, `/projetos/lumina`, `/sobre` e `/contato` no perfil mobile padrão (4G simulado), mediana de 3 execuções, sobre `dist/client` servido com compressão (como o Caddy faz em produção).
 - **Lighthouse no Windows com antivírus:** o Kaspersky injeta um script em toda página aberta pelo `chrome.exe` e estraga a medição. Use o `chrome-headless-shell` do Playwright:
 

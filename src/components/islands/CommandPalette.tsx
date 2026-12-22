@@ -8,6 +8,7 @@ type Props = {
   locale: Locale;
   pathname: string;
   projects: { slug: string; title: string }[];
+  showNow: boolean;
   // Vêm do servidor: importar o dicionário aqui puxaria os dois idiomas para o JS da home.
   labels: {
     label: string;
@@ -28,7 +29,13 @@ const newAttempt = (attempt: number) => ({
   Body: lazy(loadBody),
 });
 
-export function CommandPalette({ locale, pathname, projects, labels }: Props) {
+export function CommandPalette({
+  locale,
+  pathname,
+  projects,
+  showNow,
+  labels,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const fallbackInputRef = useRef<HTMLInputElement>(null);
@@ -120,7 +127,7 @@ export function CommandPalette({ locale, pathname, projects, labels }: Props) {
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-(--radius-card) border border-line bg-surface p-0 text-fg shadow-(--shadow-terminal) backdrop:bg-bg/80"
+      className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] border-2 border-fg bg-bg p-0 text-fg backdrop:bg-fg/60"
     >
       {open && (
         <PaletteErrorBoundary
@@ -146,6 +153,7 @@ export function CommandPalette({ locale, pathname, projects, labels }: Props) {
               locale={locale}
               pathname={pathname}
               projects={projects}
+              showNow={showNow}
               initialSearch={search}
               onClose={() => dialogRef.current?.close()}
             />

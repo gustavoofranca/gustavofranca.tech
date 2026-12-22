@@ -1,0 +1,58 @@
+---
+import SectionTitle from "@/components/home/SectionTitle.astro";
+import { getNow } from "@/lib/content";
+import { t, type Locale } from "@/lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const now = await getNow(locale);
+// "YYYY-MM" em UTC: sem isso o fuso da máquina de build poderia mostrar o mês anterior.
+// `now` vem vazio enquanto for rascunho (PUBLIC_HIDE_DRAFTS): sobra o título e o aviso.
+const updated =
+  now &&
+  new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${now.updated}-01T00:00:00Z`));
+const blocks = now
+  ? [
+      { id: "now-studying", label: dict.now.studying, items: now.studying },
+      { id: "now-building", label: dict.now.building, items: now.building },
+      { id: "now-reading", label: dict.now.reading, items: now.reading },
+    ]
+  : [];
+---
+
+<header class="page-x pt-[clamp(3rem,7vw,6rem)] pb-[clamp(2rem,5vw,4rem)]">
+  <SectionTitle id="now-title" as="h1" label={dict.now.title} />
+  <p class="mt-6 text-base text-muted">
+    {now ? (
+      <Fragment>
+        {dict.now.updated} <time datetime={now.updated}>{updated}</time>
+      </Fragment>
+    ) : (
+      dict.now.soon
+    )}
+  </p>
+</header>
+{blocks.length > 0 && (
+  <div class="section-y page-x grid gap-x-[clamp(2rem,6vw,6rem)] gap-y-[clamp(3rem,7vw,6rem)] md:grid-cols-3">
+    {blocks.map((block) => (
+      <section aria-labelledby={block.id}>
+        <h2 id={block.id} class="text-2xl font-extrabold tracking-[-0.02em]">
+          {block.label}
+        </h2>
+        <ul role="list" class="mt-6 border-t border-line">
+          {block.items.map((item) => (
+            <li class="border-b border-line py-4 text-lg">{item}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+)}
