@@ -1,0 +1,18 @@
+{
+  "kind": "education",
+  "org": {
+    "pt": "Instituto 3C",
+    "en": "Instituto 3C"
+  },
+  "role": {
+    "pt": "Curso de Programação Básica",
+    "en": "Basic Programming course"
+  },
+  "start": "2026-06",
+  "end": "2026-06",
+  "description": {
+    "pt": "Curso de programação em Guarapuava (PR), concluído em junho de 2026.",
+    "en": "Programming course in Guarapuava, Brazil, completed in June 2026."
+  },
+  "stack": []
+}

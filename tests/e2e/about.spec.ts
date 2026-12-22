@@ -80,7 +80,7 @@ test('o Sobre mostra a mesma stack da home, sem "usado em" na lista', async ({
     return stack.getByTestId("stack-name").allTextContents();
   };
   const about = await names("/sobre");
-  expect(about).toHaveLength(24);
+  expect(about).toHaveLength(35);
   expect(await names("/")).toEqual(about);
 });
 

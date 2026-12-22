@@ -12,7 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const dict = t(locale);
 // getExperience já vem do mais recente para o mais antigo.
-const entries = (await getExperience()).slice(0, 3);
+const entries = (await getExperience()).slice(0, 4);
 ---
 
 <section
