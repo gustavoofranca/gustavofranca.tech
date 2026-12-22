@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { drawsBySoftware } from "./helpers/renderer";
 
@@ -1018,14 +1019,23 @@ test.describe("capítulos presos", () => {
     }) => {
       await openWithEngine(page);
       for (const [pin, item] of [
-        ["principles", "li"],
+        ["principles", "h3"],
         ["manifesto", ".manifesto-word"],
       ] as const) {
         const last = page.locator(`[data-pin="${pin}"] ${item}`).last();
         const spacer = `.pin-spacer:has(> [data-pin="${pin}"])`;
         await jumpTo(page, spacer, -400);
-        // Piso dos capítulos rubi.
-        await expect(last).toHaveCSS("opacity", "0.35");
+        // Piso dos capítulos rubi, legível antes de acender (WCAG 1.4.3).
+        await expect(last).toHaveCSS("opacity", "0.7");
+        await expect(page.locator("html")).toHaveAttribute(
+          "data-chapter-now",
+          "accent",
+        );
+        const { violations } = await new AxeBuilder({ page })
+          .include(`[data-pin="${pin}"]`)
+          .withRules(["color-contrast"])
+          .analyze();
+        expect(violations).toEqual([]);
         await jumpTo(page, spacer, 1600);
         await expect(last).toHaveCSS("opacity", "1");
       }

@@ -17,7 +17,7 @@ A abordagem 2 da spec: **GSAP (core e ScrollTrigger) e Lenis**, só pelo npm, nu
 - **Rolagem:** Lenis no site inteiro, com `syncTouch` desligado (no toque a rolagem é a nativa). Âncoras deslizam, descontam o cabeçalho e levam o foco. Paleta ⌘K e blocos com rolagem própria ficam fora dele.
 - **Capítulos (só na home):** nove seções, cada uma com a sua cor no CSS; com movimento, o `body` troca de cor em 0,3 s. Lumina, princípios e manifesto ficam presos, só quando cabem na tela e a partir de 768 px de largura. Contadores, faixas da stack e a entrada do contato completam os efeitos.
 - **Cursor:** próprio, só com mouse fino; a seta do sistema continua. É o único elemento redondo do site.
-- **Nada invisível:** o que acende ou aparece parte de opacidade 0,15, nunca de 0; o contador tem o valor final no HTML e no `aria-label`.
+- **Nada invisível:** o que acende ou aparece parte de opacidade 0,15 (0,7 sobre rubi, para manter o contraste), nunca de 0; o contador tem o valor final no HTML e no `aria-label`.
 - **Cabeçalho** preso no topo em todas as páginas.
 - **Orçamento:** JS da home ≤ 130 KB gzip (antes 80 KB), com teto próprio de 55 KB para o chunk de movimento; `npm run budget` falha se o chunk não existir.
 

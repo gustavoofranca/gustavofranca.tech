@@ -30,8 +30,9 @@ function fitting(): Set<string> {
   );
 }
 
-// Branco sobre rubi some mais cedo que preto sobre branco: piso maior que o 0,15 geral.
-const DIM_ON_ACCENT = 0.35;
+// O que ainda não acendeu precisa ser lido: 0,7 dá 3:1 de branco sobre rubi, o mínimo da
+// letra grande (WCAG 1.4.3). Texto pequeno pede 4,5:1 e não esmaece.
+const DIM_ON_ACCENT = 0.7;
 
 // Prende o conteúdo no meio do espaço abaixo do cabeçalho por `screens` telas, com o
 // avanço da rolagem comandando a linha do tempo. O respiro no fim segura o resultado.
@@ -113,11 +114,14 @@ function build(fits: Set<string>) {
       principles,
       1.5,
     )((t) =>
-      t.fromTo(
-        principles.querySelectorAll("li"),
-        { opacity: DIM_ON_ACCENT },
-        { opacity: 1, stagger: 1 },
-      ),
+      principles.querySelectorAll("li").forEach((item, index) => {
+        t.fromTo(
+          item.querySelectorAll(":not(p)"),
+          { opacity: DIM_ON_ACCENT },
+          { opacity: 1 },
+          index,
+        );
+      }),
     );
   }
 
