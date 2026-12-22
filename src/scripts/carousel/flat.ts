@@ -1,3 +1,5 @@
+import { smoothScrollTo } from "@/scripts/motion/scroll";
+
 // Mudar o layout da seção (tirar a cena presa, ligar o movimento reduzido) encurta ou
 // alonga a página. `holdView` anota onde o visitante está e devolve a função que, depois
 // da mudança, o põe no mesmo lugar: quem já passou da seção continua vendo o mesmo
@@ -14,12 +16,12 @@ export function holdView(section: HTMLElement): () => void {
     if (!after || top >= edge) return;
     if (bottom <= edge) {
       const moved = after.getBoundingClientRect().top - before;
-      if (moved !== 0) scrollBy({ top: moved, behavior: "instant" });
+      if (moved !== 0) smoothScrollTo(scrollY + moved, true);
     } else {
-      scrollBy({
-        top: section.getBoundingClientRect().top - edge,
-        behavior: "instant",
-      });
+      smoothScrollTo(
+        scrollY + section.getBoundingClientRect().top - edge,
+        true,
+      );
     }
   };
 }

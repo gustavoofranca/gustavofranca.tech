@@ -263,6 +263,12 @@
       min-height: 0;
     }
 
+    /* Com o cabeçalho sobrando menos tela (360 × 640, 800 × 540), a capa cede mais
+       para o projeto com quatro botões caber sem rolagem. */
+    .work-cover {
+      min-height: 4.5rem;
+    }
+
     .work-track {
       display: flex;
       flex-direction: column;

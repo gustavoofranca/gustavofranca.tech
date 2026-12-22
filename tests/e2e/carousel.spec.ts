@@ -63,6 +63,12 @@ async function extraHeight(page: Page) {
   });
 }
 
+// O cabeçalho preso cobre o topo: a cena prende logo abaixo dele e ocupa o resto da tela.
+const headerHeight = (page: Page) =>
+  page.evaluate(
+    () => document.querySelector<HTMLElement>("body > header")!.offsetHeight,
+  );
+
 for (const { path, locale, base, skip } of HOMES) {
   const projects = projectsOf(locale);
 
@@ -204,7 +210,8 @@ test.describe("em 360 px", () => {
   }
 });
 
-// A cena presa mostra a lista inteira dentro de 100svh, sem cortar botão nem texto.
+// A cena presa mostra a lista inteira dentro da altura livre abaixo do cabeçalho, sem
+// cortar botão nem texto.
 const SIZES = [
   [360, 640],
   [412, 915],
@@ -247,7 +254,9 @@ for (const [width, height] of SIZES) {
           itemTall: first.bottom > pin.bottom + 0.5,
         };
       });
-      expect(result.pinHeight).toBe(result.viewport);
+      expect(result.pinHeight).toBe(
+        result.viewport - (await headerHeight(page)),
+      );
       expect(result.cutOff).toBe(0);
       expect(result.listScrollsVertically).toBe(false);
       expect(result.itemTall).toBe(false);
@@ -293,12 +302,14 @@ async function openScene(page: Page, path: string = PT.path) {
   );
 }
 
-// Leva a seção para o topo da tela (cena presa no primeiro projeto).
-const toSectionTop = (page: Page) =>
-  page.evaluate(() => {
+// Leva a seção para logo abaixo do cabeçalho (cena presa no primeiro projeto).
+const toSectionTop = async (page: Page) => {
+  const header = await headerHeight(page);
+  await page.evaluate((offset) => {
     const section = document.querySelector<HTMLElement>("#projetos")!;
-    scrollTo(0, section.getBoundingClientRect().top + scrollY);
-  });
+    scrollTo(0, section.getBoundingClientRect().top + scrollY - offset);
+  }, header);
+};
 
 const currentIndex = (page: Page) =>
   page.evaluate(() =>
@@ -318,7 +329,8 @@ async function expectScrollAt(page: Page, index: number) {
         .getBoundingClientRect().height,
     };
   });
-  const expected = top + positionToScroll(index, step);
+  const expected =
+    top - (await headerHeight(page)) + positionToScroll(index, step);
   await expect
     .poll(async () => Math.abs((await page.evaluate(() => scrollY)) - expected))
     .toBeLessThanOrEqual(2);
@@ -695,7 +707,11 @@ test.describe("cena curva", () => {
       "position",
       "relative",
     );
-    await page.locator("[data-carousel-pin]").scrollIntoViewIfNeeded();
+    // scrollIntoView respeita o scroll-padding: os botões não ficam sob o cabeçalho (senão
+    // o próprio clique do teste rolaria a página).
+    await page
+      .locator("[data-carousel-pin]")
+      .evaluate((pin) => pin.scrollIntoView({ behavior: "instant" }));
     await settled(page);
     const y = await page.evaluate(() => scrollY);
     await page.getByRole("button", { name: "Próximo projeto" }).click();
@@ -750,7 +766,9 @@ test.describe("cena curva", () => {
         ({ index, step }) => {
           const section = document.querySelector<HTMLElement>("#projetos")!;
           const top = section.getBoundingClientRect().top + scrollY;
-          scrollTo(0, top + step * (index + 0.25));
+          const header =
+            document.querySelector<HTMLElement>("body > header")!.offsetHeight;
+          scrollTo(0, top - header + step * (index + 0.25));
         },
         { index, step: info.step },
       );
@@ -854,7 +872,9 @@ test.describe("tirar a faixa não faz a página pular", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openScene(page);
     await toSectionTop(page);
-    await page.mouse.wheel(0, 600);
+    // Na emulação de celular o Lenis divide a roda pela densidade da tela (2,625 no
+    // Pixel 7): com folga para passar do primeiro projeto nos dois.
+    await page.mouse.wheel(0, 1600);
     await expect.poll(() => currentIndex(page)).toBeGreaterThan(0);
     await page.evaluate(() =>
       document
@@ -1044,7 +1064,10 @@ test.describe("revisão: janela, entrada e textura", () => {
       const step = section
         .querySelector("[data-carousel-track] span")!
         .getBoundingClientRect().height;
-      scrollTo(0, section.getBoundingClientRect().top + scrollY + step * 3.25);
+      const header =
+        document.querySelector<HTMLElement>("body > header")!.offsetHeight;
+      const top = section.getBoundingClientRect().top + scrollY - header;
+      scrollTo(0, top + step * 3.25);
     });
     // O projeto acompanha o salto: sem o fim da janela, a rolagem seria tratada como
     // automática e ignorada.
@@ -1209,7 +1232,7 @@ for (const [width, height] of [
       }
       return { cut, overlap, exposed, scrollH: pin.height, vh: innerHeight };
     });
-    expect(result.scrollH).toBe(result.vh);
+    expect(result.scrollH).toBe(result.vh - (await headerHeight(page)));
     expect(result.cut).toEqual([]);
     expect(result.overlap).toEqual([]);
     expect(result.exposed).toEqual([]);
