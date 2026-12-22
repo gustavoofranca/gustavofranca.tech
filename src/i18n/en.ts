@@ -12,6 +12,10 @@ const en = {
       "Who Gustavo França is: education, background, languages and the stack he uses, with the projects that back up each technology.",
     nowDescription:
       "What Gustavo França is studying, building and reading right now.",
+    contactDescriptionNoForm:
+      "Get in touch with Gustavo França, full-stack developer: email and GitHub.",
+    privacyDescriptionNoForm:
+      "How Gustavo França's site handles your data: there is no form, and this site sets no cookies.",
     contactDescription:
       "Get in touch with Gustavo França, full-stack developer: contact form, email and GitHub.",
     privacyDescription:
@@ -88,6 +92,7 @@ const en = {
     },
   },
   now: {
+    soon: "Coming soon.",
     title: "Now",
     updated: "Updated",
     studying: "Studying",
@@ -137,6 +142,7 @@ const en = {
   },
   contact: {
     title: "Let's talk",
+    introNoForm: "Write to me by email.",
     intro: "Write to me and I'll reply by email.",
     form: {
       label: "Contact form",
@@ -202,6 +208,27 @@ const en = {
         heading: "Cookies",
         paragraphs: [
           "This site sets no cookies and stores nothing in your browser. Cloudflare Turnstile is a third-party service that loads only on the contact page and follows its own privacy policy.",
+        ],
+      },
+      {
+        heading: "Your rights",
+        paragraphs: [
+          "Under Brazil's LGPD, you can ask for a copy or the deletion of a message you sent me. Write to {email}.",
+        ],
+      },
+    ],
+    // Site sem formulário (PUBLIC_CONTACT_FORM=false).
+    noFormSections: [
+      {
+        heading: "Contact by email",
+        paragraphs: [
+          "This site has no form. If you write to {email}, your message stays in my inbox, like any email, and I use your address only to reply.",
+        ],
+      },
+      {
+        heading: "Cookies",
+        paragraphs: [
+          "This site sets no cookies and stores nothing in your browser.",
         ],
       },
       {

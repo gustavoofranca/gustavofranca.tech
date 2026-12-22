@@ -1,4 +1,5 @@
 import { z } from "astro/zod";
+import { parseFlags, type Flags } from "./flags.ts";
 
 // Único lugar que lê variáveis de ambiente (boas-praticas.md).
 //
@@ -18,14 +19,22 @@ const serverSchema = z.object({
 });
 
 // Lidas no build (páginas estáticas): o valor fica no HTML, por isso o prefixo PUBLIC_.
-const publicSchema = z.object({
-  PUBLIC_TURNSTILE_SITEKEY: z.string(),
-  // Formato do wa.me: só dígitos, com DDI (ex.: 55 + DDD + número, sem + nem espaços).
-  PUBLIC_WHATSAPP: z
-    .string()
-    .regex(/^\d{10,15}$/)
-    .optional(),
-});
+const publicSchema = z
+  .object({
+    PUBLIC_CONTACT_FORM: z.enum(["true", "false"]).optional(),
+    // Só o formulário usa: sem ele (PUBLIC_CONTACT_FORM=false) não é exigida.
+    PUBLIC_TURNSTILE_SITEKEY: z.string().optional(),
+    // Formato do wa.me: só dígitos, com DDI (ex.: 55 + DDD + número, sem + nem espaços).
+    PUBLIC_WHATSAPP: z
+      .string()
+      .regex(/^\d{10,15}$/)
+      .optional(),
+  })
+  .refine(
+    (env) =>
+      env.PUBLIC_CONTACT_FORM === "false" || env.PUBLIC_TURNSTILE_SITEKEY,
+    { path: ["PUBLIC_TURNSTILE_SITEKEY"], message: "obrigatória" },
+  );
 
 export type Env = z.infer<typeof serverSchema>;
 export type PublicEnv = z.infer<typeof publicSchema>;
@@ -78,7 +87,15 @@ export function getPublicEnv(): PublicEnv {
   // Astro injetar aqui as variáveis privadas citadas neste arquivo (SMTP_PASS etc.).
   // Por isso este arquivo também nunca escreve o objeto sem `.PROPRIEDADE` depois.
   return parsePublicEnv({
+    PUBLIC_CONTACT_FORM: import.meta.env.PUBLIC_CONTACT_FORM,
     PUBLIC_TURNSTILE_SITEKEY: import.meta.env.PUBLIC_TURNSTILE_SITEKEY,
     PUBLIC_WHATSAPP: import.meta.env.PUBLIC_WHATSAPP,
+  });
+}
+
+export function getFlags(): Flags {
+  return parseFlags({
+    PUBLIC_CONTACT_FORM: import.meta.env.PUBLIC_CONTACT_FORM,
+    PUBLIC_HIDE_DRAFTS: import.meta.env.PUBLIC_HIDE_DRAFTS,
   });
 }

@@ -1,3 +1,4 @@
+import { getFlags } from "@/lib/env";
 import type { APIRoute, GetStaticPaths } from "astro";
 import { LOCALES } from "@/i18n/locales";
 import {
@@ -14,6 +15,7 @@ type Props = { card: OgInput };
 // Uma imagem por página e por projeto, nos dois idiomas. Os textos vêm dos
 // dicionários e do conteúdo: nada é escrito aqui. A 404 é noindex e não tem imagem.
 export const getStaticPaths = (async () => {
+  const { contactForm } = getFlags();
   const entries = await Promise.all(
     LOCALES.map(async (locale) => {
       const dict = t(locale);
@@ -39,8 +41,20 @@ export const getStaticPaths = (async () => {
         page("projects", dict.projects.title, dict.meta.projectsDescription),
         page("about", dict.about.title, dict.meta.aboutDescription),
         page("now", dict.now.title, dict.meta.nowDescription),
-        page("contact", dict.contact.title, dict.meta.contactDescription),
-        page("privacy", dict.privacy.title, dict.meta.privacyDescription),
+        page(
+          "contact",
+          dict.contact.title,
+          contactForm
+            ? dict.meta.contactDescription
+            : dict.meta.contactDescriptionNoForm,
+        ),
+        page(
+          "privacy",
+          dict.privacy.title,
+          contactForm
+            ? dict.meta.privacyDescription
+            : dict.meta.privacyDescriptionNoForm,
+        ),
         ...(await getProjects(locale)).map((project) => ({
           path: ogPathFor(locale, "project", projectSlug(project.id)),
           card: {

@@ -13,6 +13,10 @@ const pt = {
       "Quem é Gustavo França: formação, trajetória, idiomas e a stack que usa, com os projetos que provam cada tecnologia.",
     nowDescription:
       "O que Gustavo França está estudando, construindo e lendo neste momento.",
+    contactDescriptionNoForm:
+      "Fale com Gustavo França, desenvolvedor full-stack: e-mail e GitHub.",
+    privacyDescriptionNoForm:
+      "Como o site de Gustavo França trata os seus dados: não há formulário, e o site não grava cookies.",
     contactDescription:
       "Fale com Gustavo França, desenvolvedor full-stack: formulário de contato, e-mail e GitHub.",
     privacyDescription:
@@ -96,6 +100,7 @@ const pt = {
     },
   },
   now: {
+    soon: "Em breve.",
     title: "Agora",
     updated: "Atualizado em",
     studying: "Estudando",
@@ -151,6 +156,7 @@ const pt = {
   },
   contact: {
     title: "Vamos conversar",
+    introNoForm: "Me escreva por e-mail.",
     intro: "Escreva e eu respondo por e-mail.",
     form: {
       label: "Formulário de contato",
@@ -218,6 +224,27 @@ const pt = {
         heading: "Cookies",
         paragraphs: [
           "Este site não grava cookies e não guarda nada no seu navegador. O Turnstile, do Cloudflare, é um serviço de terceiro que carrega só na página de contato e segue a política de privacidade dele.",
+        ],
+      },
+      {
+        heading: "Seus direitos",
+        paragraphs: [
+          "Pela LGPD, você pode pedir uma cópia ou a exclusão de uma mensagem que me enviou. Escreva para {email}.",
+        ],
+      },
+    ],
+    // Site sem formulário (PUBLIC_CONTACT_FORM=false).
+    noFormSections: [
+      {
+        heading: "Contato por e-mail",
+        paragraphs: [
+          "Este site não tem formulário. Se você me escrever para {email}, a mensagem fica na minha caixa de entrada, como qualquer e-mail, e uso o seu endereço só para responder.",
+        ],
+      },
+      {
+        heading: "Cookies",
+        paragraphs: [
+          "Este site não grava cookies e não guarda nada no seu navegador.",
         ],
       },
       {

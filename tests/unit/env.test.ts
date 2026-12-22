@@ -86,4 +86,10 @@ describe("parsePublicEnv", () => {
       parsePublicEnv({ ...base, PUBLIC_WHATSAPP: "+55 00 00000-0000" }),
     ).toThrow(/PUBLIC_WHATSAPP/);
   });
+
+  it("sem formulário, a chave do Turnstile não é exigida", () => {
+    expect(parsePublicEnv({ PUBLIC_CONTACT_FORM: "false" })).toEqual({
+      PUBLIC_CONTACT_FORM: "false",
+    });
+  });
 });
