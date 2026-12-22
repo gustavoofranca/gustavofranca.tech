@@ -62,6 +62,7 @@ const en = {
   carousel: {
     title: "Projects",
     viewProject: "View project",
+    cursorView: "View",
     viewAll: "View all projects",
     skip: "Skip projects",
     previous: "Previous project",

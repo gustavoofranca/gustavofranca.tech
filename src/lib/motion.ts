@@ -55,36 +55,46 @@ export function cursorTarget(
   el: { closest(selectors: string): unknown } | null,
 ): CursorTarget {
   if (!el) return "none";
-  if (el.closest('[data-cursor="cover"]')) return "cover";
+  // Só com o carrossel em WebGL: na lista achatada a capa não tem clique.
+  if (el.closest('[data-carousel-state="on"] [data-cursor="cover"]')) {
+    return "cover";
+  }
   if (el.closest("a, button, [role=button]")) return "link";
   if (el.closest('h1, h2, [data-cursor="big"]')) return "big";
   return "none";
 }
 
-const circle = (size: number, core: number) => ({
+interface Shape extends Size {
+  borderRadius: number;
+}
+
+const circle = (size: number): Shape => ({
   width: size,
   height: size,
   borderRadius: size / 2,
-  core,
 });
 
-// `core` é a escala do ponto central. Link sem medida fica no repouso.
+const pill = (width: number, height: number): Shape => ({
+  width,
+  height,
+  borderRadius: height / 2,
+});
+
+// Anel e ponto central (`core`), em px. No link o anel abraça o elemento com folga e o
+// ponto vira a borda colada por dentro dele (os 4 px são as duas bordas brancas de 2 px).
+// Link sem medida fica no repouso.
 export function cursorShape(
   target: CursorTarget,
   rect?: Size,
-): Size & { borderRadius: number; core: number } {
-  if (target === "cover") return circle(88, 9);
-  if (target === "big") return circle(76, 1);
+): Shape & { core: Shape } {
+  if (target === "cover") return { ...circle(88), core: circle(72) };
+  if (target === "big") return { ...circle(76), core: circle(8) };
   if (target === "link" && rect) {
-    const height = rect.height + 12;
-    return {
-      width: rect.width + 20,
-      height,
-      borderRadius: height / 2,
-      core: 0.6,
-    };
+    const width = rect.width + 36;
+    const height = rect.height + 22;
+    return { ...pill(width, height), core: pill(width - 4, height - 4) };
   }
-  return circle(34, 1);
+  return { ...circle(34), core: circle(8) };
 }
 
 // Seleção invertida: texto preto vira branco sobre rubi; texto claro vira preto sobre branco.

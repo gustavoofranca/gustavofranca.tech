@@ -190,6 +190,80 @@ html.motion-on header[data-home] a::after {
   background-color: currentColor;
 }
 
+/* Cursor próprio (src/scripts/motion/cursor.ts): um anel que acompanha a seta do sistema.
+   Só existe com mouse e sem movimento reduzido, porque o script é quem o cria. Tamanhos
+   em px: o GSAP mantém a unidade do CSS, e `50%` viraria porcentagem (anel quadrado).
+   O preenchimento e o filete vêm do capítulo em vista (--cursor-fill, --cursor-ring). */
+.cursor,
+.cursor-core {
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+}
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Acima do cabeçalho; o <dialog> modal fica na camada do topo, acima dele. */
+  z-index: 100;
+  border: 2px solid var(--cursor-edge);
+  box-shadow:
+    0 0 0 1px var(--cursor-shade),
+    inset 0 0 0 1px var(--cursor-shade);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cursor-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  background-color: var(--cursor-fill, var(--ruby));
+  box-shadow: 0 0 0 1.5px var(--cursor-ring, var(--cursor-edge));
+  translate: -50% -50%;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+/* Link ou botão: o ponto vira uma borda rubi fina colada por dentro da branca. */
+.cursor[data-kind="link"] .cursor-core {
+  border-color: var(--cursor-fill, var(--ruby));
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.cursor-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  color: var(--cursor-ring, var(--cursor-edge));
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.cursor[data-kind="cover"] .cursor-label {
+  opacity: 1;
+}
+
+/* Paleta ⌘K aberta. */
+html:has(dialog[open]) .cursor {
+  visibility: hidden;
+}
+
 /* O reset de movimento reduzido acima não alcança os efeitos abaixo (scroll-driven e
    ::view-transition-* não obedecem a animation-duration de `*`): cada um fica dentro de
    prefers-reduced-motion: no-preference por conta própria. docs/adr/0004-movimento-e-interacao.md */

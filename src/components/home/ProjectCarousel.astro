@@ -67,7 +67,11 @@ const repoName = (url: string) => url.split("/").filter(Boolean).at(-1) ?? url;
                 data-art={data.coverIsArt ? true : undefined}
                 class="work-item"
               >
-                <div class="work-cover" data-cursor="cover">
+                <div
+                  class="work-cover"
+                  data-cursor="cover"
+                  data-cursor-label={text.cursorView}
+                >
                   {data.coverIsArt ? (
                     <div class="work-art on-accent" aria-hidden="true">
                       <p class="work-art-title">{data.title}</p>

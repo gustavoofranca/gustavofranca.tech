@@ -43,9 +43,12 @@ describe("chapterPalette", () => {
   );
 });
 
+// A capa só tem clique com o carrossel ligado; na lista achatada é imagem comum.
+const COVER = '[data-carousel-state="on"] [data-cursor="cover"]';
+
 describe("cursorTarget", () => {
   test("reconhece capa, link, título e nada", () => {
-    expect(cursorTarget(inside('[data-cursor="cover"]'))).toBe("cover");
+    expect(cursorTarget(inside(COVER))).toBe("cover");
     expect(cursorTarget(inside("a"))).toBe("link");
     expect(cursorTarget(inside("button"))).toBe("link");
     expect(cursorTarget(inside("[role=button]"))).toBe("link");
@@ -57,39 +60,35 @@ describe("cursorTarget", () => {
   });
 
   test("capa vence link, e link vence título", () => {
-    expect(cursorTarget(inside("a", '[data-cursor="cover"]'))).toBe("cover");
+    expect(cursorTarget(inside("a", COVER))).toBe("cover");
     expect(cursorTarget(inside("h2", "a"))).toBe("link");
   });
 });
 
 describe("cursorShape", () => {
-  test("formas fixas", () => {
-    expect(cursorShape("none")).toEqual({
-      width: 34,
-      height: 34,
-      borderRadius: 17,
-      core: 1,
-    });
-    expect(cursorShape("big")).toEqual({
-      width: 76,
-      height: 76,
-      borderRadius: 38,
-      core: 1,
-    });
-    expect(cursorShape("cover")).toEqual({
-      width: 88,
-      height: 88,
-      borderRadius: 44,
-      core: 9,
+  const circle = (size: number) => ({
+    width: size,
+    height: size,
+    borderRadius: size / 2,
+  });
+
+  test.each([
+    ["none", 34, 8],
+    ["big", 76, 8],
+    ["cover", 88, 72],
+  ] as const)("%s: anel de %i px e ponto de %i px", (target, ring, core) => {
+    expect(cursorShape(target)).toEqual({
+      ...circle(ring),
+      core: circle(core),
     });
   });
 
-  test("link vira pílula em volta do elemento", () => {
+  test("link vira pílula com folga, e o ponto a borda colada por dentro", () => {
     expect(cursorShape("link", { width: 62, height: 17 })).toEqual({
-      width: 82,
-      height: 29,
-      borderRadius: 14.5,
-      core: 0.6,
+      width: 98,
+      height: 39,
+      borderRadius: 19.5,
+      core: { width: 94, height: 35, borderRadius: 17.5 },
     });
   });
 

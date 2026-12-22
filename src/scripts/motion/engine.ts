@@ -3,6 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { isAtInitialHash, startAnchors } from "./anchors";
 import { startChapters } from "./chapters";
+import { startCursor } from "./cursor";
 import { startEffects } from "./effects";
 
 // Áreas com rolagem própria, onde o Lenis não toca na roda (além de quem leva o atributo
@@ -53,6 +54,7 @@ export function start() {
       document.documentElement.classList.remove("motion-on");
       stopAnchors();
       stopChapters();
+      stopCursor();
       delete window.__motion;
     },
   };
@@ -61,6 +63,7 @@ export function start() {
   const atHash = isAtInitialHash();
   const stopEffects = startEffects();
   const stopChapters = startChapters();
+  const stopCursor = startCursor();
 
   // Depois do window.__motion (a rolagem passa por ele) e com as posições já medidas.
   ScrollTrigger.refresh();

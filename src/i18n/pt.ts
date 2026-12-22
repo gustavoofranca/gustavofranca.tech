@@ -65,6 +65,7 @@ const pt = {
   carousel: {
     title: "Projetos",
     viewProject: "Ver projeto",
+    cursorView: "Ver",
     viewAll: "Ver todos os projetos",
     skip: "Pular projetos",
     previous: "Projeto anterior",

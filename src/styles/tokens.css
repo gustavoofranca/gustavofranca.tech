@@ -14,6 +14,9 @@
   --accent-strong: #900c3e;
   --on-accent: #ffffff;
   --focus: var(--accent);
+  /* Cursor próprio: anel e filete brancos, com um contorno para aparecer no branco. */
+  --cursor-edge: #ffffff;
+  --cursor-shade: rgb(0 0 0 / 0.12);
   /* Seleção de texto: inverte a cor (claro aqui; preto e rubi abaixo). */
   --sel-bg: var(--ruby);
   --sel-fg: #ffffff;

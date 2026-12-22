@@ -395,6 +395,87 @@ test("o item da página atual no menu tem o sublinhado cheio", async ({
   ]);
 });
 
+// Cursor próprio (src/scripts/motion/cursor.ts): chega com o chunk de movimento.
+test.describe("cursor próprio", () => {
+  test.use({
+    reducedMotion: "no-preference",
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+  });
+
+  const widthOf = (target: Locator) =>
+    target.evaluate((el) => parseFloat(getComputedStyle(el).width));
+
+  async function open(page: Page) {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/motion-on/);
+    await page.mouse.move(640, 400);
+  }
+
+  test("o anel segue o mouse e vira pílula em volta do link", async ({
+    page,
+  }) => {
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (/content security policy/i.test(message.text())) {
+        violations.push(message.text());
+      }
+    });
+    await open(page);
+    const cursor = page.locator(".cursor");
+    await expect(cursor).toHaveAttribute("aria-hidden", "true");
+    await expect(cursor).toHaveCSS("pointer-events", "none");
+    await expect(cursor).toHaveCSS("width", "34px");
+
+    const link = page
+      .locator("body > header")
+      .getByRole("link", { name: "Projetos" });
+    await link.hover();
+    const { width } = (await link.boundingBox())!;
+    await expect
+      .poll(async () => Math.abs((await widthOf(cursor)) - width - 36))
+      .toBeLessThanOrEqual(2);
+    // O ponto vira a borda colada por dentro (4 px menor), sem preenchimento.
+    const core = cursor.locator(".cursor-core");
+    await expect
+      .poll(async () => Math.abs((await widthOf(core)) - width - 32))
+      .toBeLessThanOrEqual(2);
+    await expect(core).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    // Raio em px: em porcentagem o anel fica quadrado.
+    await expect(cursor).toHaveCSS("border-top-left-radius", /px$/);
+    // A seta do sistema continua.
+    await expect(link).toHaveCSS("cursor", "pointer");
+    expect(violations).toEqual([]);
+  });
+
+  test("some com a paleta aberta", async ({ page }) => {
+    await open(page);
+    const cursor = page.locator(".cursor");
+    await expect(cursor).toBeVisible();
+    // O atalho só responde depois que a ilha hidrata: repete até abrir (palette.spec.ts).
+    await expect(async () => {
+      if (!(await page.locator("dialog[open]").count())) {
+        await page.keyboard.press("Control+K");
+      }
+      await expect(page.locator("dialog[open]")).toHaveCount(1, {
+        timeout: 500,
+      });
+    }).toPass();
+    await expect(cursor).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(cursor).toBeVisible();
+  });
+
+  test("não existe com movimento reduzido", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page.mouse.move(640, 400);
+    await expect(page.locator(".cursor")).toHaveCount(0);
+  });
+});
+
 // Toque: ponteiro grosso, sem hover. O script não liga e a capa não aumenta.
 test.describe("no toque", () => {
   test.use({
@@ -402,6 +483,12 @@ test.describe("no toque", () => {
     isMobile: true,
     hasTouch: true,
     viewport: { width: 412, height: 915 },
+  });
+
+  test("o cursor próprio não é criado", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/motion-on/);
+    await expect(page.locator(".cursor")).toHaveCount(0);
   });
 
   test("passar o ponteiro na linha não dá zoom", async ({ page }) => {
