@@ -6,7 +6,7 @@ paths:
 
 # Regras de estilo e design
 
-A direção visual está decidida: **visual branco** (branco, preto e rubi, nome gigante e carrossel curvo; ver `DESIGN.md` e `docs/adr/0007-visual-branco-e-carrossel.md`). Ela não se renegocia em tarefa de implementação; mudança de direção volta para brainstorming.
+A direção visual está decidida: **visual branco** (branco, preto e rubi, nome gigante e carrossel curvo; ver `DESIGN.md`, `docs/adr/0007-visual-branco-e-carrossel.md` e `docs/adr/0008-home-em-capitulos.md`). Ela não se renegocia em tarefa de implementação; mudança de direção volta para brainstorming.
 
 ## Tokens
 - Toda cor, fonte, raio e duração de animação vem de `src/styles/tokens.css` (exposto ao Tailwind via `@theme`). **Nenhuma cor literal** (`#...`, `rgb()`) fora desse arquivo; exceções: o espelho em `src/lib/og.ts` e os SVGs de diagrama, que não enxergam variáveis (ADR 0007).
@@ -23,7 +23,7 @@ A direção visual está decidida: **visual branco** (branco, preto e rubi, nome
 - Margem lateral da página: `page-x`; respiro vertical: `section-y`. Sem `max-w` de página.
 
 ## Forma
-- Cantos retos, sem sombra, sem degradê. Cartão (borda e fundo) não é padrão: projeto é linha grande, seção é faixa com divisória.
+- Cantos retos, sem sombra, sem degradê; só o cursor próprio é redondo. Cartão (borda e fundo) não é padrão: projeto é linha grande, seção é faixa com divisória.
 
 ## Tipografia
 - Archivo em tudo (texto e nome, em dois arquivos); JetBrains Mono só em `code` e `pre` (`--font-code`). Nada de mono em rótulo, atalho ou tag.
@@ -31,11 +31,14 @@ A direção visual está decidida: **visual branco** (branco, preto e rubi, nome
 - Escala tipográfica no `DESIGN.md`; títulos com `text-wrap: balance`; texto corrido com no máximo ~70 caracteres por linha.
 
 ## Movimento
-- Nada começa sozinho: só resposta a mouse, arrasto, rolagem, clique, foco e envio, e só os efeitos listados no `DESIGN.md` › Movimento (ADR 0004, 0005, 0006 e 0007).
-- Só `transform` e `opacity` em animação. Única exceção: a largura (`font-stretch`) das letras do nome no topo (ADR 0007).
-- `prefers-reduced-motion: reduce` → nome parado, carrossel sem prender e sem deslizar, conteúdo completo visível. O reset de `global.css` não alcança scroll-driven, view transition nem JS: cada efeito desliga sozinho.
-- Conteúdo nunca começa com `opacity: 0` esperando JS ou scroll: a primeira pintura já mostra tudo. Exceção: mensagem que só existe depois de uma ação da pessoa (ADR 0005).
-- A rolagem nunca é interceptada (sem `preventDefault` em `wheel`); o carrossel usa `position: sticky`. Sem WebGL, sem GPU ou com falha, a lista simples vale (ADR 0007).
+- O movimento responde a mouse, arrasto, rolagem, clique, foco e envio, e só existem os efeitos listados no `DESIGN.md` › Movimento (ADR 0004 a 0008). Pode haver uma entrada curta do nome no carregamento, em CSS, sem esperar o GSAP; o resto continua respondendo à rolagem e ao mouse.
+- GSAP (core + ScrollTrigger) e Lenis entram, só pelo npm, nunca por CDN (CSP), e ficam em `src/scripts/motion/`. Three.js continua fora.
+- Cursor próprio só com `hover: hover` e `pointer: fine`; a seta do sistema continua.
+- Só `transform` e `opacity` em animação. Exceções: a largura (`font-stretch`) das letras do nome no topo (ADR 0007), a cor de fundo e do texto do `body` por capítulo e a forma do cursor (ADR 0008).
+- `prefers-reduced-motion: reduce` → Lenis e GSAP não são iniciados (rolagem nativa, sem seções presas nem cursor), nome parado, carrossel sem prender e sem deslizar, conteúdo completo visível. O reset de `global.css` não alcança scroll-driven, view transition nem JS: cada efeito desliga sozinho e é desfeito no `destroy()` do motor.
+- Conteúdo nunca começa invisível esperando JS ou scroll: a primeira pintura já mostra tudo. O que acende ou aparece ao rolar parte de opacidade ≥ 0,15 e legível. Exceção: mensagem que só existe depois de uma ação da pessoa (ADR 0005).
+- Lenis controla a rolagem quando há movimento permitido; com `prefers-reduced-motion: reduce` não é iniciado e a rolagem é a nativa. Fora dele, nada de `preventDefault` em `wheel`; rolagem pedida por código passa por `smoothScrollTo` e área com rolagem própria leva `data-lenis-prevent`. O carrossel usa `position: sticky`; sem WebGL, sem GPU ou com falha, a lista simples vale (ADR 0007).
+- Seção só prende se o conteúdo couber na tela (`shouldPin`).
 - Hover dentro de `hover-fine:` / `(hover: hover) and (pointer: fine)`.
 - Animação de scroll em propriedades longas (`animation-name`, `animation-timeline`…), nunca no atalho `animation`: o minificador gera um valor que o Chrome rejeita.
 - `will-change` só durante o movimento, nunca permanente.

@@ -1,11 +1,12 @@
 # Portfólio — gustavofranca.tech
 
-Portfólio de desenvolvedor do Gustavo Henrique França: home com nome gigante e carrossel curvo de projetos, projetos com estudos de caso, página sobre, contato com formulário e paleta de comandos (⌘K). Bilíngue: PT na raiz, EN em `/en`.
+Portfólio de desenvolvedor do Gustavo Henrique França: home com nome gigante e carrossel curvo de projetos, projetos com estudos de caso, página sobre, contato com formulário e paleta de comandos (⌘K). A home é dividida em capítulos, com rolagem suave e cor de fundo por seção. Bilíngue: PT na raiz, EN em `/en`.
 
 ## Stack
 
 - **Astro 7** com saída estática: toda página é pré-renderizada. A única rota de servidor é `/api/contato`, atendida pelo `@astrojs/node` (standalone). [ADR 0001](docs/adr/0001-astro-com-ilhas-react.md)
 - **React 19** só nas ilhas com estado (paleta, formulário, filtro de projetos), hidratadas o mais tarde possível.
+- **GSAP (ScrollTrigger) e Lenis** para o movimento, num chunk que baixa depois do `load` e não baixa com movimento reduzido. [ADR 0008](docs/adr/0008-home-em-capitulos.md)
 - **Tailwind 4** com tokens em `src/styles/tokens.css` (um tema só: branco, preto e rubi). Identidade visual em [`DESIGN.md`](DESIGN.md).
 - Conteúdo em coleções do Astro (MDX e JSON) com schema Zod em `src/content.config.ts`.
 - E-mail por SMTP (nodemailer), anti-spam com Cloudflare Turnstile, honeypot, tempo mínimo e limite por IP.
@@ -39,7 +40,7 @@ O pre-commit (lefthook) exige o [gitleaks](https://github.com/gitleaks/gitleaks)
 | `npm run audit:dist`     | Confere a CSP de cada HTML de `dist/client` (depois do build)                                                                   |
 | `npm run audit:fonts`    | Confere se as fontes publicadas têm glifo para todo caractere do build (depois do build)                                        |
 | `npm run fonts:subset`   | Gera de novo os subconjuntos das fontes em `src/assets/fonts/` (só ao mudar caractere ou peso)                                  |
-| `npm run budget`         | JS da home, gzip, limite de 80 KB (depois do build)                                                                             |
+| `npm run budget`         | JS da home, gzip, limite de 130 KB (depois do build)                                                                            |
 | `npm run lhci`           | Lighthouse CI em quatro páginas, com o orçamento (depois do build)                                                              |
 | `npm run covers`         | Gera `src/assets/projects/<slug>/cover.png` (1440x900) a partir de `scripts/covers/<slug>.html`; rode ao mudar uma capa de arte |
 | `npm run covers:capture` | Captura as telas públicas do Conexão Metodista pela rede (`scripts/covers/assets/`); manual, fora do CI                         |
@@ -71,7 +72,7 @@ Verificação completa antes de commitar: `check`, `lint`, `test`, `build`, `aud
 Regras em [`.claude/rules/qualidade.md`](.claude/rules/qualidade.md); decisões e medições em [ADR 0003](docs/adr/0003-orcamento-de-performance.md).
 
 - **Acessibilidade:** `tests/e2e/a11y-and-layout.spec.ts` percorre todas as rotas PT e EN (e as duas 404) nos temas escuro e claro: axe sem violação séria ou crítica, exatamente um `h1` e nada de rolagem horizontal em 360 px.
-- **JS da home:** `npm run budget` soma o que a home carrega sem interação (scripts inline, módulos, ilhas e seus imports estáticos); `import()` dinâmico, como o corpo da paleta, fica de fora.
+- **JS da home:** `npm run budget` soma o que a home carrega sem interação (scripts inline, módulos, ilhas e seus imports estáticos); `import()` dinâmico, como o corpo da paleta, fica de fora; a exceção é o chunk de movimento, que entra na conta. Limite de 130 KB, com tetos à parte para o movimento (55 KB) e o carrossel (6 KB).
 - **Fontes:** Archivo (texto e nome, dois arquivos) e JetBrains Mono (só código) saem de subconjuntos próprios em `src/assets/fonts/` (latim, Archivo em 400–800, Mono em 400–600, só os recursos OpenType de forma), gerados por `npm run fonts:subset` a partir do `@fontsource-variable` e versionados com a licença OFL ao lado. Peso fora desses intervalos ou caractere novo fora do Latim-1 e da Pontuação Geral: ampliar `scripts/subset-fonts.mjs`, gerar de novo e ajustar o `font-weight` do `@font-face` em `global.css`. O `npm run audit:fonts` falha listando o caractere sem glifo. [ADR 0003](docs/adr/0003-orcamento-de-performance.md)
 - **Lighthouse:** `lighthouserc.json` mede `/`, `/projetos/lumina`, `/sobre` e `/contato` no perfil mobile padrão (4G simulado), mediana de 3 execuções, sobre `dist/client` servido com compressão (como o Caddy faz em produção).
 - **Lighthouse no Windows com antivírus:** o Kaspersky injeta um script em toda página aberta pelo `chrome.exe` e estraga a medição. Use o `chrome-headless-shell` do Playwright:
@@ -122,10 +123,14 @@ O `-p 127.0.0.1:...` é só para teste local. Em produção a porta não é publ
 - [0002. CSP nativa do Astro, com hash dos scripts inline gerado no build](docs/adr/0002-csp.md)
 - [0003. Orçamento de performance: como medir e o que mudou para cumprir](docs/adr/0003-orcamento-de-performance.md)
 - [0004. Movimento e interação: CSS nativo, um script de 0,5 KB e cada efeito com o seu desligamento](docs/adr/0004-movimento-e-interacao.md)
+- [0005. Capa, clique e envio](docs/adr/0005-capa-clique-e-envio.md)
+- [0006. Camadas 3D](docs/adr/0006-camadas-3d.md)
+- [0007. Visual branco e carrossel](docs/adr/0007-visual-branco-e-carrossel.md)
+- [0008. Home em capítulos](docs/adr/0008-home-em-capitulos.md)
 
 ## Pendências conhecidas
 
-- **Compressão no Caddy de borda (fase 2):** o Caddy de borda precisa de `encode zstd gzip`. O LHCI mede com compressão (o servidor estático dele comprime) e a imagem Docker serve `dist/client` sem comprimir; sem o `encode`, o JS da home chega com ~209 KB em vez de ~65 KB e o orçamento deixa de valer em produção.
+- **Compressão no Caddy de borda (fase 2):** o Caddy de borda precisa de `encode zstd gzip`. O LHCI mede com compressão (o servidor estático dele comprime) e a imagem Docker serve `dist/client` sem comprimir; sem o `encode`, o JS da home chega sem compressão e o orçamento deixa de valer em produção.
 - **Caddy de borda (fase 2):** cabeçalhos que não cabem na `<meta>`: `frame-ancestors 'none'`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (câmera, microfone e geolocalização desligados). E redirecionar `www` para o domínio sem `www`: `allowedDomains` só confia em `gustavofranca.tech`, então um POST do formulário vindo de `www` recebe 403.
 - **Caddy servindo `dist/client` (fase 2):** as páginas são `sobre/index.html`, `projetos/lumina/index.html` etc. Com `file_server` puro, o Caddy responde `/sobre` com 308 para `/sobre/`, e o canonical e o sitemap (sem barra no fim) passam a apontar para um redirecionamento. Se o Caddy servir os estáticos, use `try_files {path} {path}/index.html` antes do `file_server` ([documentação do `try_files`](https://caddyserver.com/docs/caddyfile/directives/try_files); não testado ainda); ou encaminhe tudo para o servidor Node da imagem, que já responde `/sobre` sem redirecionar.
 - **Porta 4321 fora do host (fase 2):** no compose, o serviço `portfolio` não publica a porta (`ports:`); o Caddy alcança o contêiner pela rede do Docker. Publicada, qualquer um falaria direto com o Node mandando um `X-Forwarded-For` forjado e escaparia do limite por IP: `clientIp` (`src/lib/contact/request.ts`) confia no último valor do cabeçalho porque ele é escrito pelo Caddy.

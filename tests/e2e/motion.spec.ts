@@ -1,9 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { drawsBySoftware } from "./helpers/renderer";
 
-// Movimento e interação (docs/adr/0004-movimento-e-interacao.md). O reset global de
-// movimento reduzido não alcança scroll-driven nem view transitions:
-// cada efeito precisa desligar sozinho, e é isso que este arquivo confere.
+// Movimento e interação (docs/adr/0004-movimento-e-interacao.md e 0008-home-em-capitulos.md).
+// O reset global de movimento reduzido não alcança scroll-driven, view transitions nem JS:
+// cada efeito precisa desligar sozinho, e é isso que este arquivo confere. Os efeitos em
+// CSS (animation-timeline) seguem valendo onde o GSAP não assume.
 
 const PAGES = ["/", "/sobre", "/projetos", "/projetos/lumina"];
 

@@ -24,10 +24,12 @@ Nenhuma tarefa está pronta sem rodar e ver passar: `npm run check`, `npm run li
 | Lighthouse mobile: Performance | ≥ 95 |
 | Lighthouse: Acessibilidade / SEO | 100 |
 | Lighthouse: Boas práticas | ≥ 95 |
-| JS total na home (gzip) | ≤ 80 KB |
+| JS total na home (gzip) | ≤ 130 KB |
+| Chunk de movimento (gzip) | ≤ 55 KB |
 | LCP (4G simulado) | < 1,5 s |
 | CLS | < 0,05 |
 
+- GSAP e Lenis só no chunk `motion*.js`, baixado depois do `load`; `npm run budget` o soma no total da home e falha se ele não existir. O LCP não espera por ele.
 - Imagem acima da dobra com `loading="eager"` e `fetchpriority="high"`; o resto lazy.
 - WebGL só no carrossel da home, escrito à mão, baixado sob demanda, teto de 6 KB gzip (`npm run budget`); sem GPU, a lista simples vale. Fontes da home ≤ 52 KB; sem fonte de CDN externa.
 
