@@ -101,3 +101,21 @@ export function magnet(pointer: Point, rect: Rect, strength = 0.12): Point {
     y: y + (pointer.y - y) * strength,
   };
 }
+
+// Número de um texto como "441" ou "3,5 ms", para o contador: o valor e como escrever um
+// intermediário com o mesmo separador decimal, casas e sufixo.
+export function parseCount(
+  text: string,
+): { value: number; format: (n: number) => string } | null {
+  const match = /^(\D*)(\d+(?:([.,])(\d+))?)(.*)$/.exec(text);
+  if (!match) return null;
+  const [, prefix = "", number = "", separator, decimals = "", suffix = ""] =
+    match;
+  return {
+    value: Number(number.replace(",", ".")),
+    format: (n) =>
+      prefix +
+      n.toFixed(decimals.length).replace(".", separator ?? ".") +
+      suffix,
+  };
+}

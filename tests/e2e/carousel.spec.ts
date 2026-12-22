@@ -426,7 +426,8 @@ test.describe("cena curva", () => {
       await page.mouse.move(640, 400);
       const seen: string[] = [];
       const contact = page.locator("#contact-title");
-      for (let i = 0; i < 80; i++) {
+      // Folga para os capítulos presos abaixo do carrossel.
+      for (let i = 0; i < 140; i++) {
         if (await contact.isVisible().then((v) => v && inViewport(page))) break;
         const before = await page.evaluate(() => scrollY);
         await page.mouse.wheel(0, 100);
@@ -901,7 +902,9 @@ test.describe("tirar a faixa não faz a página pular", () => {
     await page.locator("#contact-title").scrollIntoViewIfNeeded();
     const before = await page.evaluate(
       () =>
-        document.querySelector("#contact-title")!.getBoundingClientRect().top,
+        document
+          .querySelector("section[aria-labelledby=contact-title]")!
+          .getBoundingClientRect().top,
     );
     await page.evaluate(() =>
       document
@@ -915,7 +918,9 @@ test.describe("tirar a faixa não faz a página pular", () => {
     await frames(page, 3);
     const after = await page.evaluate(
       () =>
-        document.querySelector("#contact-title")!.getBoundingClientRect().top,
+        document
+          .querySelector("section[aria-labelledby=contact-title]")!
+          .getBoundingClientRect().top,
     );
     expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
   });
@@ -1077,7 +1082,9 @@ test.describe("revisão: janela, entrada e textura", () => {
     const top = () =>
       page.evaluate(
         () =>
-          document.querySelector("#contact-title")!.getBoundingClientRect().top,
+          document
+            .querySelector("section[aria-labelledby=contact-title]")!
+            .getBoundingClientRect().top,
       );
     const before = await top();
     await page.emulateMedia({ reducedMotion: "reduce" });

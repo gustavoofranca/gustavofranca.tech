@@ -1,0 +1,34 @@
+---
+interface Props {
+  // Nomes das tecnologias (de stack.json), na ordem da lista.
+  names: string[];
+}
+
+const { names } = Astro.props;
+const half = Math.ceil(names.length / 2);
+// Cada linha duas vezes: andando 25% ela não descobre a borda nem em tela larga.
+const lines = [names.slice(0, half), names.slice(half)].map((line) => [
+  ...line,
+  ...line,
+]);
+---
+
+{/* Desenho: a leitura é a lista numerada logo abaixo. Anda com a rolagem (effects.ts);
+    sem movimento fica parado. */}
+<div
+  data-testid="stack-strips"
+  aria-hidden="true"
+  translate="no"
+  class="-mx-[clamp(1rem,3.4vw,3.25rem)] mt-10 overflow-hidden select-none md:mt-14"
+>
+  {lines.map((line) => (
+    <div
+      data-strip
+      class="flex w-max gap-x-[0.6em] text-[clamp(2.5rem,7vw,6rem)] leading-[1.15] font-extrabold tracking-[-0.03em] whitespace-nowrap"
+    >
+      {line.map((name) => (
+        <span>{name}</span>
+      ))}
+    </div>
+  ))}
+</div>

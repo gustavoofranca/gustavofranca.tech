@@ -42,43 +42,48 @@ const LAYERS = [
 <section
   aria-labelledby="layers-title"
   data-chapter="ink"
-  class="on-ink section-y page-x grid w-full gap-10 md:grid-cols-[1fr_1.1fr] md:items-center"
+  class="on-ink section-y page-x w-full"
 >
-  <div>
-    <SectionTitle id="layers-title" label={dict.sections.insideLumina} />
-    <ol role="list" class="mt-10 grid gap-6">
-      {LAYERS.map((layer) => (
-        <li class:list={["border-l-4 pl-5", layer.bar]}>
-          <b class="text-2xl font-bold tracking-tight">{layer.name}</b>
-          <p class="mt-1 max-w-[44ch] leading-normal text-pretty text-muted">
-            {layer.text}
-          </p>
-        </li>
-      ))}
-    </ol>
-    <a
-      href={routePath("project", locale, "lumina")}
-      class="pressable mt-10 inline-flex min-h-12 items-center border-2 border-fg px-5 font-semibold hover-fine:bg-fg hover-fine:text-bg"
-    >
-      {dict.home.layers.caseStudy}
-    </a>
-  </div>
+  {/* O que fica preso na rolagem (effects.ts); as métricas passam depois. */}
+  <div data-pin="lumina">
+    <div class="grid gap-10 md:grid-cols-[1fr_1.1fr] md:items-center">
+      <div>
+        <SectionTitle id="layers-title" label={dict.sections.insideLumina} />
+        <ol role="list" class="mt-10 grid gap-6">
+          {LAYERS.map((layer) => (
+            <li class:list={["border-l-4 pl-5", layer.bar]}>
+              <b class="text-2xl font-bold tracking-tight">{layer.name}</b>
+              <p class="mt-1 max-w-[44ch] leading-normal text-pretty text-muted">
+                {layer.text}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <a
+          href={routePath("project", locale, "lumina")}
+          class="pressable mt-10 inline-flex min-h-12 items-center border-2 border-fg px-5 font-semibold hover-fine:bg-fg hover-fine:text-bg"
+        >
+          {dict.home.layers.caseStudy}
+        </a>
+      </div>
 
-  {/* Decorativa: a lista ao lado diz tudo. */}
-  <div data-testid="layers-scene" aria-hidden="true" class="layers-scene">
-    <div class="layers-stack">
-      {LAYERS.map((layer) => (
-        <div data-testid="layer" class="layers-plate">
-          {layer.name}
+      {/* Decorativa: a lista ao lado diz tudo. */}
+      <div data-testid="layers-scene" aria-hidden="true" class="layers-scene">
+        <div class="layers-stack">
+          {LAYERS.map((layer) => (
+            <div data-testid="layer" class="layers-plate">
+              {layer.name}
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   </div>
   {metrics.length > 0 && (
     <div
       role="group"
       aria-label={dict.lumina.metricsTitle}
-      class="border-t-2 border-line pt-8 md:col-span-2"
+      class="mt-10 border-t-2 border-line pt-8"
     >
       <dl data-testid="lumina-metrics" class="grid gap-8 sm:grid-cols-3">
         {metrics.map((m) => (

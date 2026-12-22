@@ -61,22 +61,29 @@ function onClick(event: MouseEvent) {
   goTo(target, false);
 }
 
-// Página aberta já com #secao. O navegador já saltou e o motor só chega depois do load:
-// só acerta a posição e leva o foco se o visitante ainda não saiu do lugar.
+// Página aberta já com #secao: o navegador já saltou e o motor só chega depois do load.
+// Diz se o visitante ainda não saiu do lugar.
+export function isAtInitialHash(): boolean {
+  const target = targetOf(location.hash);
+  if (!target) return false;
+  return (
+    scrollY === 0 ||
+    Math.abs(target.getBoundingClientRect().top - offsetOf(target)) <= 2
+  );
+}
+
+// Acerta a posição e leva o foco.
 function settleInitialHash() {
   const target = targetOf(location.hash);
   if (!target) return;
-  const untouched =
-    scrollY === 0 ||
-    Math.abs(target.getBoundingClientRect().top - offsetOf(target)) <= 2;
   const active = document.activeElement;
-  if (!untouched || (active !== document.body && active !== target)) return;
+  if (active !== document.body && active !== target) return;
   goTo(target, true);
 }
 
 // Devolve o desligamento: sem o motor, as âncoras voltam a ser nativas.
-export function startAnchors(): () => void {
+export function startAnchors(atHash: boolean): () => void {
   document.addEventListener("click", onClick);
-  settleInitialHash();
+  if (atHash) settleInitialHash();
   return () => document.removeEventListener("click", onClick);
 }

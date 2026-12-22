@@ -494,8 +494,9 @@ test.describe("clique nos botões", () => {
 });
 
 // Camadas do Lumina (ADR 0006): a pilha começa quase fechada, abre com a rolagem e
-// fecha ao voltar. A animação é da cena (view-timeline), então só anda com a cena na
-// janela; sem animação por rolagem ou com movimento reduzido, fica aberta e parada.
+// fecha ao voltar. Com a seção presa (a partir de 768 px, motion no ar) quem comanda é o
+// ScrollTrigger; sem prender, a view-timeline da cena. Sem animação por rolagem ou com
+// movimento reduzido, fica aberta e parada.
 const LAYERS_VIEWPORTS = [
   { width: 1280, height: 800, open: 120 },
   { width: 768, height: 1024, open: 120 },
@@ -509,11 +510,30 @@ async function liftAt(page: Page, fraction: number) {
     const box = scene.getBoundingClientRect();
     window.scrollBy(0, box.top + box.height / 2 - f * window.innerHeight);
   }, fraction);
+  return lift(page);
+}
+
+async function lift(page: Page) {
   const layer = page.getByTestId("layer").first();
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
   return layer.evaluate(
     (el) => new DOMMatrix(getComputedStyle(el).transform).m43,
   );
+}
+
+// Rola para uma tela antes (-1) ou depois (1) do começo da seção presa.
+async function liftAroundPin(page: Page, side: -1 | 1) {
+  await page.evaluate((s) => {
+    const spacer = document.querySelector(
+      '[data-pin="lumina"]',
+    )!.parentElement!;
+    const top = spacer.getBoundingClientRect().top + scrollY;
+    window.__motion!.lenis!.scrollTo(top + s * innerHeight, {
+      immediate: true,
+      force: true,
+    });
+  }, side);
+  return lift(page);
 }
 
 test.describe("camadas do Lumina", () => {
@@ -538,9 +558,18 @@ test.describe("camadas do Lumina", () => {
           );
         }
         // Fechada: 1,5 nível x 0,4 rem entre placas.
-        await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
-        await expect.poll(() => liftAt(page, 0.5)).toBeCloseTo(open, 0);
-        await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
+        if (width < 768) {
+          await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
+          await expect.poll(() => liftAt(page, 0.5)).toBeCloseTo(open, 0);
+          await expect.poll(() => liftAt(page, 1)).toBeCloseTo(9.6, 0);
+          return;
+        }
+        await expect(
+          page.locator('.pin-spacer > [data-pin="lumina"]'),
+        ).toHaveCount(1);
+        await expect.poll(() => liftAroundPin(page, -1)).toBeCloseTo(9.6, 0);
+        await expect.poll(() => liftAroundPin(page, 1)).toBeCloseTo(open, 0);
+        await expect.poll(() => liftAroundPin(page, -1)).toBeCloseTo(9.6, 0);
       });
 
       test("com movimento reduzido ficam abertas e paradas", async ({
@@ -598,9 +627,12 @@ test.describe("camadas do Lumina", () => {
 test.describe("frase-manifesto", () => {
   test.describe("movimento normal", () => {
     test.use({ reducedMotion: "no-preference" });
-    test("a camada de luz acende por palavra com a rolagem", async ({
+    test("sem o chunk, a camada de luz acende por palavra com a rolagem", async ({
       page,
     }) => {
+      await page.route(/\/_astro\/motion\.[^/]*\.js$/, (route) =>
+        route.abort(),
+      );
       await page.goto("/");
       expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
         "manifesto-light",
@@ -791,5 +823,148 @@ test.describe("rolagem suave", () => {
     await page.waitForTimeout(2000);
     await expect(page.locator("html.motion-on")).toHaveCount(0);
     await expect(page.locator(".lenis")).toHaveCount(0);
+  });
+});
+
+test.describe("capítulos presos", () => {
+  test.use({ isMobile: false, hasTouch: false });
+
+  const spacers = (page: Page) => page.locator(".pin-spacer");
+
+  // Opacidade somada (própria e dos pais) de cada texto dos capítulos.
+  const faded = (page: Page) =>
+    page.locator("[data-chapter]").evaluateAll((sections) =>
+      sections.flatMap((section) =>
+        [section, ...section.querySelectorAll("*")].flatMap((el) => {
+          const own = [...el.childNodes].some(
+            (n) => n.nodeType === 3 && n.textContent?.trim(),
+          );
+          let opacity = 1;
+          for (let node: Element | null = el; node; node = node.parentElement) {
+            opacity *= Number(getComputedStyle(node).opacity);
+          }
+          return own && opacity < 1 ? [el.textContent?.trim()] : [];
+        }),
+      ),
+    );
+
+  async function jumpTo(page: Page, selector: string, offset = 0) {
+    await page.evaluate(
+      ([sel, extra]) => {
+        window.__motion!.lenis!.resize();
+        const el = document.querySelector(sel as string)!;
+        const top = el.getBoundingClientRect().top + scrollY;
+        window.__motion!.lenis!.scrollTo(top + (extra as number), {
+          immediate: true,
+          force: true,
+        });
+      },
+      [selector, offset],
+    );
+  }
+
+  test.describe("1280 x 800", () => {
+    test.use({
+      reducedMotion: "no-preference",
+      viewport: { width: 1280, height: 800 },
+    });
+
+    test("os princípios e a frase acendem presos, sem nunca sumir", async ({
+      page,
+    }) => {
+      await openWithEngine(page);
+      for (const [pin, item] of [
+        ["principles", "li"],
+        ["manifesto", ".manifesto-word"],
+      ] as const) {
+        const last = page.locator(`[data-pin="${pin}"] ${item}`).last();
+        const spacer = `.pin-spacer:has(> [data-pin="${pin}"])`;
+        await jumpTo(page, spacer, -400);
+        await expect(last).toHaveCSS("opacity", "0.15");
+        await jumpTo(page, spacer, 1600);
+        await expect(last).toHaveCSS("opacity", "1");
+      }
+    });
+
+    test("o contador termina no valor do HTML", async ({ page }) => {
+      await openWithEngine(page);
+      const numbers = page.locator("#numeros [data-count]");
+      const values = await numbers.evaluateAll((els) =>
+        els.map((el) => (el as HTMLElement).dataset["count"]!),
+      );
+      await jumpTo(page, "#numeros");
+      // Conta a partir de zero: em algum momento o texto é outro.
+      await expect(numbers.first()).not.toHaveText(values[0]!);
+      await expect(numbers).toHaveText(values);
+      for (const [i, value] of values.entries()) {
+        await expect(numbers.nth(i)).toHaveAttribute("aria-label", value);
+      }
+    });
+
+    test("tela baixa solta o que não cabe e prende de novo depois", async ({
+      page,
+    }) => {
+      await openWithEngine(page);
+      await expect(spacers(page)).toHaveCount(3);
+      await page.setViewportSize({ width: 1280, height: 520 });
+      await expect(
+        page.locator('.pin-spacer > [data-pin="lumina"]'),
+      ).toHaveCount(0);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await expect(spacers(page)).toHaveCount(3);
+    });
+
+    test("ligar o movimento reduzido solta tudo", async ({ page }) => {
+      await openWithEngine(page);
+      await expect(spacers(page)).toHaveCount(3);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(spacers(page)).toHaveCount(0);
+      expect(await faded(page)).toEqual([]);
+      // O revert deixa o atributo vazio.
+      for (const el of await page.locator("[data-strip], [data-giant]").all()) {
+        await expect(el).toHaveCSS("transform", "none");
+      }
+    });
+
+    test("página aberta com #stack para na seção, depois das presas", async ({
+      page,
+    }) => {
+      await openWithEngine(page, "/#stack");
+      await expect(page.locator("#stack")).toBeFocused();
+      await expect
+        .poll(() => gapBelowHeader(page, "#stack"))
+        // scroll-mt-6 da seção.
+        .toBeLessThanOrEqual(28);
+    });
+  });
+
+  test.describe("celular (375 x 812)", () => {
+    test.use({
+      reducedMotion: "no-preference",
+      viewport: { width: 375, height: 812 },
+    });
+
+    test("nada fica preso", async ({ page }) => {
+      await openWithEngine(page);
+      await expect(page.locator('[data-pin="lumina"]')).toHaveCount(1);
+      await expect(spacers(page)).toHaveCount(0);
+    });
+  });
+
+  test.describe("movimento reduzido", () => {
+    test.use({
+      reducedMotion: "reduce",
+      viewport: { width: 1280, height: 800 },
+    });
+
+    test("nenhuma seção presa e todo texto com opacidade 1", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      // Passa do prazo em que o motor ligaria.
+      await page.waitForTimeout(2000);
+      await expect(spacers(page)).toHaveCount(0);
+      expect(await faded(page)).toEqual([]);
+    });
   });
 });

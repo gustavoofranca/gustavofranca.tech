@@ -24,19 +24,21 @@ const words = (await getManifesto(locale)).split(/\s+/).filter(Boolean);
     {/* O <p> traz o texto uma vez só (innerText, cópia e busca). A camada acesa de cada
       palavra é um ::after com o texto vindo de data-word e alternativa vazia, então
       não entra no texto da página nem no leitor de tela. */}
-    <p
-      data-testid="manifesto"
-      class="manifesto max-w-[18ch] text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance"
-    >
-      {words.map((word, i) => (
-        <Fragment>
-          {i > 0 && " "}
-          <span class="manifesto-word" data-word={word}>
-            {word}
-          </span>
-        </Fragment>
-      ))}
-    </p>
+    <div data-pin="manifesto">
+      <p
+        data-testid="manifesto"
+        class="manifesto max-w-[18ch] text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance"
+      >
+        {words.map((word, i) => (
+          <Fragment>
+            {i > 0 && " "}
+            <span class="manifesto-word" data-word={word}>
+              {word}
+            </span>
+          </Fragment>
+        ))}
+      </p>
+    </div>
   </section>
 )}
 
@@ -72,6 +74,14 @@ const words = (await getManifesto(locale)).split(/\s+/).filter(Boolean);
         animation-range: entry 100% cover 45%;
       }
     }
+  }
+
+  /* Seção presa (effects.ts): o GSAP acende a própria palavra, e a camada do CSS sai. */
+  .manifesto-scrubbed .manifesto-word {
+    color: var(--fg);
+  }
+  .manifesto-scrubbed .manifesto-word::after {
+    content: none;
   }
 
   @keyframes manifesto-light {

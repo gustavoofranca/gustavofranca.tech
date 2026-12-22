@@ -5,6 +5,7 @@ import {
   cursorTarget,
   magnet,
   selectionColors,
+  parseCount,
   shouldPin,
 } from "../../src/lib/motion";
 
@@ -127,5 +128,23 @@ describe("magnet", () => {
         0.5,
       ),
     ).toEqual({ x: 40, y: 70 });
+  });
+});
+
+describe("parseCount", () => {
+  test.each([
+    ["441", 441, "200", 200],
+    ["3,5 ms", 3.5, "1,2 ms", 1.2],
+    ["3.5 ms", 3.5, "1.2 ms", 1.2],
+    ["95%", 95, "7%", 7],
+  ])("%s: lê o número e formata como o original", (text, value, out, n) => {
+    const count = parseCount(text);
+    expect(count?.value).toBe(value);
+    expect(count?.format(n)).toBe(out);
+    expect(count?.format(value)).toBe(text);
+  });
+
+  test("sem número não há contagem", () => {
+    expect(parseCount("rápido")).toBeNull();
   });
 });

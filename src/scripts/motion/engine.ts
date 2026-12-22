@@ -1,8 +1,9 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { startAnchors } from "./anchors";
+import { isAtInitialHash, startAnchors } from "./anchors";
 import { startChapters } from "./chapters";
+import { startEffects } from "./effects";
 
 // Áreas com rolagem própria, onde o Lenis não toca na roda (além de quem leva o atributo
 // data-lenis-prevent, como a lista da paleta ⌘K). Por seletor porque o <pre> dos estudos
@@ -42,6 +43,8 @@ export function start() {
       ScrollTrigger.refresh();
     },
     destroy() {
+      // Antes: o revert solta as seções presas e limpa os estilos.
+      stopEffects();
       for (const trigger of ScrollTrigger.getAll()) trigger.kill();
       gsap.ticker.remove(tick);
       // Volta ao padrão do GSAP.
@@ -54,9 +57,12 @@ export function start() {
     },
   };
 
+  // Medido antes das seções presas, que empurram o alvo da âncora para baixo.
+  const atHash = isAtInitialHash();
+  const stopEffects = startEffects();
   const stopChapters = startChapters();
 
   // Depois do window.__motion (a rolagem passa por ele) e com as posições já medidas.
   ScrollTrigger.refresh();
-  const stopAnchors = startAnchors();
+  const stopAnchors = startAnchors(atHash);
 }
