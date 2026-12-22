@@ -32,7 +32,12 @@ const photos = import.meta.glob<{ default: ImageMetadata }>(
 const photo = Object.values(photos)[0]?.default;
 ---
 
-<section aria-labelledby="hero-title" class="hero" data-testid="hero">
+<section
+  aria-labelledby="hero-title"
+  class="hero"
+  data-testid="hero"
+  data-chapter="paper"
+>
   <div class="hero-intro">
     <p class="text-sm font-semibold text-muted">{dict.hero.available}</p>
     <p class="hero-tagline">

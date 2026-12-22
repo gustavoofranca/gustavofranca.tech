@@ -13,11 +13,15 @@ const words = (await getManifesto(locale)).split(/\s+/).filter(Boolean);
 
 {/* Vazio enquanto a frase for rascunho (PUBLIC_HIDE_DRAFTS). */}
 {words.length > 0 && (
-  <section aria-labelledby="manifesto-title" class="section-y page-x">
+  <section
+    aria-labelledby="manifesto-title"
+    data-chapter="accent"
+    class="on-accent section-y page-x"
+  >
     <h2 id="manifesto-title" class="sr-only">
       {dict.sections.manifesto}
     </h2>
-    {/* O <p> traz o texto uma vez só (innerText, cópia e busca). A camada rubi de cada
+    {/* O <p> traz o texto uma vez só (innerText, cópia e busca). A camada acesa de cada
       palavra é um ::after com o texto vindo de data-word e alternativa vazia, então
       não entra no texto da página nem no leitor de tela. */}
     <p
@@ -41,7 +45,7 @@ const words = (await getManifesto(locale)).split(/\s+/).filter(Boolean);
     position: relative;
     display: inline-block;
   }
-  /* Camada rubi sobre a palavra, só com opacity (estilo.md não deixa animar color).
+  /* Camada de luz sobre a palavra (o fundo é rubi), só com opacity (estilo.md não deixa animar color).
      Sem suporte ou com movimento reduzido: a frase fica inteira em --fg e a camada
      não existe. Cada palavra tem a própria view(): o mesmo nome em cada span, e o filho
      enxerga o do ancestral mais próximo. */
@@ -50,7 +54,8 @@ const words = (await getManifesto(locale)).split(/\s+/).filter(Boolean);
       .manifesto-word {
         view-timeline-name: --manifesto-word;
         view-timeline-axis: block;
-        color: var(--muted);
+        /* Apagada mas legível: 3:1 ou mais sobre o rubi em letra grande. */
+        color: color-mix(in srgb, var(--fg) 75%, var(--bg));
       }
       .manifesto-word::after {
         /* A 2ª declaração dá texto alternativo vazio; a 1ª é o fallback. */
@@ -58,7 +63,7 @@ const words = (await getManifesto(locale)).split(/\s+/).filter(Boolean);
         content: attr(data-word) / "";
         position: absolute;
         inset: 0;
-        color: var(--accent);
+        color: var(--fg);
         opacity: 0;
         animation-name: manifesto-light;
         animation-timing-function: linear;

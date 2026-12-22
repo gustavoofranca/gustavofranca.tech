@@ -61,19 +61,20 @@ test.describe("cabeçalho e acessibilidade básica", () => {
     expect(await page.evaluate(() => scrollY)).toBe(before);
   });
 
-  test("com movimento, só o cabeçalho da home fica transparente", async ({
+  test("com movimento, só o cabeçalho da home copia as cores do body", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const header = page.locator("body > header");
     await page.goto("/");
     await expect(page.locator("html")).toHaveClass(/\bmotion-on\b/);
-    await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(header).toHaveCSS("mix-blend-mode", "normal");
-    // O texto e o foco seguem a cor do body (os capítulos vão mudá-la).
-    await page.evaluate(() =>
-      document.body.style.setProperty("color", "rgb(1, 2, 3)"),
-    );
+    // O fundo, o texto e o foco seguem o body, que os capítulos pintam.
+    await page.evaluate(() => {
+      document.body.style.setProperty("color", "rgb(1, 2, 3)");
+      document.body.style.setProperty("background-color", "rgb(4, 5, 6)");
+    });
+    await expect(header).toHaveCSS("background-color", "rgb(4, 5, 6)");
     const about = header.getByRole("link", { name: "Sobre" });
     await expect(about).toHaveCSS("color", "rgb(1, 2, 3)");
     await page.keyboard.press("Tab");

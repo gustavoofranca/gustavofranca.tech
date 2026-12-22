@@ -7,10 +7,16 @@
   --fg: #000000;
   --muted: #55555c;
   --line: #d9d9de;
-  --accent: #d00c50;
+  --surface-2: #f1f0ee;
+  /* Rubi fixo: --accent vira branco quando o capítulo rubi pinta a página inteira. */
+  --ruby: #d00c50;
+  --accent: var(--ruby);
   --accent-strong: #900c3e;
   --on-accent: #ffffff;
   --focus: var(--accent);
+  /* Seleção de texto: inverte a cor (claro aqui; preto e rubi abaixo). */
+  --sel-bg: var(--ruby);
+  --sel-fg: #ffffff;
 
   --duration-fast: 150ms;
   --duration-base: 250ms;
@@ -23,7 +29,10 @@
    Em @layer base de propósito: fora de camada, estas regras venceriam qualquer utilitário
    posto no mesmo elemento (ex.: hover-fine:bg-accent-strong na faixa .on-accent). */
 @layer base {
-  .on-ink {
+  /* O body entra nas mesmas regras quando o movimento pinta a página pelo capítulo em
+     vista (data-chapter-now, src/scripts/motion/chapters.ts). */
+  .on-ink,
+  html[data-chapter-now="ink"] body {
     --bg: #000000;
     --fg: #ffffff;
     --muted: #b8b8c0;
@@ -33,14 +42,52 @@
     color: var(--fg);
   }
 
-  .on-accent {
-    --bg: var(--accent);
+  .on-accent,
+  html[data-chapter-now="accent"] body {
+    --bg: var(--ruby);
     --fg: #ffffff;
     --muted: #ffffff;
     --line: rgb(255 255 255 / 0.4);
     --focus: #ffffff;
     background-color: var(--bg);
     color: var(--fg);
+  }
+
+  .on-surface-2,
+  html[data-chapter-now="surface-2"] body {
+    --bg: var(--surface-2);
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+
+  .on-ink,
+  .on-accent {
+    --sel-bg: #ffffff;
+    --sel-fg: #000000;
+  }
+
+  /* Com a página rubi, o que é rubi em outra seção ainda na tela sumiria: inverte. */
+  html[data-chapter-now="accent"] body {
+    --accent: #ffffff;
+    --accent-strong: var(--surface-2);
+    --on-accent: var(--ruby);
+  }
+
+  /* Com movimento as seções não têm cor própria: fundo e tokens vêm do body. A seleção
+     vem do <html>, onde o motor a escreve. */
+  html.motion-on [data-chapter] {
+    --bg: inherit;
+    --fg: inherit;
+    --muted: inherit;
+    --line: inherit;
+    --focus: inherit;
+    --accent: inherit;
+    --accent-strong: inherit;
+    --on-accent: inherit;
+    --sel-bg: inherit;
+    --sel-fg: inherit;
+    background-color: transparent;
+    color: inherit;
   }
 }
 

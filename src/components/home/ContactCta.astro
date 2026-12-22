@@ -12,11 +12,12 @@ const { locale } = Astro.props;
 const dict = t(locale);
 ---
 
-{/* Bloco rubi de ponta a ponta. Dentro de .on-accent só valem os tokens novos (fg,
-    muted, on-accent...): o branco do botão vem de on-accent. */}
+{/* Bloco preto de ponta a ponta, com "França" em rubi (grande: 3,9:1 basta). O branco
+    do botão vem de on-accent e o texto dele, de accent. */}
 <section
   aria-labelledby="contact-title"
-  class="on-accent overflow-hidden pt-[clamp(4rem,9vw,8rem)]"
+  data-chapter="ink"
+  class="on-ink overflow-hidden pt-[clamp(4rem,9vw,8rem)]"
 >
   <div class="page-x">
     <SectionTitle id="contact-title" label={dict.contact.title} />
@@ -42,7 +43,7 @@ const dict = t(locale);
   <div
     aria-hidden="true"
     translate="no"
-    class="mt-[clamp(1.5rem,4vw,3rem)] px-[clamp(0.5rem,1.7vw,1.6rem)] pb-[0.3em] font-name text-[min(27vw,32rem)] leading-[0.82] font-extrabold whitespace-nowrap select-none"
+    class="mt-[clamp(1.5rem,4vw,3rem)] text-accent px-[clamp(0.5rem,1.7vw,1.6rem)] pb-[0.3em] font-name text-[min(27vw,32rem)] leading-[0.82] font-extrabold whitespace-nowrap select-none"
   >
     França
   </div>

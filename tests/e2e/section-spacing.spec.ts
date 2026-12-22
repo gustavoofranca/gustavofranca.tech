@@ -56,7 +56,7 @@ for (const [locale, home, about] of [
     );
   });
 
-  test(`${locale}: home, entre a stack e a trajetória (brancas) o espaço é um só`, async ({
+  test(`${locale}: home, entre a stack (cinza) e a trajetória o respiro é inteiro`, async ({
     page,
   }) => {
     await page.goto(home);
@@ -64,10 +64,11 @@ for (const [locale, home, about] of [
     const stack = await box(page, "section#stack");
     const timeline = await box(page, "section[aria-labelledby=timeline-title]");
     expect(timeline.y - (stack.y + stack.height)).toBeCloseTo(0, 0);
-    const space =
-      (await padding(page, "section#stack", "Bottom")) +
-      (await padding(page, "section[aria-labelledby=timeline-title]", "Top"));
-    expect(space).toBeCloseTo(unit, 0);
+    // Seção de cor própria não divide o respiro com a vizinha.
+    expect(await padding(page, "section#stack", "Bottom")).toBeCloseTo(unit, 0);
+    expect(
+      await padding(page, "section[aria-labelledby=timeline-title]", "Top"),
+    ).toBeCloseTo(unit, 0);
   });
 
   test(`${locale}: sobre, trajetória, idiomas/cursos e stack não dobram o espaço`, async ({

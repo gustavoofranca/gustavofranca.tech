@@ -15,7 +15,9 @@ Visual branco: fundo branco, letra preta, rubi `#D00C50`, nome gigante no topo e
 | `on-accent`             | `#ffffff` | Texto sobre rubi (5,4:1)                                      |
 | `focus`                 | `accent`  | Anel de foco (branco dentro de `.on-ink` e `.on-accent`)      |
 
-- **Blocos de cor própria:** `.on-ink` (preto) e `.on-accent` (rubi) redefinem `bg`, `fg`, `muted`, `line` e `focus` para tudo o que está dentro. Dentro deles só valem estes tokens.
+- **Blocos de cor própria:** `.on-ink` (preto), `.on-accent` (rubi) e `.on-surface-2` (cinza `#f1f0ee`, token `surface-2`) redefinem os tokens para tudo o que está dentro. Dentro deles só valem estes tokens.
+- **Capítulos da home:** cada seção leva `data-chapter`. Sem movimento pinta o próprio fundo; com movimento o `body` troca de cor em 0,3 s pelo capítulo que cruza 55% da janela e os tokens acompanham (no capítulo rubi, `accent` vira branco).
+- **Seleção de texto:** inverte a cor. Sobre claro, fundo rubi e texto branco; sobre preto ou rubi, fundo branco e texto preto (`--sel-bg`, `--sel-fg`).
 - **Rubi sobre preto dá 3,9:1:** só forma ou texto grande, nunca texto pequeno. O rubi aparece em poucos lugares e em áreas grandes; não pinta palavra solta em título.
 - **Cor não é o único meio** (WCAG 1.4.1): o nível da stack tem barras com contorno e texto oculto; o erro de formulário tem ícone, texto e borda grossa.
 - **Cor literal** só em `tokens.css`, no espelho de `src/lib/og.ts` (imagem de compartilhamento) e nos SVGs de diagrama, que não enxergam variáveis CSS (ADR 0007).
@@ -47,7 +49,7 @@ Visual branco: fundo branco, letra preta, rubi `#D00C50`, nome gigante no topo e
 5. **Stack:** linhas largas numeradas, sem cartão (ver abaixo).
 6. **Trajetória:** as três experiências mais recentes, em linhas com a linha do tempo.
 7. **Frase-manifesto:** uma frase em letra grande (`about.json` › `manifesto`), na escala dos títulos de seção, com palavras que acendem em rubi com a rolagem.
-8. **Contato:** faixa rubi (`.on-accent`) com "Falar comigo", e-mail e "França" gigante.
+8. **Contato:** faixa preta (`.on-ink`) com "Falar comigo", e-mail e "França" gigante em rubi.
 
 ## Outras páginas
 

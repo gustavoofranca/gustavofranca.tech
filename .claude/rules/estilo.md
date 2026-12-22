@@ -10,7 +10,7 @@ A direção visual está decidida: **visual branco** (branco, preto e rubi, nome
 
 ## Tokens
 - Toda cor, fonte, raio e duração de animação vem de `src/styles/tokens.css` (exposto ao Tailwind via `@theme`). **Nenhuma cor literal** (`#...`, `rgb()`) fora desse arquivo; exceções: o espelho em `src/lib/og.ts` e os SVGs de diagrama, que não enxergam variáveis (ADR 0007).
-- Há um tema só (branco). Não existe tema escuro nem teste de tema no componente. Dentro de `.on-ink` e `.on-accent` valem só os tokens `bg`, `fg`, `muted`, `line`, `accent`, `accent-strong`, `on-accent` e `focus`.
+- Há um tema só (branco). Não existe tema escuro nem teste de tema no componente. Dentro de `.on-ink`, `.on-accent` e `.on-surface-2` valem só os tokens `bg`, `fg`, `muted`, `line`, `accent`, `accent-strong`, `on-accent` e `focus`.
 - Rubi sobre preto só em forma ou texto grande (3,9:1). Texto pequeno em rubi só sobre branco.
 - Token novo só com motivo, e registrado no `DESIGN.md`.
 

@@ -15,7 +15,11 @@ const dict = t(locale);
 const entries = (await getExperience()).slice(0, 3);
 ---
 
-<section aria-labelledby="timeline-title" class="section-y page-x">
+<section
+  aria-labelledby="timeline-title"
+  data-chapter="paper"
+  class="section-y page-x"
+>
   <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
     <SectionTitle id="timeline-title" label={dict.sections.timeline} />
     <a

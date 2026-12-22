@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { startAnchors } from "./anchors";
+import { startChapters } from "./chapters";
 
 // Áreas com rolagem própria, onde o Lenis não toca na roda (além de quem leva o atributo
 // data-lenis-prevent, como a lista da paleta ⌘K). Por seletor porque o <pre> dos estudos
@@ -44,9 +45,12 @@ export function start() {
       lenis.destroy();
       document.documentElement.classList.remove("motion-on");
       stopAnchors();
+      stopChapters();
       delete window.__motion;
     },
   };
+
+  const stopChapters = startChapters();
 
   // Depois do window.__motion (a rolagem passa por ele) e com as posições já medidas.
   ScrollTrigger.refresh();

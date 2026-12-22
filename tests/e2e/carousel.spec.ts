@@ -985,24 +985,15 @@ test.describe("revisão: janela, entrada e textura", () => {
     await page.keyboard.press("ArrowRight");
     await expect.poll(() => currentIndex(page)).toBe(2);
     await expectScrollAt(page, 2);
-    await page.evaluate(() => {
-      const w = window as unknown as { __scrollCalls: number };
-      w.__scrollCalls = 0;
-      const original = window.scrollTo.bind(window);
-      window.scrollTo = ((...args: unknown[]) => {
-        w.__scrollCalls++;
-        return (original as (...a: unknown[]) => void)(...args);
-      }) as typeof window.scrollTo;
-    });
+    const y = await page.evaluate(() => scrollY);
     const before = (await sceneBox(page)).cw;
     await page.setViewportSize({ width: 1280, height: 740 });
     await expect.poll(async () => (await sceneBox(page)).cw).not.toBe(before);
+    // O ScrollTrigger remede 200 ms depois do resize: ele sai do lugar e volta, então o
+    // que vale é a posição no fim, não a contagem de chamadas a window.scrollTo.
+    await page.waitForTimeout(800);
     await frames(page, 4);
-    expect(
-      await page.evaluate(
-        () => (window as unknown as { __scrollCalls: number }).__scrollCalls,
-      ),
-    ).toBe(0);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
     expect(await currentIndex(page)).toBe(2);
   });
 

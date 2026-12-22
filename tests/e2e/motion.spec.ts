@@ -598,7 +598,9 @@ test.describe("camadas do Lumina", () => {
 test.describe("frase-manifesto", () => {
   test.describe("movimento normal", () => {
     test.use({ reducedMotion: "no-preference" });
-    test("a camada rubi acende por palavra com a rolagem", async ({ page }) => {
+    test("a camada de luz acende por palavra com a rolagem", async ({
+      page,
+    }) => {
       await page.goto("/");
       expect(await animationOf(page, ".manifesto-word", "::after")).toBe(
         "manifesto-light",
@@ -625,9 +627,10 @@ test.describe("frase-manifesto", () => {
       const phrase = page.getByTestId("manifesto");
       await phrase.scrollIntoViewIfNeeded();
       await expect(phrase).toBeVisible();
+      // O --fg do capítulo rubi da frase.
       await expect(phrase.locator(".manifesto-word").first()).toHaveCSS(
         "color",
-        await page.evaluate(() => getComputedStyle(document.body).color),
+        "rgb(255, 255, 255)",
       );
     });
   });
