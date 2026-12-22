@@ -80,6 +80,7 @@
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
     },
+    "domutils": "4.1.0",
     "tmp": "0.2.7"
   }
 }
