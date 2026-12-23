@@ -5,6 +5,26 @@
   src: url("../../src/assets/fonts/archivo-latin-wght-400-800.woff2")
     format("woff2-variations");
 }
+/* Fontes dos próprios projetos (Checkpoint, Prime Edu e Restaurant Management). */
+@font-face {
+  font-family: "Archivo Largo";
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  src: url("../../node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2")
+    format("woff2");
+}
 :root {
   --bg: #ffffff;
   --fg: #000000;
@@ -30,7 +50,7 @@ body {
   font-family: "Archivo Variable", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-/* Família das três capas de arte: mesmo nome, mesma grade, mesmo rodapé. */
+/* Nome e rodapé do Conexão Metodista. */
 .nome {
   position: absolute;
   left: 80px;
@@ -39,13 +59,6 @@ body {
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.045em;
-}
-.palco {
-  position: absolute;
-  left: 80px;
-  right: 80px;
-  top: 350px;
-  height: 430px;
 }
 .rodape {
   position: absolute;

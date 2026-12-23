@@ -51,7 +51,7 @@ Verificação completa antes de commitar: `check`, `lint`, `test`, `build`, `aud
 ## Como adicionar um projeto
 
 1. Escolha o slug (vira a URL: `/projetos/<slug>` e `/en/projects/<slug>`).
-2. Coloque os prints em `src/assets/projects/<slug>/`: `cover.png` (16:10, aparece no cartão e no topo do estudo de caso) e o que mais o estudo usar (diagrama em SVG, print de celular). Sem print real, a capa de arte sai de `scripts/covers/<slug>.html` com `npm run covers`.
+2. Coloque os prints em `src/assets/projects/<slug>/`: `cover.png` (16:10, aparece no cartão e no topo do estudo de caso) e o que mais o estudo usar (diagrama em SVG, print de celular). A capa própria do projeto sai de `scripts/covers/<slug>.html` com `npm run covers`; enquanto ela não existir, use `coverIsArt: true` e a home mostra o nome sobre rubi.
 3. Crie `src/content/projects/<slug>.pt.mdx` copiando o frontmatter de um projeto existente (`lumina.pt.mdx`). Campos validados em `src/content.config.ts`:
    - `title`, `summary` (até 160 caracteres), `locale: pt`;
    - `kind` (`web`, `api`, `mobile`), `role` (`solo` ou `team`) e `roleNote` opcional;
