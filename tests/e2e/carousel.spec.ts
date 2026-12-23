@@ -687,10 +687,14 @@ test.describe("cena curva", () => {
 
   test.describe("título longo", () => {
     test("cabe na capa: nada na última coluna de 40 px", async ({ page }) => {
+      // Sem a imagem, o carrossel desenha a capa com o nome.
+      await page.route(/\/_astro\/.*cover.*\.(webp|avif|png|jpe?g)/, (route) =>
+        route.abort(),
+      );
       await page.addInitScript(() => {
         document.addEventListener("DOMContentLoaded", () => {
           const art = document.querySelector<HTMLElement>(
-            "[data-carousel-item][data-art]",
+            "[data-carousel-item]",
           );
           if (art) {
             art.dataset["title"] =
@@ -701,14 +705,7 @@ test.describe("cena curva", () => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await openScene(page);
       await toSectionTop(page);
-      const index = await page.evaluate(() =>
-        [...document.querySelectorAll("[data-carousel-item]")].findIndex((li) =>
-          li.hasAttribute("data-art"),
-        ),
-      );
-      await page.locator("[data-carousel-list]").focus();
-      for (let i = 0; i < index; i++) await page.keyboard.press("ArrowRight");
-      await expect.poll(() => currentIndex(page)).toBe(index);
+      await expect.poll(() => currentIndex(page)).toBe(0);
       await settled(page);
       const box = await sceneBox(page);
       const right = box.left + box.width / 2 + box.cw / 2;

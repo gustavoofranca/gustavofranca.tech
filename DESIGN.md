@@ -10,7 +10,7 @@ Visual branco: fundo branco, letra preta, rubi `#D00C50`, nome gigante no topo e
 | `fg`                    | `#000000` | Texto, bordas fortes, bloco do Lumina                         |
 | `muted`                 | `#55555c` | Texto de apoio (7,4:1 sobre branco)                           |
 | `line`                  | `#d9d9de` | Divisórias e tracejados                                       |
-| `accent`                | `#d00c50` | Bloco do topo, botão principal, capas sem tela, contato, foco |
+| `accent`                | `#d00c50` | Bloco do topo, botão principal, capas ausentes, contato, foco |
 | `surface-2`             | `#F1F0EE` | Fundo do capítulo da Stack                                    |
 | `ruby`                  | `#d00c50` | Rubi fixo, para o que não pode virar branco no capítulo rubi  |
 | `cursor-edge`           | `#ffffff` | Anel do cursor, com contorno `cursor-shade` (preto a 12%)     |
@@ -39,6 +39,7 @@ Visual branco: fundo branco, letra preta, rubi `#D00C50`, nome gigante no topo e
 ## Forma e espaçamento
 
 - Cantos retos, sem sombra, sem degradê. A única forma redonda é o cursor próprio, que fica reto em volta de elemento reto. Cartão deixou de ser padrão: projeto é linha grande com capa; seção é faixa com divisória (`line`).
+- **Capa de projeto é a exceção:** usa a identidade do próprio projeto (cores, letra, cantos e sombras do código dele), 1440x900, com o nome e a tela principal nos 540 px de cima (o estudo de caso corta o resto em tela larga; no Checkpoint o nome fica embaixo e é a marca que ocupa o alto). Fontes e cores ficam só em `scripts/covers/`; o site não as carrega.
 - Margem lateral da página: `page-x` (`clamp(1rem, 3.4vw, 3.25rem)`), a mesma do cabeçalho, do rodapé e do carrossel. Sem `max-w` de página.
 - Respiro vertical: `section-y` (`clamp(4rem, 9vw, 8rem)`). Duas seções `section-y` seguidas dividem o respiro (a segunda perde o `padding-top`).
 - Alvo mínimo de 40 px (botões de ação 48 px). `body` com `overflow-x: clip`.

@@ -53,8 +53,8 @@ const projects = defineCollection({
       }),
       cover: image(),
       coverAlt: z.string(),
-      // Capa em arte (nome e stack, sem tela do projeto): aparece só no cartão. Ao
-      // trocar por imagem real, tire o campo e a página volta a mostrar a capa.
+      // Projeto ainda sem capa própria: a home desenha o bloco rubi com o nome e a
+      // página abre sem capa. Com a capa pronta, tire o campo.
       coverIsArt: z.boolean().default(false),
     }),
 });

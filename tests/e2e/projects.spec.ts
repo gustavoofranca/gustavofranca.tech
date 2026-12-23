@@ -59,19 +59,24 @@ for (const path of ["/projetos/lumina", "/en/projects/conexao-metodista"]) {
   });
 }
 
-// Capa em arte só repete o título e a stack logo acima: fica no cartão, não na página.
-for (const path of [
-  "/projetos/checkpoint",
-  "/projetos/prime-edu",
-  "/en/projects/restaurant-management",
-]) {
-  test(`${path}: projeto com capa em arte abre sem a capa`, async ({
-    page,
-  }) => {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByTestId("case-cover")).toHaveCount(0);
-  });
+// Todo projeto tem capa própria: imagem baixada e texto alternativo no idioma da página.
+for (const [base, prefix] of [
+  ["/projetos", "Capa do "],
+  ["/en/projects", ""],
+] as const) {
+  for (const slug of ["checkpoint", "restaurant-management", "prime-edu"]) {
+    test(`${base}/${slug}: abre com a capa própria`, async ({ page }) => {
+      await page.goto(`${base}/${slug}`);
+      const image = page.getByTestId("case-cover").locator("img");
+      await expect(image).toHaveAttribute(
+        "alt",
+        prefix ? new RegExp(`^${prefix}`) : / cover: /,
+      );
+      await expect
+        .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0);
+    });
+  }
 }
 
 test("os cartões da lista carregam data-kind e data-stack do projeto", async ({
