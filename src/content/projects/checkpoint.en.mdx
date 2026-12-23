@@ -1,21 +1,34 @@
 ---
 title: "Checkpoint"
-summary: "Game catalog API kept in sync with the Steam store, with reviews and personal libraries. NestJS, Prisma, PostgreSQL, Redis and BullMQ."
+summary: "Game catalog API kept in sync with the Steam store, with reviews, personal libraries and a React web app. NestJS, Prisma, PostgreSQL, Redis and BullMQ."
 locale: en
 kind: api
 role: solo
 period:
   start: "2026-10"
-stack: [nestjs, typescript, nodejs, prisma, postgresql, redis, bullmq, docker]
+stack:
+  [
+    nestjs,
+    typescript,
+    nodejs,
+    prisma,
+    postgresql,
+    redis,
+    bullmq,
+    react,
+    tailwind,
+    vite,
+    docker,
+  ]
 status: offline
 featured: true
 order: 3
 metrics:
-  - value: "381"
-    label: "tests"
-    note: "98.2% line coverage"
+  - value: "396"
+    label: "API tests"
+    note: "98.05% line coverage"
     highlight: true
-  - value: "3.5 ms"
+  - value: "2 ms"
     label: "p95 with cache"
     note: "k6 load test, 211 games"
     highlight: true
@@ -28,7 +41,7 @@ coverAlt: "Checkpoint cover: near-black background, the app’s mark (a lime-gre
 
 ## Context
 
-Checkpoint is a game catalog that stays in sync with public data from the Steam store. It serves the catalog through a paginated, cached HTTP API, and lets registered users review games and keep a personal library (backlog, playing, completed, dropped).
+Checkpoint is a game catalog that stays in sync with public data from the Steam store. A paginated, cached HTTP API serves the catalog, and a React web app consumes it: anyone can search and filter games, and people with an account can review them and keep a personal library (backlog, playing, completed, dropped).
 
 The goal is to show, in a codebase small enough to read in under an hour, the habits of a production system: data modeling, migrations, authentication, caching, background jobs, observability, tests, CI and documentation. The project isn't affiliated with Valve or Steam and stores only public metadata.
 
@@ -38,15 +51,20 @@ Solo project. I used an AI agent as a coding assistant; the specification, archi
 
 ## Architecture
 
-![Diagram: the client calls the NestJS API, which reads PostgreSQL through Prisma and uses Redis for caching, rate limiting and the queue. A separate worker consumes the BullMQ queue, fetches data from the Steam store and writes it to PostgreSQL.](../../assets/projects/checkpoint/arquitetura.svg)
+![Diagram: the React web app, served by nginx, calls the NestJS API, which reads PostgreSQL through Prisma and uses Redis for caching, rate limiting and the queue. A separate worker consumes the BullMQ queue, fetches data from the Steam store and writes it to PostgreSQL.](../../assets/projects/checkpoint/arquitetura.svg)
 
 - **Deny-by-default authentication.** Every new route is protected and only becomes public with `@Public()`. A forgotten decorator fails closed, not open.
-- **Opaque, rotating refresh token in a cookie.** The access token is a 15-minute JWT kept in memory by the client. The refresh token is random, only its hash is stored, and every use issues a new one. Presenting a token that was already used revokes the whole family, which exposes token theft.
+- **Opaque, rotating refresh token in a cookie.** The access token is a 15-minute JWT kept in memory by the web app. The refresh token is random, only its hash is stored, and every use issues a new one. Presenting a token that was already used revokes the whole family, which exposes token theft.
 - **Cursor pagination, not offset.** Each sort order has a `(key, id)` index, so the next page starts at the cursor instead of scanning everything before it. The query plans are documented in the repo.
 - **Worker in a separate process.** A sync makes about 200 calls to Steam, 2 seconds apart: around 7 minutes of mostly waiting. The API only enqueues; the worker consumes the BullMQ queue, so syncing doesn't compete with catalog reads.
 - **Denormalized rating.** The average and count of reviews live on the game row and are recomputed in the same transaction as the review write. Sorting by rating uses an index instead of aggregating on every read.
 
 Each of these decisions has an ADR in the repo, with the alternatives considered.
+
+In the web app, two choices follow from the API's:
+
+- **Client typed from OpenAPI.** The front-end types are generated from the versioned OpenAPI document, and CI fails if they go stale. A change to the API contract shows up as a type error, not in production.
+- **A single origin.** nginx serves the app and forwards `/api` to the API. The `SameSite=Strict` cookie works without CORS, and the Content Security Policy only allows connections to the app's own origin.
 
 ## Challenges and solutions
 
@@ -58,18 +76,25 @@ Steam's `appdetails` endpoint isn't documented or supported by Valve. Before wri
 
 A unique job id isn't enough: two simultaneous `POST /admin/sync` calls could still create two runs. I added a lock column with a unique index and a `CHECK` tied to the status, so PostgreSQL itself rejects the second run, and the API turns that into a 409.
 
+### Refreshing the session without looking like token theft
+
+Refresh token rotation creates a problem in the browser: if two requests refresh the session at the same time, the second presents a token that was already used, and the API treats it as theft and ends the session. In the web app, anything that asks for a refresh while one is in progress waits for the same result, so only one call leaves that tab. The access token lives only in memory, and reloading the page restores the session through the cookie, with nothing written to `localStorage`.
+
 ### A cache that doesn't take the API down
 
 The cache uses versioned keys (`games:v{n}:...`): invalidating means bumping the version, with no key scans. If Redis goes down, reads fall through to PostgreSQL and the API keeps answering. Login rate limits, on the other hand, fail closed when Redis is down, because not limiting logins is worse than refusing them for a few seconds.
 
 ## Results
 
-- 381 tests, with 98.2% line coverage and 86.3% branch coverage.
-- k6 load test on the 211-game dataset: p95 of 39.2 ms uncached and 3.5 ms cached, with no errors.
-- Production Docker image running as non-root, with no dev dependencies and no source code; PostgreSQL and Redis have no exposed ports.
+- 396 API tests, with 98.05% line coverage and 86.28% branch coverage, plus 15 tests in the web app.
+- k6 load test on the 211-game dataset: p95 of 31.65 ms uncached and 2 ms cached, with no errors.
+- Lighthouse accessibility score of 100 on the catalog and the game page.
+- Production Docker images running as non-root; the API's ships with no dev dependencies and no source code; PostgreSQL and Redis have no exposed ports.
 - OpenAPI document versioned in the repo, with a test that fails if it drifts from the served API.
 
-The API is done; the web UI and the public demo at `checkpoint.gustavofranca.tech` are next.
+![Checkpoint's catalog in the browser: search at the top, a row of top rated games, genre filters and a grid of games with ratings and prices.](../../assets/projects/checkpoint/catalogo.png)
+
+The API and the web app are done, at version 1.0.0; the public demo at `checkpoint.gustavofranca.tech` is next.
 
 ## What I'd do differently
 
