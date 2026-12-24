@@ -3,7 +3,7 @@ import { clamp, follow, mix, turned } from "./math";
 import { Pace, STEPS, isModest } from "./pace";
 import { PageView } from "./page";
 import { createGem, type GemFrame, type Rgb } from "./renderer";
-import { NEAR, route } from "./route";
+import { flights, glide, NEAR, NEAR_SMALL, route } from "./route";
 import { stoneAt } from "./stone";
 
 // Leva o rubi pela página: o HTML marca onde ele para ([data-gem]) e, entre uma parada e a
@@ -18,6 +18,8 @@ export const REST_LIGHT: Rgb = [-1.1, 1.25, 1.9];
 const REST_AFTER = 2800;
 const IDLE_SWAY = 0.09;
 const REST_SAMPLES = 24;
+// Com que pressa a pedra persegue a rolagem de uma parada à outra (por segundo).
+const GLIDE = 4;
 
 interface Stop {
   element: HTMLElement;
@@ -78,6 +80,8 @@ export async function startGem(
   const spin = { x: 0, y: 0, vx: 0, vy: 0 };
   let drag: { id: number; x: number; y: number; moved: number } | null = null;
   let flash = 0;
+  // Onde a pedra está no caminho das paradas; no primeiro quadro, já no lugar.
+  let along: number | null = null;
   let time = 0;
   let energy = 0;
   let lastInput = 0;
@@ -171,11 +175,13 @@ export async function startGem(
     time += dt * energy;
 
     const places = stops.map(placeOf);
-    const { index, travel, fade } = route(
-      places.map((place) => place.middle / size.height - 0.5),
-      small ? 0 : NEAR,
-      apart,
-    );
+    const middles = places.map((place) => place.middle / size.height - 0.5);
+    const flies = flights(middles, small ? NEAR_SMALL : NEAR, apart);
+    const leg = route(middles, flies);
+    const target = leg.index + leg.travel;
+    along = glide(along ?? target, target, follow(dt, GLIDE), flies);
+    const index = Math.floor(along);
+    const travel = along - index;
     const from = places[index]!;
     const to = places[index + 1] ?? from;
     const stopA = stops[index]!;
@@ -254,7 +260,7 @@ export async function startGem(
       shadow: mix(0.32, 0.6, night),
       caustic: mix(1.5, 7, night * night) * (1 + spark * 2.5),
       glow: mix(0.03, 0.13, night) * (1 + spark * 3),
-      fade: fade * show,
+      fade: leg.fade * show,
     };
 
     // Fora da tela, com folga para a luz que ela espalha.
@@ -274,6 +280,7 @@ export async function startGem(
     }
 
     const moving =
+      along !== target ||
       drag !== null ||
       flash > 0.01 ||
       Math.abs(spin.x) + Math.abs(spin.y) > 0.004 ||
