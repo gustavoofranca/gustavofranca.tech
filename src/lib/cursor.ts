@@ -121,6 +121,12 @@ export function aroundLink(rect: Rect, pointer: Point, corner?: Corner): Box {
   };
 }
 
+// Um link do tamanho da tela não tem o que contornar, e desenhar a refração de uma lente
+// assim trava a página. Em px².
+const MOST = 120_000;
+export const wraps = ({ width, height }: Pick<Box, "width" | "height">) =>
+  width * height <= MOST;
+
 const SIDES = ["x", "y", "width", "height", "radius"] as const;
 type Speed = Record<(typeof SIDES)[number], number>;
 

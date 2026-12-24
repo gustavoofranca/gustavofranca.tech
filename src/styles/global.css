@@ -35,7 +35,7 @@
 
 /* Topo das páginas internas: passa por baixo do cabeçalho flutuante. */
 @utility page-top {
-  padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 4rem));
+  padding-top: calc(var(--header-space) + clamp(2rem, 5vw, 4rem));
 }
 
 /* Respiro vertical das seções das páginas internas. */
@@ -86,14 +86,23 @@
 }
 
 @layer base {
-  /* Faixa do cabeçalho flutuante (Header.astro). Usam: âncoras (aqui) e o palco preso
-     (chapters.css). */
+  /* Cabeçalho flutuante (Header.astro). --header-space é o que ele ocupa no topo da página:
+     toda página começa abaixo disso. --header-h é a faixa que ele cobre enquanto se rola;
+     usam: âncoras (aqui) e o palco preso (story.css). */
   :root {
-    --header-h: 5rem;
+    --header-space: 5rem;
+    --header-h: var(--header-space);
+  }
+
+  /* Sem JS não há paleta: no celular os links aparecem numa segunda linha. */
+  @media (max-width: 639px) {
+    :root:not([data-js]) {
+      --header-space: 7.75rem;
+    }
   }
 
   /* Janela muito baixa (zoom de 400% vira 320 × 200): o cabeçalho rola junto e não cobre
-     nada. */
+     nada depois do topo. */
   @media (max-height: 480px) {
     :root {
       --header-h: 0px;

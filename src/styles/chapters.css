@@ -256,7 +256,7 @@ html.gem-on .gem-stop:active {
 /* Faixa de abertura, sem a tela cheia. */
 .beside-short {
   align-items: center;
-  padding-top: calc(var(--header-h) + 1rem);
+  padding-top: calc(var(--header-space) + 1rem);
   padding-bottom: calc(var(--cut) + 2.5rem);
 }
 
@@ -268,7 +268,7 @@ html.gem-on .gem-stop:active {
 .case-top {
   display: grid;
   gap: 3.5rem clamp(2rem, 5vw, 6rem);
-  padding-top: calc(var(--header-h) + 3rem);
+  padding-top: calc(var(--header-space) + 3rem);
   padding-bottom: calc(var(--cut) + 6rem);
 }
 

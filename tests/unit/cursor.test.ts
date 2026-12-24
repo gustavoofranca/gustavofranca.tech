@@ -9,6 +9,7 @@ import {
   resting,
   settled,
   stretch,
+  wraps,
 } from "@/lib/cursor";
 
 // Só o que `closest` responde interessa: finge um elemento que casa com estes seletores.
@@ -58,6 +59,14 @@ describe("formas da lente", () => {
 
   it("em texto solto, cede no máximo 3 px na direção do ponteiro", () => {
     expect(aroundLink(rect, { x: 0, y: 74 })).toMatchObject({ x: 177, y: 74 });
+  });
+
+  it("só contorna o que tem tamanho de link, não uma faixa da página", () => {
+    expect(wraps({ width: 170, height: 58 })).toBe(true);
+    // Título de projeto em duas linhas.
+    expect(wraps({ width: 660, height: 100 })).toBe(true);
+    expect(wraps({ width: 1462, height: 426 })).toBe(false);
+    expect(wraps({ width: 340, height: 420 })).toBe(false);
   });
 
   it("com etiqueta, cresce com o texto", () => {

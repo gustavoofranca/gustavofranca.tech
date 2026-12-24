@@ -1,4 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+// Do fim da barra ao começo do título da página, em px; negativo é título tapado.
+const gapUnderHeader = (page: Page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector("body > header > div")!;
+    const title = document.querySelector("main h1")!;
+    return (
+      title.getBoundingClientRect().top - bar.getBoundingClientRect().bottom
+    );
+  });
 
 test.describe("cabeçalho e acessibilidade básica", () => {
   test("o primeiro Tab foca o link de pular para o conteúdo", async ({
@@ -51,6 +61,23 @@ test.describe("cabeçalho e acessibilidade básica", () => {
       expect(padding - bottom).toBeGreaterThanOrEqual(0);
       expect(padding - bottom).toBeLessThanOrEqual(16);
     });
+  }
+
+  // Celular deitado, 320 px de largura e zoom de 400%: a barra não pode tapar o título.
+  for (const [width, height] of [
+    [844, 390],
+    [320, 568],
+    [320, 200],
+  ] as const) {
+    for (const path of ["/", "/projetos", "/privacidade", "/projetos/lumina"]) {
+      test(`${path} em ${width} × ${height}: o título começa abaixo do cabeçalho`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        expect(await gapUnderHeader(page)).toBeGreaterThanOrEqual(0);
+      });
+    }
   }
 
   test("o Tab no cabeçalho preso não rola a página", async ({ page }) => {
@@ -206,6 +233,15 @@ test("todo <loc> do sitemap é igual ao canonical da própria página", async ({
 
 test.describe("sem JavaScript", () => {
   test.use({ javaScriptEnabled: false });
+
+  // Sem a paleta os links aparecem e a barra fica com duas linhas.
+  for (const path of ["/", "/projetos"]) {
+    test(`${path} no celular: a barra não cobre o título`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(path);
+      expect(await gapUnderHeader(page)).toBeGreaterThanOrEqual(0);
+    });
+  }
 
   test("esconde os controles que dependem de JS e mantém os links", async ({
     page,

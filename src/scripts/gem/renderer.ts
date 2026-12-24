@@ -90,6 +90,8 @@ export interface GemRenderer {
   page(source: TexImageSource): void;
   // Contornos das palavras gigantes, em branco sobre preto.
   words(sources: readonly HTMLCanvasElement[]): void;
+  // Apaga o que ficou no canvas, sem desenhar nada.
+  clear(): void;
   draw(frame: GemFrame, marks?: readonly Mark[]): void;
 }
 
@@ -329,6 +331,12 @@ export async function createGem(
         );
         return texture;
       });
+    },
+
+    clear() {
+      into(null);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
     },
 
     draw(frame, marks = []) {

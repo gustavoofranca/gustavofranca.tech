@@ -117,6 +117,22 @@ test("no alto contraste vale a seta do sistema", async ({ page, isMobile }) => {
   await expect(page.locator(".cursor-lens")).toBeHidden();
 });
 
+// A faixa "Próximo projeto" é um link da largura da tela: contorná-la custava 118 ms.
+test("em link do tamanho da tela a lente continua uma gota", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "cursor próprio só existe com mouse");
+  await page.goto(PAGE);
+  const lens = page.locator(".cursor-lens");
+  await lens.waitFor({ state: "attached" });
+  await page.getByRole("link", { name: /Próximo projeto/ }).hover();
+  await expect(lens).toHaveCSS("opacity", "1");
+  await expect
+    .poll(() => lens.evaluate((el: HTMLElement) => el.offsetWidth))
+    .toBe(44);
+});
+
 // O campo do Turnstile é um quadro de outro site: lá dentro a página não recebe o ponteiro.
 test("em cima de um quadro de outro site o cursor próprio sai de cena", async ({
   page,

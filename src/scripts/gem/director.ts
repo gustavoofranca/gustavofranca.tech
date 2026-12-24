@@ -69,6 +69,9 @@ export async function startGem(
   const pace = new Pace(isModest(gem.card));
   const ratio = () => Math.min(devicePixelRatio, STEPS[pace.step]!);
   let stale = true;
+  // Há alguma coisa desenhada no canvas.
+  let painted = false;
+  let warm = false;
 
   const pointer = { x: 0, y: 0, known: false };
   const light = { x: REST_LIGHT[0], y: REST_LIGHT[1], z: REST_LIGHT[2] };
@@ -100,11 +103,26 @@ export async function startGem(
     // O celular muda a altura da janela ao esconder a barra: o canvas usa a maior (100lvh).
     size.width = canvas.clientWidth;
     size.height = canvas.clientHeight;
+    density = devicePixelRatio;
     gem!.resize(size.width, size.height, ratio());
     page.measure(size.width, size.height, small ? 1 : 0.75);
     gem!.words(page.outlines);
     stale = true;
     wake();
+  }
+
+  // Esconder a barra do celular muda a altura da janela, não a do canvas (100lvh): refazer
+  // as texturas ali travaria a rolagem à toa.
+  let density = 0;
+  function onResize() {
+    if (
+      canvas.clientWidth === size.width &&
+      canvas.clientHeight === size.height &&
+      devicePixelRatio === density
+    ) {
+      return repaint();
+    }
+    resize();
   }
 
   // Lugar de uma parada na cena: a janela tem altura 2, com o zero no meio.
@@ -241,12 +259,19 @@ export async function startGem(
 
     // Fora da tela, com folga para a luz que ela espalha.
     const visible = Math.abs(y) < 1 + shot.size * 2.2 && shot.fade > 0;
-    if (stale) {
-      page.paint();
-      gem!.page(page.canvas);
-      stale = false;
+    // O primeiro quadro sai sempre, mesmo longe do rubi: é ele que esquenta a placa.
+    if (visible || !warm) {
+      if (stale) {
+        page.paint();
+        gem!.page(page.canvas);
+        stale = false;
+      }
+      gem!.draw(visible ? shot : { ...shot, fade: 0 }, page.marks());
+      warm = painted = true;
+    } else if (painted) {
+      gem!.clear();
+      painted = false;
     }
-    gem!.draw(visible ? shot : { ...shot, fade: 0 }, page.marks());
 
     const moving =
       drag !== null ||
@@ -278,7 +303,7 @@ export async function startGem(
     },
     quiet,
   );
-  addEventListener("resize", resize, quiet);
+  addEventListener("resize", onResize, quiet);
   addEventListener(
     "pointermove",
     (event) => {

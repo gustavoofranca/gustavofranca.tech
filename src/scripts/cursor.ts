@@ -9,6 +9,7 @@ import {
   resting,
   settled,
   stretch,
+  wraps,
   type Box,
   type Corner,
   type CursorKind,
@@ -108,7 +109,7 @@ export function startCursor(): () => void {
     }
     if (found === "link") {
       const box = outline(el.closest(LINK)!, at);
-      if (box) return [found, box];
+      if (box && wraps(box)) return [found, box];
     }
     const cover = el.closest<HTMLElement>("[data-cursor-cover]");
     if (cover) {
