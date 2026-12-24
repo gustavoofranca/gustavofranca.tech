@@ -27,6 +27,7 @@ const luminance = ([r, g, b]: Rgb) => 0.21 * r + 0.72 * g + 0.07 * b;
 
 export async function startGem(
   onLost: () => void,
+  progress: (part: number) => void,
 ): Promise<(() => void) | null> {
   const stops: Stop[] = [
     ...document.querySelectorAll<HTMLElement>("[data-gem]"),
@@ -48,6 +49,7 @@ export async function startGem(
     outline: OUTLINE,
     bounces: small ? 5 : 6,
     photons: small ? 60_000 : 200_000,
+    progress,
   });
   if (!gem) {
     canvas.remove();

@@ -12,6 +12,8 @@ interface Pending extends Program {
 export async function programs<Name extends string>(
   gl: WebGL2RenderingContext,
   sources: Record<Name, readonly [vertex: string, fragment: string]>,
+  // Quanto já compilou, de 0 a 1.
+  progress: (part: number) => void = () => undefined,
 ): Promise<Record<Name, Program>> {
   const names = Object.keys(sources) as Name[];
   const pending = names.map((name): Pending => {
@@ -39,13 +41,15 @@ export async function programs<Name extends string>(
   });
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
   if (parallel) {
-    const busy = () =>
-      pending.some(
-        ({ made }) =>
-          !gl.getProgramParameter(made, parallel.COMPLETION_STATUS_KHR),
-      );
-    while (!gl.isContextLost() && busy()) {
+    const done = () =>
+      pending.filter(({ made }) =>
+        gl.getProgramParameter(made, parallel.COMPLETION_STATUS_KHR),
+      ).length;
+    let ready = done();
+    while (!gl.isContextLost() && ready < pending.length) {
+      progress(ready / pending.length);
       await new Promise((next) => setTimeout(next, 16));
+      ready = done();
     }
   }
   for (const { made } of pending) {

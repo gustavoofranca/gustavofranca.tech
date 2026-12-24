@@ -54,6 +54,8 @@ const en = {
     moreAbout: "More about me",
     // Dica do cursor sobre o rubi.
     drag: "Drag me",
+    // Embaixo do rubi, só se o 3D demorar a ficar pronto.
+    loadingGem: "Cutting the ruby…",
   },
   sections: {
     timeline: "Timeline",

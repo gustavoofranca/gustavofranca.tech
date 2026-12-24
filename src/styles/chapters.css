@@ -12,6 +12,21 @@ main {
   overflow-x: clip;
 }
 
+/* O 3D ainda está sendo preparado: a pedra apaga e acende de baixo para cima conforme
+   avança (src/scripts/gem/wait.ts). Em computador rápido termina antes de começar a
+   apagar. A rolagem fica livre o tempo todo. */
+@property --gem-lit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --gem-unlit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 .gem-canvas {
   position: fixed;
   top: 0;
@@ -87,11 +102,64 @@ main {
   object-fit: contain;
   pointer-events: none;
   /* A luz na página se desfaz antes da borda da imagem. */
-  mask-image: radial-gradient(closest-side, #000 62%, transparent);
+  mask-image:
+    radial-gradient(closest-side, #000 62%, transparent),
+    linear-gradient(
+      to top,
+      #000 var(--lit),
+      rgb(0 0 0 / var(--gem-unlit)) calc(var(--lit) + 5%)
+    );
+  mask-composite: intersect;
+  /* A pedra ocupa o miolo da imagem, que tem folga em volta. */
+  --lit: calc(24% + var(--gem-lit) * 50%);
+  transition:
+    --gem-lit 0.35s var(--ease-out-expo),
+    --gem-unlit 0.25s;
+}
+
+html.gem-loading .gem-still {
+  --gem-unlit: 0.22;
+  transition-delay: 0s, 0.45s;
 }
 
 html.gem-on .gem-still {
   visibility: hidden;
+}
+
+/* Plaquinha do carregamento: fica embaixo da tela e acompanha quem já saiu rolando. */
+.gem-wait {
+  position: fixed;
+  bottom: 0.5rem;
+  left: 50%;
+  z-index: 50;
+  padding: 0.5rem 1.1rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  clip-path: polygon(
+    0.6rem 0,
+    calc(100% - 0.6rem) 0,
+    100% 0.6rem,
+    100% calc(100% - 0.6rem),
+    calc(100% - 0.6rem) 100%,
+    0.6rem 100%,
+    0 calc(100% - 0.6rem),
+    0 0.6rem
+  );
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0.5rem;
+  transition:
+    opacity 0.2s,
+    translate 0.2s var(--ease-out-expo);
+}
+
+html.gem-loading .gem-wait {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0.45s;
 }
 
 /* Parada, a pedra não refrata a página: as letras gigantes passam na frente dela. */

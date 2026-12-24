@@ -1,6 +1,7 @@
 import Lenis from "lenis";
 import { startAnchors } from "./anchors";
 import { startCursor } from "./cursor";
+import { startWait } from "./gem/wait";
 import { startHeader } from "./header";
 import { startShine } from "./shine";
 
@@ -32,8 +33,13 @@ export function start(): () => void {
   if (document.querySelector("[data-gem]")) {
     const root = document.documentElement;
     const off = () => root.classList.remove("gem-on");
+    const wait = startWait(root);
+    undo.push(wait.end);
     import("./gem/director")
-      .then(({ startGem }) => (stopped ? null : startGem(off)))
+      .then(({ startGem }) => {
+        wait.progress(0);
+        return stopped ? null : startGem(off, wait.progress);
+      })
       .then((stop) => {
         if (!stop) return;
         // Desligada enquanto a placa compilava.
@@ -42,7 +48,8 @@ export function start(): () => void {
         undo.push(off, stop);
       })
       // Sem WebGL ou sem o arquivo, fica a imagem parada.
-      .catch(off);
+      .catch(off)
+      .finally(wait.end);
   }
 
   return () => {

@@ -57,6 +57,8 @@ const pt = {
     moreAbout: "Mais sobre mim",
     // Dica do cursor sobre o rubi.
     drag: "Arraste",
+    // Embaixo do rubi, só se o 3D demorar a ficar pronto.
+    loadingGem: "Lapidando o rubi…",
   },
   sections: {
     timeline: "Trajetória",

@@ -54,6 +54,8 @@ export interface GemOptions {
   outline: Outline;
   bounces: number;
   photons: number;
+  // Quanto da preparação já foi, de 0 a 1.
+  progress?: (part: number) => void;
 }
 
 const EYE = 5;
@@ -88,7 +90,7 @@ const spread = (n: number): [number, number] => [
 
 export async function createGem(
   canvas: HTMLCanvasElement,
-  { outline, bounces, photons }: GemOptions,
+  { outline, bounces, photons, progress }: GemOptions,
 ): Promise<GemRenderer | null> {
   const context = canvas.getContext("webgl2", {
     alpha: true,
@@ -103,15 +105,19 @@ export async function createGem(
   context.getExtension("EXT_float_blend");
   const gl = context;
 
-  const { gem, shade, photon, down, up, finish, line } = await programs(gl, {
-    gem: [COVER_VS, GEM_FS],
-    shade: [COVER_VS, SHADE_FS],
-    photon: [PHOTON_VS, PHOTON_FS],
-    down: [COVER_VS, DOWN_FS],
-    up: [COVER_VS, UP_FS],
-    finish: [COVER_VS, FINISH_FS],
-    line: [LINE_VS, LINE_FS],
-  });
+  const { gem, shade, photon, down, up, finish, line } = await programs(
+    gl,
+    {
+      gem: [COVER_VS, GEM_FS],
+      shade: [COVER_VS, SHADE_FS],
+      photon: [PHOTON_VS, PHOTON_FS],
+      down: [COVER_VS, DOWN_FS],
+      up: [COVER_VS, UP_FS],
+      finish: [COVER_VS, FINISH_FS],
+      line: [LINE_VS, LINE_FS],
+    },
+    progress,
+  );
 
   const planes = cutGem(outline);
   const flat = new Float32Array(planes.flat());
