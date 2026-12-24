@@ -12,6 +12,7 @@ Registro da regra dos 3 (ver `.claude/rules/erros-recorrentes.md`). Uma linha po
 | Encerrar a vez com pergunta e parar, quando o Gustavo já autorizou decidir pela recomendada | 1 | 2026-12-21: terminei com "Começo a proposta?" e o trabalho ficou parado ~5 h. Com autonomia dada, seguir pela recomendada e só registrar a decisão |
 | Commit de `.astro` sem rodar `npm run check` (lint e testes não pegam tipo) | 1 | 2026-12-24: `class:list` recebendo `false` em `ProjectsIndex.astro` entrou no c4d49b5; só apareceu no `check` seguinte. Rodar `npm run check` antes de cada commit que mexe em componente |
 | Comportamento que depende do nome que o navegador devolve, dado como pronto sem teste no navegador | 1 | 2026-12-24: o contorno do cursor nos cantos cortados procurava `bevel`, mas o Chrome atual responde `superellipse(0)`; saía redondo no link do Gustavo. Agora há `isBevel` e um teste que compara a lente com o botão. Valor lido de `getComputedStyle` pede teste e2e |
+| Trocar algo do sistema (a seta do mouse) e dar como pronto sem testar onde o substituto falha | 1 | 2026-12-24: o cursor próprio sumia no alto contraste do Windows (branco no branco, com a seta escondida) e travava na beirada do quadro do Turnstile. A revisão com as skills pegou depois do link enviado. Testar `forced-colors`, movimento reduzido e quadro de outro site, e rodar as revisões de interface antes de mostrar |
 
 ## Promovidas
 

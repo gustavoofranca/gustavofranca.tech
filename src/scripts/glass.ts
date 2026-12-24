@@ -97,8 +97,10 @@ export function startGlass(): () => void {
           ? lean(rest, at, 1 - gap / REACH)
           : { x: 0, y: 0 };
       if (mine) {
-        button.style.setProperty("--px", `${(at.x - box.left).toFixed(1)}px`);
-        button.style.setProperty("--py", `${(at.y - box.top).toFixed(1)}px`);
+        const x = at.x - box.left - box.width / 2;
+        const y = at.y - box.top - box.height / 2;
+        button.style.setProperty("--px", `${x.toFixed(1)}px`);
+        button.style.setProperty("--py", `${y.toFixed(1)}px`);
       }
       const pull = pulls.get(button);
       if (pull) pull.goal = goal;
@@ -179,7 +181,7 @@ export function startGlass(): () => void {
       button.animate(
         { scale: ["1", "5"], opacity: ["1", "0"] },
         {
-          duration: 420,
+          duration: 300,
           easing: "cubic-bezier(0.16, 1, 0.3, 1)",
           pseudoElement: "::after",
         },

@@ -1,6 +1,6 @@
 /* Botão de vidro. Aqui fica a peça parada: cor, espessura e brilho, que valem em qualquer
    navegador. src/scripts/glass.ts acrescenta a refração, a luz que segue o ponteiro (--lx e
-   --ly: de que lado ela vem; --px e --py: onde ele está) e o ímã. O rubi é a ação principal;
+   --ly: de que lado ela vem; --px e --py: onde ele está, a partir do meio) e o ímã. O rubi é a ação principal;
    o vidro claro, a secundária. */
 
 @property --lx {
@@ -86,8 +86,8 @@
   .glass-button::before,
   .glass-button::after {
     position: absolute;
-    top: -6rem;
-    left: -6rem;
+    top: calc(50% - 6rem);
+    left: calc(50% - 6rem);
     width: 12rem;
     height: 12rem;
     border-radius: 50%;
@@ -103,8 +103,8 @@
   }
 
   .glass-button::after {
-    top: -2rem;
-    left: -2rem;
+    top: calc(50% - 2rem);
+    left: calc(50% - 2rem);
     width: 4rem;
     height: 4rem;
   }
@@ -126,8 +126,8 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .glass-button:active:not(:disabled) {
-      scale: 0.965;
-      transition-duration: 90ms;
+      scale: 0.97;
+      transition-duration: var(--duration-fast);
     }
   }
 
@@ -224,20 +224,23 @@ html.cursor-on
   box-shadow:
     0 0 0 1.5px var(--lens-edge),
     0 0 0 2.5px var(--lens-line);
-  transition: scale 0.2s var(--ease-out-expo);
+  transition:
+    scale 0.2s var(--ease-out-expo),
+    opacity 0.12s ease;
 }
 
-.cursor-dot:is([data-kind="link"], [data-kind="glass"], [data-kind="gem"]) {
+.cursor-dot:is(
+  [data-kind="link"],
+  [data-kind="glass"],
+  [data-kind="gem"],
+  [data-kind="cover"]
+) {
   scale: 0.55;
 }
 
 /* Sobre o rubi o ponto troca de cor, senão some (o script lê a cor do texto do botão). */
 .cursor-dot[data-kind="glass"] {
   background: var(--dot, var(--ruby));
-}
-
-.cursor-dot[data-kind="cover"] {
-  scale: 0;
 }
 
 .cursor-label {
@@ -269,4 +272,25 @@ html.cursor-on
 /* Paleta ⌘K aberta. */
 html:has(dialog[open]) :is(.cursor-lens, .cursor-dot) {
   visibility: hidden;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cursor-lens {
+    --lens-milk: var(--lens-edge);
+    backdrop-filter: none !important;
+  }
+}
+
+/* O alto contraste apaga fundo e sombra, e o ponto sumiria na página: volta a seta. */
+@media (forced-colors: active) {
+  html.cursor-on,
+  html.cursor-on
+    :is(a, button, label, summary, [role="option"], .gem-stop, .cover) {
+    cursor: auto;
+  }
+
+  .cursor-lens,
+  .cursor-dot {
+    display: none;
+  }
 }

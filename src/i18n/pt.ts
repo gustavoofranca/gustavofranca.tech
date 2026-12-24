@@ -175,7 +175,7 @@ const pt = {
       // Campo-isca escondido: só robô preenche.
       honeypot: "Deixe este campo vazio",
       send: "Enviar mensagem",
-      sending: "Enviando...",
+      sending: "Enviando…",
       success: "Mensagem enviada. Respondo em breve.",
       // {email} é trocado pelo e-mail de contato (src/lib/site.ts).
       errors: {
@@ -271,7 +271,7 @@ const pt = {
   },
   palette: {
     open: "Abrir paleta de comandos",
-    placeholder: "Digite um comando ou busque...",
+    placeholder: "Digite um comando ou busque…",
     label: "Paleta de comandos",
     loadError: "Não consegui carregar a paleta.",
     retry: "Tentar de novo",

@@ -89,8 +89,8 @@ Cabeçalho: barra branca flutuante com nome, menu, troca de idioma e ⌘K. Sai n
 - **Vidro** (`.glass-button`, `src/styles/glass.css`): rubi para a ação principal, claro (`data-glass="clear"`) para a secundária; no capítulo rubi, as cores se invertem. A luz entra pelo lado do ponteiro e sai acesa pelo lado oposto; o claro acende em rubi onde o mouse está.
 - Com mouse (`src/scripts/glass.ts`): a página entorta na beirada do vidro claro (o rubi é quase opaco: não apareceria e custaria quadros), o botão cede até 5 px para quem chega a 34 px, cresce 2% e o clique solta uma onda de luz. No toque fica o vidro parado, com o afundar do clique.
 - A refração (`refract.ts`, `src/lib/glass.ts`) é um filtro SVG por tamanho de botão e só existe no Chromium; nos outros navegadores ficam brilho, espessura e fundo embaçado. O texto nunca passa pelo filtro. Origem e licença em `THIRD_PARTY.md`.
-- `prefers-reduced-transparency`: peça sólida. `forced-colors`: borda do sistema.
-- O formato dos cantos fica em `--glass-corner` e `--glass-cut`.
+- `prefers-reduced-transparency`: peça sólida e lente sem refração. `forced-colors`: borda do sistema.
+- Cantos cortados, como as facetas do rubi (escolha do Gustavo, 24/12/2026). O formato fica em `--glass-corner` e `--glass-cut`.
 - `pressable`: `scale` 0,97 em `:active`, 150 ms.
 - Foco visível em tudo: contorno `focus`; em "Próximo projeto", o título sublinhado.
 
@@ -127,7 +127,7 @@ Cabeçalho: barra branca flutuante com nome, menu, troca de idioma e ⌘K. Sai n
 
 ### Cursor próprio
 
-`src/scripts/cursor.ts` e `src/lib/cursor.ts`, só com `hover: hover` e `pointer: fine`. O ponto rubi é o ponteiro, sem atraso; atrás dele vem uma lente de vidro com mola, que entorta a página na beirada, estica até 20% quando corre e toma a forma do que está embaixo. É `aria-hidden`, não recebe eventos e some com a paleta aberta.
+`src/scripts/cursor.ts` e `src/lib/cursor.ts`, só com `hover: hover` e `pointer: fine`. O ponto rubi é o ponteiro, sem atraso; atrás dele vem uma lente de vidro com mola, que entorta a página na beirada, estica até 20% quando corre e toma a forma do que está embaixo. É `aria-hidden`, não recebe eventos e some com a paleta aberta e em cima de quadro de outro site (Turnstile). Em `forced-colors` vale a seta do sistema.
 
 | O que está embaixo      | Lente                                                         |
 | ----------------------- | ------------------------------------------------------------- |

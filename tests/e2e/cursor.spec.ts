@@ -100,6 +100,45 @@ test("em cima de uma capa a lente vira o convite para abrir o projeto", async ({
   const lens = page.locator(".cursor-lens");
   await expect(lens).toHaveAttribute("data-kind", "cover");
   await expect(lens).toContainText("Ver estudo de caso");
+  await expect(page.locator(".cursor-dot")).toHaveCSS("opacity", "0");
+});
+
+// O alto contraste do Windows apaga fundos e sombras: o ponto ficaria da cor da página.
+test("no alto contraste vale a seta do sistema", async ({ page, isMobile }) => {
+  test.skip(isMobile, "cursor próprio só existe com mouse");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/agora");
+  await page.locator(".cursor-dot").waitFor({ state: "attached" });
+  await page.mouse.move(600, 400);
+  const root = page.locator("html.cursor-on");
+  await expect(root).toHaveCSS("cursor", "auto");
+  await expect(page.locator("header a").first()).toHaveCSS("cursor", "auto");
+  await expect(page.locator(".cursor-dot")).toBeHidden();
+  await expect(page.locator(".cursor-lens")).toBeHidden();
+});
+
+// O campo do Turnstile é um quadro de outro site: lá dentro a página não recebe o ponteiro.
+test("em cima de um quadro de outro site o cursor próprio sai de cena", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "cursor próprio só existe com mouse");
+  await page.goto("/agora");
+  const dot = page.locator(".cursor-dot");
+  await dot.waitFor({ state: "attached" });
+  await page.evaluate(() => {
+    const frame = document.createElement("iframe");
+    frame.style.cssText =
+      "position:fixed;left:400px;top:300px;width:300px;height:80px;z-index:50";
+    document.body.append(frame);
+  });
+  await page.mouse.move(350, 340);
+  await expect(dot).toHaveCSS("opacity", "1");
+  await page.mouse.move(550, 340, { steps: 3 });
+  await expect(dot).toHaveCSS("opacity", "0");
+  await expect(page.locator(".cursor-lens")).toHaveCSS("opacity", "0");
+  await page.mouse.move(350, 340, { steps: 3 });
+  await expect(dot).toHaveCSS("opacity", "1");
 });
 
 test("sem movimento o botão continua de vidro, parado", async ({ page }) => {
@@ -109,5 +148,14 @@ test("sem movimento o botão continua de vidro, parado", async ({ page }) => {
   await expect(button).toHaveCSS("backdrop-filter", /blur/);
   await button.hover();
   await expect(button).toHaveCSS("scale", "none");
+  // Sem o script para dizer onde está o ponteiro, a luz acende no meio, não no canto.
+  const off = await button.evaluate((el: HTMLElement) => {
+    const { left, top, width, height } = getComputedStyle(el, "::before");
+    return Math.hypot(
+      parseFloat(left) + parseFloat(width) / 2 - el.clientWidth / 2,
+      parseFloat(top) + parseFloat(height) / 2 - el.clientHeight / 2,
+    );
+  });
+  expect(off).toBeLessThan(1);
   await expect(page.locator(".cursor-lens")).toHaveCount(0);
 });

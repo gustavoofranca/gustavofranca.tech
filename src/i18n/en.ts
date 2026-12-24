@@ -160,7 +160,7 @@ const en = {
       messageHint: "10 to 4,000 characters.",
       honeypot: "Leave this field empty",
       send: "Send message",
-      sending: "Sending...",
+      sending: "Sending…",
       success: "Message sent. I'll reply soon.",
       errors: {
         nameRequired: "Please enter your name.",
@@ -255,7 +255,7 @@ const en = {
   },
   palette: {
     open: "Open command palette",
-    placeholder: "Type a command or search...",
+    placeholder: "Type a command or search…",
     label: "Command palette",
     loadError: "Couldn't load the palette.",
     retry: "Try again",

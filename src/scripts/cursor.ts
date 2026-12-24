@@ -148,7 +148,7 @@ export function startCursor(): () => void {
     }
     const visible = shown && kind !== "text";
     lens.style.opacity = visible && kind !== "glass" ? "1" : "0";
-    dot.style.opacity = visible ? "1" : "0";
+    dot.style.opacity = visible && kind !== "cover" ? "1" : "0";
   }
 
   function draw() {
@@ -248,11 +248,16 @@ export function startCursor(): () => void {
   addEventListener("scroll", recheck, quiet);
   // O elemento sob o ponteiro terminou de se mexer: a lente encaixa de novo.
   addEventListener("transitionend", recheck, quiet);
-  document.documentElement.addEventListener(
-    "pointerleave",
-    () => {
-      shown = false;
-      aim(null);
+  function leave() {
+    shown = false;
+    aim(null);
+  }
+  document.documentElement.addEventListener("pointerleave", leave, quiet);
+  // Dentro de um quadro de outro site (o Turnstile) a página não recebe o ponteiro.
+  addEventListener(
+    "pointerover",
+    (event) => {
+      if (event.target instanceof HTMLIFrameElement) leave();
     },
     quiet,
   );
