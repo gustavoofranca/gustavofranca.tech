@@ -37,6 +37,7 @@ window.drawStill = async (still) => {
     photons: 400_000,
   });
   if (!gem) return false;
+  if (still.cut < 1) await gem.rough;
   gem.resize(width, height, 2);
   // Atrás da pedra, faixas no lugar das letras do nome.
   const page = document.createElement("canvas");

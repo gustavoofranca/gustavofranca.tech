@@ -1,5 +1,6 @@
 import { Carving, type Outline } from "./cut";
 import { plain, programs, type Program } from "./gl";
+import { noiseTexture } from "./noise";
 import { isSoftware } from "./pace";
 import {
   COVER_VS,
@@ -10,6 +11,7 @@ import {
   LINE_VS,
   PHOTON_FS,
   PHOTON_VS,
+  ROCK_FS,
   SHADE_FS,
   UP_FS,
 } from "./shaders";
@@ -67,6 +69,7 @@ const ABSORB: Rgb = [0.24, 3.6, 1.85];
 const FIRE = 0.035;
 const SPREAD = 1.28;
 const GLOW_STEPS = 6;
+const NOISE_UNIT = 3;
 // Quanto a pedra bruta passa do contorno da pronta, com folga.
 const ROCK = 1.35;
 
@@ -78,6 +81,9 @@ interface Target {
 }
 
 export interface GemRenderer {
+  // Resolve quando a casca da pedra bruta também puder ser desenhada. Até lá, com `cut`
+  // menor que 1, a pedra sai com a forma bruta e as faces polidas.
+  rough: Promise<void>;
   // Nome da placa de vídeo, quando o navegador conta.
   card: string;
   resize(width: number, height: number, ratio: number): void;
@@ -133,29 +139,33 @@ export async function createGem(
   );
 
   const carving = new Carving(outline);
-  for (const one of [gem, shade, photon]) {
+  function stage(one: Program) {
     one.use();
     gl.uniform1f(one.at("uEye"), EYE);
     gl.uniform1f(one.at("uBack"), BACK);
+    gl.uniform1f(one.at("uFire"), FIRE);
+    gl.uniform3fv(one.at("uAbsorb"), ABSORB);
+    gl.uniform1i(one.at("uBounces"), bounces);
+    gl.uniform1i(one.at("uNoise"), NOISE_UNIT);
   }
+  // Fica ligada o tempo todo: ninguém mais usa essa unidade.
+  gl.activeTexture(gl.TEXTURE0 + NOISE_UNIT);
+  noiseTexture(gl);
+  const solids = [gem, shade, photon];
+  solids.forEach(stage);
+  let rock: Program | undefined;
   let cutNow = -1;
   function carve(cut: number) {
     if (cut === cutNow) return;
     cutNow = cut;
     const { flat, count, polished } = carving.at(cut);
-    for (const one of [gem, shade, photon]) {
+    for (const one of solids) {
       one.use();
       gl.uniform4fv(one.at("uPlanes[0]"), flat);
       gl.uniform1i(one.at("uCount"), count);
       gl.uniform1i(one.at("uPolished"), polished);
     }
   }
-  photon.use();
-  gl.uniform1f(photon.at("uFire"), FIRE);
-  gem.use();
-  gl.uniform1f(gem.at("uFire"), FIRE);
-  gl.uniform3fv(gem.at("uAbsorb"), ABSORB);
-  gl.uniform1i(gem.at("uBounces"), bounces);
 
   gl.bindVertexArray(gl.createVertexArray());
 
@@ -249,8 +259,20 @@ export async function createGem(
     gl.scissor(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
   }
 
+  const rough = programs(gl, { made: [COVER_VS, ROCK_FS] }).then(({ made }) => {
+    stage(made);
+    solids.push(made);
+    rock = made;
+    // Refaz os planos e o quadro parado com o programa novo.
+    cutNow = -1;
+    last = null;
+  });
+  // Sem a casca a história continua, só que com a pedra polida.
+  rough.catch(() => undefined);
+
   return {
     card,
+    rough,
 
     resize(width, height, ratio) {
       canvas.width = Math.max(1, Math.round(width * ratio));
@@ -329,13 +351,14 @@ export async function createGem(
       if (!still) gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.SCISSOR_TEST);
       frameStone(frame, stone);
-      place(gem, frame);
-      read(gem, "uPage", 0, pageTexture);
-      gl.uniform3fv(gem.at("uGround"), frame.ground);
-      gl.uniform1f(gem.at("uNight"), frame.night);
-      gl.uniform1f(gem.at("uDeep"), frame.deep);
+      const solid = (frame.cut < 1 && rock) || gem;
+      place(solid, frame);
+      read(solid, "uPage", 0, pageTexture);
+      gl.uniform3fv(solid.at("uGround"), frame.ground);
+      gl.uniform1f(solid.at("uNight"), frame.night);
+      gl.uniform1f(solid.at("uDeep"), frame.deep);
       gl.uniform2f(
-        gem.at("uJitter"),
+        solid.at("uJitter"),
         still ? (shift[0] * 2 - 1) / stone.width : 0,
         still ? (shift[1] * 2 - 1) / stone.height : 0,
       );

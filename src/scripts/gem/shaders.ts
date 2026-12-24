@@ -77,8 +77,9 @@ void main() {
   gl_Position = vec4(p * 2. - 1., 0., 1.);
 }`;
 
-// A pedra.
-export const GEM_FS = `${HEAD}
+// A pedra. Com ROUGH ela também sabe desenhar a casca da pedra bruta: são contas que quase
+// dobram a compilação, então vão num segundo programa, que chega depois do primeiro quadro.
+const gem = (rough: boolean) => `${HEAD}${rough ? "#define ROUGH\n" : ""}
 ${CAMERA}
 ${TRACE}
 uniform sampler2D uPage;
@@ -108,18 +109,18 @@ float panel(vec3 d, vec3 to, vec2 size, float soft) {
   return box(vec2(dot(d, side), dot(d, up)) / k, size, soft);
 }
 
-float hash3(vec3 p) {
-  p = fract(p * .3183099 + .1);
-  p *= 17.;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
+#ifdef ROUGH
+// Ruído de valores: os sorteios vêm prontos (noise.ts). Sorteados aqui, o navegador levava
+// segundos para compilar a casca. Cada ponto traz os quatro cantos de uma face da célula.
+uniform highp sampler3D uNoise;
 float noise(vec3 p) {
-  vec3 i = floor(p), f = fract(p);
+  vec3 i = floor(p), f = p - i;
   f = f * f * (3. - 2. * f);
-  vec2 e = vec2(0., 1.);
-  return mix(
-    mix(mix(hash3(i), hash3(i + e.yxx), f.x), mix(hash3(i + e.xyx), hash3(i + e.yyx), f.x), f.y),
-    mix(mix(hash3(i + e.xxy), hash3(i + e.yxy), f.x), mix(hash3(i + e.xyy), hash3(i + e.yyy), f.x), f.y), f.z);
+  ivec3 at = ivec3(i);
+  vec4 low = texelFetch(uNoise, at & 31, 0);
+  vec4 high = texelFetch(uNoise, (at + ivec3(0, 0, 1)) & 31, 0);
+  vec4 q = mix(low, high, f.z);
+  return mix(mix(q.x, q.y, f.x), mix(q.z, q.w, f.x), f.y);
 }
 // Relevo da casca: ondas grandes, lascas e grão. Cada oitava gira, para a malha não aparecer.
 const mat3 TILT = mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6);
@@ -131,6 +132,7 @@ float crust(vec3 p) {
   h += noise(p * 12.) * .2;
   return h + noise(TILT * p * 31.) * .07;
 }
+#endif
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 
@@ -188,6 +190,7 @@ void main() {
   if (!enter(o, d, t, n)) { color = vec4(0.); return; }
   o += d * t;
   vec3 sum = vec3(0.), through = vec3(1.);
+#ifdef ROUGH
   if (face >= uPolished) {
     // Casca: pedra opaca e fria, com o vermelho só nas veias.
     float h0 = crust(o);
@@ -210,13 +213,17 @@ void main() {
     // Pelas veias ainda se vê um pouco para dentro.
     through = vec3(.5, .3, .34) * vein * .7;
   }
+#endif
 
   float c = max(-dot(d, n), .02);
   float c0 = c;
   float ct = sqrt(1. - (1. - c * c) / (IOR * IOR));
   float f = fresnel(c, ct, IOR);
-  // Em página rubi o reflexo puxa para o rosa: branco puro ali parece cinza.
-  if (face < uPolished) {
+#ifdef ROUGH
+  if (face < uPolished)
+#endif
+  {
+    // Em página rubi o reflexo puxa para o rosa: branco puro ali parece cinza.
     sum = f * studio(uTurn * reflect(d, n), 0.) * mix(vec3(1.), vec3(.95, .34, .5), uDeep);
     through = vec3(1. - f);
   }
@@ -229,6 +236,7 @@ void main() {
     through *= exp(-(uAbsorb + vec3(1.15, 2., 1.6) * uDeep) * run);
     // Fluorescência: o rubi de verdade acende em vermelho por dentro.
     sum += through * vec3(.1, .0, .018) * run * (1. - .6 * uDeep);
+#ifdef ROUGH
     // A casca não deixa sair nem devolve: espalha a luz que chega nela por fora.
     if (face >= uPolished) {
       float lit = max(dot(uTurn * m, normalize(uLight - uCenter)), 0.);
@@ -236,6 +244,7 @@ void main() {
       through *= 0.;
       break;
     }
+#endif
     // Aresta polida: um fio de luz onde duas facetas se encontram.
     float line = smoothstep(.007, .001, edge) * exp(-float(i) * .7) * smoothstep(0., .25, run);
     c = dot(d, m);
@@ -262,6 +271,8 @@ void main() {
   sum += vec3(1., .32, .5) * pow(1. - c0, 3.) * uDeep * .9;
   color = vec4(sum, 1.);
 }`;
+export const GEM_FS = gem(false);
+export const ROCK_FS = gem(true);
 
 // Sombra da pedra na página, em meia resolução (canal alfa).
 export const SHADE_FS = `${HEAD}

@@ -93,6 +93,9 @@ export async function startGem(
     }
   }
 
+  // A casca da pedra bruta chega depois: quem já está na história precisa de um quadro novo.
+  gem.rough.then(wake, () => undefined);
+
   function resize() {
     // O celular muda a altura da janela ao esconder a barra: o canvas usa a maior (100lvh).
     size.width = canvas.clientWidth;
