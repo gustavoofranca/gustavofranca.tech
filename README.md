@@ -6,7 +6,7 @@ Portfólio de desenvolvedor do Gustavo Henrique França: um rubi em 3D atravessa
 
 - **Astro 7** com saída estática: toda página é pré-renderizada. A única rota de servidor é `/api/contato`, atendida pelo `@astrojs/node` (standalone). [ADR 0001](docs/adr/0001-astro-com-ilhas-react.md)
 - **React 19** só nas ilhas com estado (paleta, formulário, filtro de projetos), hidratadas o mais tarde possível.
-- **WebGL2 próprio** (sem biblioteca de 3D) para o rubi e **Lenis** para a rolagem, num pacote que baixa depois do `load` e não baixa com movimento reduzido. [ADR 0009](docs/adr/0009-rubi-webgl.md)
+- **WebGL2 próprio** (sem biblioteca de 3D) para o rubi e **Lenis** para a rolagem, num pacote que baixa depois da primeira pintura e não baixa com movimento reduzido. [ADR 0009](docs/adr/0009-rubi-webgl.md)
 - **Tailwind 4** com tokens em `src/styles/tokens.css` (um tema só: branco, preto e rubi). Identidade visual em [`DESIGN.md`](DESIGN.md).
 - Conteúdo em coleções do Astro (MDX e JSON) com schema Zod em `src/content.config.ts`.
 - E-mail por SMTP (nodemailer), anti-spam com Cloudflare Turnstile, honeypot, tempo mínimo e limite por IP.

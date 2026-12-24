@@ -3,6 +3,9 @@
 - **Data:** 2026-10-30
 - **Substituído em parte pelo ADR 0008** (2026-12-22): o teto de JS da home passou de 80 KB para 130 KB gzip, contando o chunk de movimento (teto próprio de 55 KB). LCP, CLS e Lighthouse continuam iguais.
 - **Nota (2026-12-21, visual branco, ADR 0007):** as fontes agora são a Archivo em dois arquivos (texto em 400–800, 25,7 KB; nome com eixo de largura, 3,4 KB) e a JetBrains Mono só em código (27,4 KB, fora da home); a home tem teto de 52 KB de fonte. O carrossel em WebGL tem teto próprio de 6 KB gzip, conferido por `npm run budget`. O botão de tema e o `data-theme` não existem mais. Os números e a Inter abaixo são históricos.
+- **Nota (2026-12-24, versão 3.0, ADR 0009):** duas mudanças, medidas com o Lighthouse local e repetidas de 2 a 5 vezes por página.
+  - O React e a experiência esperam a primeira pintura (`src/scripts/afterPaint.ts`), não só o `load`. O `load` da home saía antes de a página aparecer; quando o JS chegava primeiro, o LCP ia de 1,36 s para 2,03 s. Agora fica em 1,36 s. Teste: `tests/e2e/loading.spec.ts`.
+  - O preload da fonte de texto vale em toda página, não só na home: `/projetos/lumina` foi de 1,43–1,51 s para 1,36 s e `/sobre`, de 1,36 s para 1,28 s. Em `/contato` o FCP melhorou (1,21 → 1,08 s) e o LCP piorou (1,36 → 1,43 s), ainda dentro do limite. Reduzir a JetBrains Mono (13 → 8 KB) não mudou o LCP.
 - **Status:** aceita. O LCP das quatro páginas passa desde os subconjuntos de fonte (ver Consequências), com pouca folga na home.
 
 ## Contexto

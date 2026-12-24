@@ -23,7 +23,7 @@ Não podiam piorar: LCP < 1,5 s, CLS < 0,05, Acessibilidade e SEO 100, CSP sem `
 
 ### O que segura o desempenho
 
-- **Primeira pintura sem 3D.** O HTML traz a imagem parada do rubi (`GemStill.astro`), desenhada pelo mesmo motor (`npm run stills`), na mesma pose e luz do primeiro quadro. O motor baixa depois do `load`.
+- **Primeira pintura sem 3D.** O HTML traz a imagem parada do rubi (`GemStill.astro`), desenhada pelo mesmo motor (`npm run stills`), na mesma pose e luz do primeiro quadro. O motor baixa depois da primeira pintura.
 - **Espera visível.** Enquanto os shaders compilam, a pedra acende de baixo para cima e uma plaquinha avisa "Lapidando o rubi…". A rolagem não espera.
 - **Dois programas.** A casca da pedra bruta dobra o tempo de compilação, então vai num segundo programa, compilado depois do primeiro quadro. Medido em 2026-12-24 na máquina do Gustavo, sem cache: o rubi liga em 1,6 s (com tudo num programa só, 4 s) e a casca fica pronta uns 2 s depois.
 - **Nitidez pela folga.** `pace.ts` baixa a resolução do canvas quando os quadros atrasam e sobe quando sobra tempo. Parada, a pedra soma amostras e depois para de desenhar.

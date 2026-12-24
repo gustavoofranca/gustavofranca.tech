@@ -105,7 +105,7 @@ Cabeçalho: barra branca flutuante com nome, menu, troca de idioma e ⌘K. Sai n
 - O movimento responde a mouse, arrasto, rolagem, clique, foco ou envio. Sozinho, só o acender do rubi enquanto ele carrega.
 - Na página, só `transform`, `translate`, `scale` e `opacity`. Exceções: forma da lente do cursor (elemento fixo, fora do fluxo) e a luz do botão de vidro (variáveis registradas).
 - A primeira pintura já mostra tudo: nada de texto fica invisível esperando rolagem ou JS.
-- Lenis, cursor e rubi vêm num pacote que baixa depois do `load` (`boot.ts` → `experience.ts`). Sem ele, a página fica como veio do HTML.
+- Lenis, cursor e rubi vêm num pacote que baixa depois da primeira pintura (`boot.ts` → `experience.ts`). Sem ele, a página fica como veio do HTML.
 - `prefers-reduced-motion: reduce`: o pacote não baixa. Rolagem nativa, sem cursor próprio, imagens paradas do rubi, história em lista. O reset de `global.css` não alcança animação de scroll, view transition nem JS: cada efeito desliga sozinho.
 - Hover só com mouse: `hover-fine:`.
 - Animação de scroll em propriedades longas (`animation-name`, `animation-timeline`), nunca no atalho `animation` (o minificador gera valor que o Chrome rejeita).

@@ -24,7 +24,6 @@ const { locale } = Astro.props;
   description={t(locale).meta.homeDescription}
   path={routePath("home", locale)}
   jsonLd={[personJsonLd(locale)]}
-  preloadFonts
 >
   <Hero locale={locale} />
   <AboutChapter locale={locale} />

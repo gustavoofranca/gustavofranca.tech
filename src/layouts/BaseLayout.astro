@@ -17,14 +17,11 @@ interface Props {
   ogImage?: string;
   jsonLd?: object[];
   noindex?: boolean;
-  // Só a home: sem isto o texto só pede a fonte depois do CSS e o LCP passa do limite.
-  // Nas outras páginas seria banda perdida (ADR 0003).
-  preloadFonts?: boolean;
   // A 404 monta o próprio cabeçalho e rodapé nos dois idiomas.
   shell?: boolean;
 }
 
-const { locale, shell = true, preloadFonts = false, ...seo } = Astro.props;
+const { locale, shell = true, ...seo } = Astro.props;
 const htmlLang = locale === "pt" ? "pt-BR" : "en";
 const paletteProjects = shell
   ? (await getProjects(locale)).map((project) => ({
@@ -41,15 +38,15 @@ const showNow = (await getNow(locale)) !== undefined;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {preloadFonts && (
-      <link
-        rel="preload"
-        as="font"
-        type="font/woff2"
-        href={textFont}
-        crossorigin=""
-      />
-    )}
+    {/* Toda página usa esta fonte. Sem isto o texto só a pede depois do CSS, e o LCP dos
+        estudos de caso passa do limite (ADR 0003). */}
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={textFont}
+      crossorigin=""
+    />
     <Seo locale={locale} {...seo} />
   </head>
   <body class="flex min-h-dvh flex-col bg-bg font-sans text-fg antialiased">
@@ -59,7 +56,7 @@ const showNow = (await getNow(locale)) !== undefined;
         <Shell locale={locale} path={seo.path}>
           <slot />
         </Shell>
-        {/* client:afterload: abre por atalho ou clique; hidrata depois do load para o
+        {/* client:afterload: abre por atalho ou clique; hidrata depois da pintura para o
             React não disputar banda com a imagem do LCP e as fontes. */}
         <CommandPalette
           showNow={showNow}

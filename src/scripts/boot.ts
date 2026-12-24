@@ -1,6 +1,8 @@
+import { afterPaint } from "./afterPaint";
+
 // Entra em todas as páginas (poucos bytes) e decide se a experiência liga. Rolagem suave,
-// cursor e cena 3D só baixam depois do load, com o navegador livre: a primeira pintura não
-// espera por eles. Com movimento reduzido nada é baixado.
+// cursor e cena 3D só baixam depois da primeira pintura. Com movimento reduzido nada é
+// baixado.
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let stop: (() => void) | undefined;
 let loading = false;
@@ -19,16 +21,7 @@ function load() {
     .finally(() => (loading = false));
 }
 
-function whenIdle() {
-  if ("requestIdleCallback" in window) {
-    requestIdleCallback(load, { timeout: 1200 });
-  } else {
-    setTimeout(load, 200);
-  }
-}
-
-if (document.readyState === "complete") whenIdle();
-else addEventListener("load", whenIdle, { once: true });
+afterPaint(load);
 
 reduced.addEventListener("change", () => {
   if (reduced.matches) {
@@ -36,6 +29,3 @@ reduced.addEventListener("change", () => {
     stop = undefined;
   } else load();
 });
-
-// Sem import nem export no topo, o TypeScript trataria o arquivo como script global.
-export {};

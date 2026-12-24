@@ -29,7 +29,7 @@ Nenhuma tarefa está pronta sem rodar e ver passar: `npm run check`, `npm run li
 | LCP (4G simulado) | < 1,5 s |
 | CLS | < 0,05 |
 
-- Lenis, cursor e rubi só no pacote de movimento, baixado depois do `load`; `npm run budget` o soma no total da home e falha se ele não existir. O LCP não espera por ele.
+- Lenis, cursor e rubi só no pacote de movimento, baixado depois da primeira pintura (`src/scripts/afterPaint.ts`); `npm run budget` o soma no total da home e falha se ele não existir. O LCP não espera por ele.
 - Imagem acima da dobra com `loading="eager"` e `fetchpriority="high"`; o resto lazy.
 - WebGL só no rubi (`src/scripts/gem/`), escrito à mão; sem placa de vídeo valem as imagens paradas, e é assim que o e2e e o Lighthouse medem (ADR 0009). O desenho da pedra se confere à mão, numa placa de verdade. Fontes da home ≤ 52 KB; sem fonte de CDN externa.
 
