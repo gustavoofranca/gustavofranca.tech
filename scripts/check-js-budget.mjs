@@ -1,9 +1,9 @@
 // Orçamento de JS da home (.claude/rules/qualidade.md): soma o gzip de todo JS que a
 // home carrega sem interação (scripts inline, <script src>, modulepreload, ilhas e
 // renderers do Astro, e os imports estáticos de cada chunk, em cascata) e falha acima
-// de 130 KB (e, à parte, 6 KB para o carrossel e 55 KB para o movimento, no fim do
-// arquivo). import() dinâmico fica de fora: é o que só baixa sob demanda (o corpo da
-// paleta ⌘K, por exemplo). A exceção é o chunk de movimento (GSAP + Lenis), que baixa
+// de 130 KB (e, à parte, 55 KB para o movimento, no fim do arquivo). import() dinâmico
+// fica de fora: é o que só baixa sob demanda (o corpo da paleta ⌘K, por exemplo). A
+// exceção é o movimento (rolagem e cursor em experience, o rubi em director), que baixa
 // sozinho depois do load e por isso entra no total. Rode depois do npm run build.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -94,8 +94,8 @@ for (const element of elements) {
 }
 
 // visit() soma também os imports estáticos do chunk, sem contar duas vezes o que a home
-// já carrega. Sem nenhum motion*.js o script falha: uma mudança de nome do chunk não
-// pode tirar o movimento da conta sem ninguém ver.
+// já carrega. Sem um dos chunks o script falha: uma mudança de nome não pode tirar o
+// movimento da conta sem ninguém ver.
 const assets = `${root}_astro/`;
 const chunksNamed = (name) => {
   const pattern = new RegExp(`^${name}[.-].*\\.js$`);
@@ -106,7 +106,7 @@ const chunksNamed = (name) => {
   }
   return files;
 };
-const motionFiles = chunksNamed("motion");
+const motionFiles = ["experience", "director"].flatMap(chunksNamed);
 for (const file of motionFiles) visit(`/_astro/${file}`);
 
 const total = [...sizes.values()].reduce(
@@ -126,20 +126,15 @@ if (total > LIMIT_BYTES) {
   process.exit(1);
 }
 
-// Carrossel curvo (src/scripts/carousel) e movimento (src/scripts/motion): tetos à parte,
-// por chunk. O carrossel baixa sob demanda, por import() dinâmico, e não entra no total
-// acima (o boot dele, que entra na home, já foi somado lá).
-function checkChunk(label, files, limit) {
-  const bytes = files.reduce(
-    (sum, file) => sum + gzipSize(readFileSync(`${assets}${file}`, "utf8")),
-    0,
-  );
-  console.log(`${label}: ${kb(bytes)} gzip (limite ${kb(limit)}).`);
-  if (bytes > limit) {
-    console.error(`Orçamento estourado: ${label.toLowerCase()}.`);
-    process.exit(1);
-  }
+// O movimento (src/scripts/experience.ts e src/scripts/gem) tem teto à parte.
+const motion = motionFiles.reduce(
+  (sum, file) => sum + sizes.get(`/_astro/${file}`),
+  0,
+);
+console.log(
+  `Movimento: ${kb(motion)} gzip (limite ${kb(MOTION_LIMIT_BYTES)}).`,
+);
+if (motion > MOTION_LIMIT_BYTES) {
+  console.error("Orçamento de movimento estourado.");
+  process.exit(1);
 }
-
-checkChunk("Carrossel", chunksNamed("carousel"), 6 * 1024);
-checkChunk("Movimento", motionFiles, MOTION_LIMIT_BYTES);
