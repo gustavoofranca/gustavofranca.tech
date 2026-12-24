@@ -14,8 +14,8 @@ function load() {
       if (!reduced.matches) stop = start();
     })
     // Sem o arquivo (rede, deploy no meio da visita) a página segue como está: nada dela
-    // depende disto para ser lida.
-    .catch(() => undefined)
+    // depende disto para ser lida. A história, que só anda com o script, vira lista.
+    .catch(() => document.documentElement.classList.add("no-story"))
     .finally(() => (loading = false));
 }
 

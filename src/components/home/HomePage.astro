@@ -5,6 +5,7 @@ import Hero from "@/components/home/Hero.astro";
 import PathChapter from "@/components/home/PathChapter.astro";
 import ProjectsChapter from "@/components/home/ProjectsChapter.astro";
 import StackChapter from "@/components/home/StackChapter.astro";
+import StoryChapter from "@/components/home/StoryChapter.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
@@ -27,6 +28,7 @@ const { locale } = Astro.props;
 >
   <Hero locale={locale} />
   <AboutChapter locale={locale} />
+  <StoryChapter locale={locale} />
   <ProjectsChapter locale={locale} />
   <StackChapter locale={locale} />
   <PathChapter locale={locale} />

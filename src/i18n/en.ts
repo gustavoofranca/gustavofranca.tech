@@ -57,6 +57,33 @@ const en = {
     // Embaixo do rubi, só se o 3D demorar a ficar pronto.
     loadingGem: "Cutting the ruby…",
   },
+  // A história do rubi na home: a ideia chega bruta e sai lapidada.
+  story: {
+    title: "From idea to project",
+    box: "your idea",
+    steps: [
+      {
+        word: "idea",
+        title: "You had an idea.",
+        text: "It's still closed: no screens, no deadline, no shape. But it's worth something, and that's where I start.",
+      },
+      {
+        word: "raw",
+        title: "I got it.",
+        text: "I open it with you and look closely: what problem it solves, for whom, and what can wait.",
+      },
+      {
+        word: "cut",
+        title: "Then I cut it.",
+        text: "One cut at a time. You see each part get done, try it and tell me what to change.",
+      },
+      {
+        word: "ruby",
+        title: "And it shines.",
+        text: "Live, fast and easy to use. And when the idea grows, it can be cut again.",
+      },
+    ],
+  },
   sections: {
     timeline: "Timeline",
     allProjects: "Projects",

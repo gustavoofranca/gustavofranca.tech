@@ -1,8 +1,8 @@
 ---
-import { getImage } from "astro:assets";
 import dark from "@/assets/gem/escuro.webp";
 import light from "@/assets/gem/claro.webp";
 import ruby from "@/assets/gem/rubi.webp";
+import GemStill from "@/components/gem/GemStill.astro";
 import { t, type Locale } from "@/lib/i18n";
 
 // Uma parada do rubi. O motor (src/scripts/gem) lê a caixa e a pose e leva a pedra até ela;
@@ -17,6 +17,8 @@ interface Props {
   eager?: boolean;
   // Onde a imagem parada seria repetição, só a parada, sem imagem.
   still?: boolean;
+  // A pedra não vem voando da parada anterior: some lá e aparece aqui.
+  apart?: boolean;
   class?: string;
 }
 
@@ -26,40 +28,20 @@ const {
   pose,
   eager = false,
   still = true,
+  apart = false,
   class: className,
 } = Astro.props;
 
 const src = { paper: light, ink: dark, ruby }[on];
-const widths = [480, 800, 1200];
-const sizes = "(min-width: 900px) 60vw, 130vw";
-const [avif, webp] = await Promise.all(
-  (["avif", "webp"] as const).map((format) =>
-    getImage({ src, format, widths }),
-  ),
-);
 ---
 
 <div
   class:list={["gem-stop", className]}
   data-gem={pose.join(" ")}
+  data-gem-apart={apart ? "" : undefined}
   data-cursor-label={t(locale).home.drag}
   data-wait={t(locale).home.loadingGem}
   aria-hidden="true"
 >
-  {still && (
-    <picture>
-      <source type="image/avif" srcset={avif!.srcSet.attribute} sizes={sizes} />
-      <img
-        class="gem-still"
-        src={webp!.src}
-        srcset={webp!.srcSet.attribute}
-        sizes={sizes}
-        width={src.width}
-        height={src.height}
-        alt=""
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
-      />
-    </picture>
-  )}
+  {still && <GemStill src={src} eager={eager} />}
 </div>

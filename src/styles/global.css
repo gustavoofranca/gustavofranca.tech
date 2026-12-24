@@ -2,6 +2,7 @@
 @import "./tokens.css";
 @import "./chapters.css";
 @import "./buttons.css";
+@import "./story.css";
 
 /* Hover só com mouse ou trackpad. O `hover:` do Tailwind vale para qualquer
    `(hover: hover)`; no toque híbrido o estado gruda depois do toque.

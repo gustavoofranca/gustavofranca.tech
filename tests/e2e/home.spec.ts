@@ -55,6 +55,7 @@ for (const { path, locale } of HOMES) {
     expect(chapters.map(({ title, name }) => [title, name])).toEqual([
       ["hero-title", "paper"],
       ["about-title", "ink"],
+      ["story-title", "paper"],
       ["projects-title", "paper"],
       ["stack-title", "ruby"],
       ["path-title", "surface"],

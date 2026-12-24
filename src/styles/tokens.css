@@ -29,6 +29,17 @@
   --sel-bg: var(--ruby);
   --sel-fg: #ffffff;
 
+  /* Caixa da história do rubi (story.css): papel preto por fora, claro por dentro, um tom
+     chapado por face. */
+  --box-front: #1d1c20;
+  --box-side: #08080a;
+  --box-top: #333238;
+  --box-text: #ffffff;
+  --box-in: #f1f0ee;
+  --box-in-dim: #cfccca;
+  --box-in-dark: #a5a2a1;
+  --box-shade: rgb(0 0 0 / 0.16);
+
   /* Cantos cortados em ângulo, como a lapidação do rubi (utilitário faceted, em global.css). */
   --round-control: 0.625rem;
   --round-card: 0.875rem;

@@ -60,6 +60,33 @@ const pt = {
     // Embaixo do rubi, só se o 3D demorar a ficar pronto.
     loadingGem: "Lapidando o rubi…",
   },
+  // A história do rubi na home: a ideia chega bruta e sai lapidada.
+  story: {
+    title: "Da ideia ao projeto",
+    box: "sua ideia",
+    steps: [
+      {
+        word: "ideia",
+        title: "Você teve uma ideia.",
+        text: "Ela ainda está fechada: sem tela, sem prazo, sem forma. Mas tem valor, e é daí que eu começo.",
+      },
+      {
+        word: "bruta",
+        title: "Eu recebi.",
+        text: "Abro com você e olho de perto: que problema ela resolve, para quem, e o que pode ficar para depois.",
+      },
+      {
+        word: "corte",
+        title: "Aí eu lapido.",
+        text: "Um corte de cada vez. Você vê cada parte ficar pronta, testa e diz o que mudar.",
+      },
+      {
+        word: "rubi",
+        title: "E ela brilha.",
+        text: "No ar, rápida e fácil de usar. E, quando a ideia crescer, dá para lapidar de novo.",
+      },
+    ],
+  },
   sections: {
     timeline: "Trajetória",
     allProjects: "Projetos",

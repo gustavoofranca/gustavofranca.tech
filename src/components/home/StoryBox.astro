@@ -1,0 +1,34 @@
+---
+// A caixa em que a ideia chega, em CSS 3D. Vem em duas metades com a mesma pose: a de trás
+// fica atrás do rubi e a da frente passa por cima dele, então a pedra sobe de dentro.
+interface Props {
+  half: "back" | "front";
+  label?: string;
+}
+
+const { half, label } = Astro.props;
+---
+
+<div class:list={["story-box", `story-box-${half}`]} aria-hidden="true">
+  <div class="box" data-story-box>
+    {half === "back" ? (
+      <Fragment>
+        <div class="box-shade" data-story-shade />
+        <div class="box-floor" />
+        <div class="box-wall" data-side="back" />
+        <div class="box-wall" data-side="left" />
+        <div class="box-flap" data-side="back" data-story-flap="180" />
+        <div class="box-flap" data-side="left" data-story-flap="-90" />
+      </Fragment>
+    ) : (
+      <Fragment>
+        <div class="box-wall" data-side="front">
+          <span>{label}</span>
+        </div>
+        <div class="box-wall" data-side="right" />
+        <div class="box-flap" data-side="front" data-story-flap="0" />
+        <div class="box-flap" data-side="right" data-story-flap="90" />
+      </Fragment>
+    )}
+  </div>
+</div>
