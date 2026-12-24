@@ -70,7 +70,7 @@ const lead = projects.length % 2 === 1;
       {projects.map((project, index) => (
         <li
           data-project-slug={projectSlug(project.id)}
-          class:list={index === 0 && lead && "md:col-span-2"}
+          class:list={[index === 0 && lead && "md:col-span-2"]}
         >
           <ProjectRow
             project={project}

@@ -67,6 +67,17 @@ for (const path of ["/projetos/lumina", "/en/projects/conexao-metodista"]) {
   });
 }
 
+// O Gustavo não quis o rubi em cada projeto (24/12/2026): nem nas linhas da home, nem no
+// estudo de caso.
+test("os projetos não têm rubi", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#projetos article").first()).toBeAttached();
+  await expect(page.locator("#projetos [data-gem]")).toHaveCount(0);
+  await page.goto("/projetos/lumina");
+  await expect(page.getByTestId("case-cover")).toBeVisible();
+  await expect(page.locator("[data-gem]")).toHaveCount(0);
+});
+
 // Todo projeto tem capa própria: imagem baixada e texto alternativo no idioma da página.
 for (const [base, prefix] of [
   ["/projetos", "Capa do "],

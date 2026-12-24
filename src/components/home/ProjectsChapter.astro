@@ -2,7 +2,6 @@
 import { Picture } from "astro:assets";
 import ButtonLink from "@/components/ButtonLink.astro";
 import Chapter from "@/components/Chapter.astro";
-import Gem from "@/components/gem/Gem.astro";
 import StatusBadge from "@/components/projects/StatusBadge.astro";
 import { getProjects, getStackNames, projectSlug } from "@/lib/content";
 import { getFlags } from "@/lib/env";
@@ -31,19 +30,13 @@ const projects = (await getProjects(locale)).map(({ id, data }) => {
 });
 const featured = projects.filter((project) => project.featured);
 const others = projects.filter((project) => !project.featured);
-// Uma pose por capa: a pedra chega sempre por um lado diferente.
-const POSES = [
-  [-0.4, 0.5, -0.3],
-  [0.35, -0.45, 0.4],
-  [-0.6, 0.2, 0.7],
-] as const;
 ---
 
 <Chapter ground="paper" labelledby="projects-title" id="projetos" class="work">
   <h2 id="projects-title" class="giant work-title">
     <span data-lens>{dict.sections.allProjects}</span>
   </h2>
-  {featured.map((project, index) => (
+  {featured.map((project) => (
     <article class="work-row" aria-labelledby={project.titleId}>
       <div class="work-cover">
         <a
@@ -59,16 +52,8 @@ const POSES = [
             widths={[400, 800, 1200, 1600]}
             sizes="(min-width: 900px) 60vw, 95vw"
             loading="lazy"
-            data-lens
           />
         </a>
-        <Gem
-          locale={locale}
-          on="paper"
-          pose={POSES[index % POSES.length]!}
-          still={false}
-          class="work-gem"
-        />
       </div>
       <div class="front">
         <StatusBadge status={project.status} locale={locale} />
@@ -172,20 +157,8 @@ const POSES = [
 
   .work-row {
     display: grid;
-    gap: 5.5rem 0;
+    gap: 2rem 0;
     margin-top: clamp(4rem, 12vw, 11rem);
-  }
-
-  .work-cover {
-    position: relative;
-  }
-
-  /* A pedra pousa na borda de baixo da capa. */
-  .work-gem {
-    position: absolute;
-    right: 5%;
-    bottom: -4.5rem;
-    height: min(38vw, 30svh);
   }
 
   @media (min-width: 900px) {
@@ -195,25 +168,13 @@ const POSES = [
       align-items: center;
     }
 
-    /* Uma capa de cada lado: a pedra atravessa a página em ziguezague, entre os textos. */
+    /* Uma capa de cada lado, em ziguezague. */
     .work-row:nth-of-type(even) {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     }
 
     .work-row:nth-of-type(even) > .work-cover {
       order: 2;
-    }
-
-    .work-gem {
-      right: auto;
-      bottom: -14%;
-      left: 9%;
-      height: min(24vw, 44svh);
-    }
-
-    .work-row:nth-of-type(even) .work-gem {
-      right: 9%;
-      left: auto;
     }
   }
 </style>

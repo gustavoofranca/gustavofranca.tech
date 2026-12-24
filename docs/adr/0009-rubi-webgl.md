@@ -14,7 +14,7 @@ Não podiam piorar: LCP < 1,5 s, CLS < 0,05, Acessibilidade e SEO 100, CSP sem `
 **Um objeto só, o rubi, atravessa o site inteiro.** Ele é desenhado por um motor próprio em WebGL2 (`src/scripts/gem/`), sem biblioteca de 3D, e a página é o cenário dele.
 
 - **A pedra** é a interseção de 89 planos. O fragment shader segue cada raio por dentro dela (refração, reflexão total, absorção, dispersão). A luz principal é o ponteiro; arrastar gira a pedra e clicar acende.
-- **A página dentro da pedra:** `page.ts` redesenha num canvas 2D os chãos, as letras gigantes e as capas que estão atrás dela, e o shader refrata essa imagem. As cáusticas são fótons lançados pela pedra e somados na página.
+- **A página dentro da pedra:** `page.ts` redesenha num canvas 2D os chãos e as letras gigantes que estão atrás dela, e o shader refrata essa imagem. As cáusticas são fótons lançados pela pedra e somados na página.
 - **Percurso:** cada `Gem.astro` marca uma parada; `route.ts` leva a pedra de uma à outra com a rolagem.
 - **História do rubi** (`StoryChapter.astro`, `story.ts`, `src/lib/storyline.ts`): quatro quadros que andam para o lado enquanto a página desce. A caixa "sua ideia" chega, abre, a pedra bruta sai, é lapidada corte por corte e fica pronta. A lapidação é real: `cut.ts` tira um plano da casca de cada vez. Só o HTML, sem script, é uma lista de quatro passos com imagens.
 - **Lapidação como forma do site:** topo dos capítulos, botões, capas e cabeçalho têm cantos cortados em ângulo (`faceted`, `.chapter-ground`).

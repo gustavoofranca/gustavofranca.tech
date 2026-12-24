@@ -1,8 +1,8 @@
 import type { Mark, Rgb } from "./renderer";
 
-// A página como o rubi a enxerga: o fundo de cada capítulo, as letras grandes e as capas,
-// desenhados num canvas do tamanho da janela que vira textura. O texto corrido não entra
-// (o rubi nunca passa por cima dele).
+// A página como o rubi a enxerga: o fundo de cada capítulo e as letras grandes, desenhados
+// num canvas do tamanho da janela que vira textura. O texto corrido e as capas não entram
+// (o rubi nunca passa por cima deles).
 
 const toLinear = (n: number) => (n / 255) ** 2.2;
 
@@ -77,9 +77,6 @@ export class PageView {
   private readonly pen = this.canvas.getContext("2d", { alpha: false })!;
   private grounds: Ground[] = [];
   private words: Word[] = [];
-  private readonly covers = [
-    ...document.querySelectorAll<HTMLImageElement>("img[data-lens]"),
-  ];
   private width = 1;
   private height = 1;
   private scale = 1;
@@ -107,22 +104,22 @@ export class PageView {
         };
       },
     );
-    this.words = [
-      ...document.querySelectorAll<HTMLElement>("[data-lens]:not(img)"),
-    ].map((element) => {
-      const style = getComputedStyle(element);
-      const word = {
-        element,
-        text: element.textContent.trim(),
-        font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
-        spacing: style.letterSpacing,
-        color: style.color,
-      };
-      return {
-        ...word,
-        outline: drawOutline(word, Math.min(devicePixelRatio, 2)),
-      };
-    });
+    this.words = [...document.querySelectorAll<HTMLElement>("[data-lens]")].map(
+      (element) => {
+        const style = getComputedStyle(element);
+        const word = {
+          element,
+          text: element.textContent.trim(),
+          font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+          spacing: style.letterSpacing,
+          color: style.color,
+        };
+        return {
+          ...word,
+          outline: drawOutline(word, Math.min(devicePixelRatio, 2)),
+        };
+      },
+    );
   }
 
   get outlines(): HTMLCanvasElement[] {
@@ -173,13 +170,6 @@ export class PageView {
       pen.lineTo(box.right, box.bottom + 1);
       pen.lineTo(box.left, box.bottom + 1);
       pen.fill();
-    }
-    for (const cover of this.covers) {
-      const box = cover.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > height || !cover.complete) continue;
-      if (cover.naturalWidth > 0) {
-        pen.drawImage(cover, box.left, box.top, box.width, box.height);
-      }
     }
     pen.textBaseline = "alphabetic";
     for (const { element, text, font, spacing, color } of this.words) {

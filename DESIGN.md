@@ -43,7 +43,7 @@ Versão 3.0: um rubi em 3D atravessa o site, sobre branco, preto e rubi `#D00C50
 
 ### Andares
 
-De trás para a frente, dentro do `<main>`: chão do capítulo, página (letras gigantes e capas), rubi, e o que se lê e se clica (`.front`). O capítulo não pode criar contexto de empilhamento (`transform`, `opacity` ou `z-index` nele), senão o rubi não passa no meio.
+De trás para a frente, dentro do `<main>`: chão do capítulo, página (letras gigantes), rubi, e o que se lê e se clica (`.front`). O capítulo não pode criar contexto de empilhamento (`transform`, `opacity` ou `z-index` nele), senão o rubi não passa no meio.
 
 ## Home
 
@@ -52,7 +52,7 @@ Sete capítulos, nesta ordem. Entre parênteses, o chão.
 1. **Topo** (branco): nome completo gigante no `h1`, rubi no meio, cargo, "Ver projetos" e o CV (ou "Falar comigo" enquanto não houver arquivo).
 2. **Sobre mim** (preto): rubi de um lado, texto do outro.
 3. **Da ideia ao projeto** (branco → rubi → claro → preto): a história do rubi, abaixo.
-4. **Projetos** (branco): uma linha grande por projeto, com a capa dele.
+4. **Projetos** (branco): uma linha grande por projeto, com a capa dele e sem rubi: a pedra sai com a história e volta em Stack.
 5. **Stack** (rubi): cada área com título, uma frase e os nomes em texto. Sem ícones (LCP); o link leva à lista completa do Sobre.
 6. **Trajetória** (claro): as experiências mais recentes.
 7. **Contato** (preto): e-mail, formulário e WhatsApp, com a pedra acesa.

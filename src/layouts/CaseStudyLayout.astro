@@ -5,7 +5,6 @@ import NextProject from "@/components/projects/NextProject.astro";
 import ProjectLinks from "@/components/projects/ProjectLinks.astro";
 import StatusBadge from "@/components/projects/StatusBadge.astro";
 import Chapter from "@/components/Chapter.astro";
-import Gem from "@/components/gem/Gem.astro";
 import Title from "@/components/Title.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import {
@@ -114,17 +113,9 @@ const meta = [
               sizes="(min-width: 900px) 58vw, 95vw"
               loading="eager"
               fetchpriority="high"
-              data-lens
             />
           </div>
         )}
-        <Gem
-          locale={locale}
-          on="ink"
-          pose={[-0.4, 0.5, -0.3]}
-          still={false}
-          class="case-gem"
-        />
       </div>
     </Chapter>
 

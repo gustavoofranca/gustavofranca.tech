@@ -108,6 +108,14 @@
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
+    /* Só a barra da página some (pedido do Gustavo); a rolagem continua por mouse, toque e
+       teclado, e tabela ou código com rolagem própria mantém a sua. */
+    scrollbar-width: none;
+  }
+
+  /* Safari anterior ao 18.2, sem scrollbar-width. */
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   /* No primeiro quadro depois de uma mudança grande de largura (celular girado, janela

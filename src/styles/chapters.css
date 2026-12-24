@@ -1,15 +1,15 @@
 /* Capítulos e palco do rubi (docs/adr/0009-rubi-webgl.md).
    Andares, de trás para a frente, todos dentro do <main>: chão do capítulo (-1), página
-   (títulos gigantes e capas), rubi (1) e o que se lê e se clica (.front, 2). O que está
+   (títulos gigantes), rubi (1) e o que se lê e se clica (.front, 2). O que está
    na página aparece refratado dentro da pedra (src/scripts/gem/page.ts). O capítulo não
    pode criar contexto de empilhamento (nada de transform, opacity ou z-index nele). */
 
 main {
   position: relative;
   isolation: isolate;
-  /* As imagens paradas passam da borda. `clip` não cria rolagem própria, então o que é
-     preso (sticky) continua valendo. */
-  overflow-x: clip;
+  /* As imagens paradas passam da borda, dos lados e embaixo do rodapé. `clip` não cria
+     rolagem própria, então o que é preso (sticky) continua valendo. */
+  overflow: clip;
 }
 
 /* O 3D ainda está sendo preparado: a pedra apaga e acende de baixo para cima conforme
@@ -272,17 +272,6 @@ html.gem-on .gem-stop:active {
   padding-bottom: calc(var(--cut) + 6rem);
 }
 
-.case-cover {
-  position: relative;
-}
-
-.case-gem {
-  position: absolute;
-  right: 4%;
-  bottom: -5rem;
-  height: min(40vw, 30svh);
-}
-
 @media (min-width: 900px) {
   .beside-short > .beside-gem > .gem-stop {
     height: 21rem;
@@ -292,12 +281,5 @@ html.gem-on .gem-stop:active {
     min-height: 100svh;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: center;
-  }
-
-  .case-gem {
-    right: auto;
-    bottom: -20%;
-    left: 6%;
-    height: min(22vw, 42svh);
   }
 }
