@@ -1,6 +1,7 @@
 # 0008. Home em capítulos: GSAP e Lenis, cursor próprio e orçamento de 130 KB
 
 - **Data:** 2026-12-22
+- **Substituído pelo ADR 0009** (versão 3.0), menos o teto de 130 KB de JS na home, que continua.
 - **Status:** aceita. Substitui em parte os ADR 0004 e 0007 (ver "O que este ADR substitui").
 
 ## Contexto

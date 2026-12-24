@@ -1,12 +1,12 @@
 # Portfólio — gustavofranca.tech
 
-Portfólio de desenvolvedor do Gustavo Henrique França: home com nome gigante e carrossel curvo de projetos, projetos com estudos de caso, página sobre, contato com formulário e paleta de comandos (⌘K). A home é dividida em capítulos, com rolagem suave e cor de fundo por seção. Bilíngue: PT na raiz, EN em `/en`.
+Portfólio de desenvolvedor do Gustavo Henrique França: um rubi em 3D atravessa a home em capítulos e conta, sendo lapidado, como uma ideia vira projeto. Mais projetos com estudos de caso, página sobre, contato com formulário e paleta de comandos (⌘K). Bilíngue: PT na raiz, EN em `/en`.
 
 ## Stack
 
 - **Astro 7** com saída estática: toda página é pré-renderizada. A única rota de servidor é `/api/contato`, atendida pelo `@astrojs/node` (standalone). [ADR 0001](docs/adr/0001-astro-com-ilhas-react.md)
 - **React 19** só nas ilhas com estado (paleta, formulário, filtro de projetos), hidratadas o mais tarde possível.
-- **GSAP (ScrollTrigger) e Lenis** para o movimento, num chunk que baixa depois do `load` e não baixa com movimento reduzido. [ADR 0008](docs/adr/0008-home-em-capitulos.md)
+- **WebGL2 próprio** (sem biblioteca de 3D) para o rubi e **Lenis** para a rolagem, num pacote que baixa depois do `load` e não baixa com movimento reduzido. [ADR 0009](docs/adr/0009-rubi-webgl.md)
 - **Tailwind 4** com tokens em `src/styles/tokens.css` (um tema só: branco, preto e rubi). Identidade visual em [`DESIGN.md`](DESIGN.md).
 - Conteúdo em coleções do Astro (MDX e JSON) com schema Zod em `src/content.config.ts`.
 - E-mail por SMTP (nodemailer), anti-spam com Cloudflare Turnstile, honeypot, tempo mínimo e limite por IP.
@@ -72,8 +72,8 @@ Verificação completa antes de commitar: `check`, `lint`, `test`, `build`, `aud
 Regras em [`.claude/rules/qualidade.md`](.claude/rules/qualidade.md); decisões e medições em [ADR 0003](docs/adr/0003-orcamento-de-performance.md).
 
 - **Acessibilidade:** `tests/e2e/a11y-and-layout.spec.ts` percorre todas as rotas PT e EN (e as duas 404): axe sem violação séria ou crítica, exatamente um `h1` e nada de rolagem horizontal em 360 px.
-- **JS da home:** `npm run budget` soma o que a home carrega sem interação (scripts inline, módulos, ilhas e seus imports estáticos); `import()` dinâmico, como o corpo da paleta, fica de fora; a exceção é o chunk de movimento, que entra na conta. Limite de 130 KB, com tetos à parte para o movimento (55 KB) e o carrossel (6 KB).
-- **Fontes:** Archivo (texto e nome, dois arquivos) e JetBrains Mono (só código) saem de subconjuntos próprios em `src/assets/fonts/` (latim, Archivo em 400–800, Mono em 400–600, só os recursos OpenType de forma), gerados por `npm run fonts:subset` a partir do `@fontsource-variable` e versionados com a licença OFL ao lado. Peso fora desses intervalos ou caractere novo fora do Latim-1 e da Pontuação Geral: ampliar `scripts/subset-fonts.mjs`, gerar de novo e ajustar o `font-weight` do `@font-face` em `global.css`. O `npm run audit:fonts` falha listando o caractere sem glifo. [ADR 0003](docs/adr/0003-orcamento-de-performance.md)
+- **JS da home:** `npm run budget` soma o que a home carrega sem interação (scripts inline, módulos, ilhas e seus imports estáticos); `import()` dinâmico, como o corpo da paleta, fica de fora; a exceção é o chunk de movimento, que entra na conta. Limite de 130 KB, com teto à parte para o movimento (55 KB).
+- **Fontes:** Geologica (tudo) e JetBrains Mono (só código) saem de subconjuntos próprios em `src/assets/fonts/` (latim, Geologica em 400–800, Mono em 400–600, só os recursos OpenType de forma), gerados por `npm run fonts:subset` a partir do `@fontsource-variable` e versionados com a licença OFL ao lado. Peso fora desses intervalos ou caractere novo fora do Latim-1 e da Pontuação Geral: ampliar `scripts/subset-fonts.mjs`, gerar de novo e ajustar o `font-weight` do `@font-face` em `global.css`. O `npm run audit:fonts` falha listando o caractere sem glifo. [ADR 0003](docs/adr/0003-orcamento-de-performance.md)
 - **Lighthouse:** `lighthouserc.json` mede `/`, `/projetos/lumina`, `/sobre` e `/contato` no perfil mobile padrão (4G simulado), mediana de 3 execuções, sobre `dist/client` servido com compressão (como o Caddy faz em produção).
 - **Lighthouse no Windows com antivírus:** o Kaspersky injeta um script em toda página aberta pelo `chrome.exe` e estraga a medição. Use o `chrome-headless-shell` do Playwright:
 
@@ -127,6 +127,7 @@ O `-p 127.0.0.1:...` é só para teste local. Em produção a porta não é publ
 - [0006. Camadas 3D](docs/adr/0006-camadas-3d.md)
 - [0007. Visual branco e carrossel](docs/adr/0007-visual-branco-e-carrossel.md)
 - [0008. Home em capítulos](docs/adr/0008-home-em-capitulos.md)
+- [0009. Versão 3.0: um rubi em WebGL2 próprio](docs/adr/0009-rubi-webgl.md)
 
 ## Pendências conhecidas
 

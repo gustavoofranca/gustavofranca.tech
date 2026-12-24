@@ -1,6 +1,7 @@
 # 0007. Visual branco: um tema só, fonte em dois arquivos, nome que alarga e carrossel em WebGL à mão
 
 - **Data:** 2026-12-21
+- **Substituído em parte pelo ADR 0009** (versão 3.0): continuam o tema único e a paleta; o nome que alarga e o carrossel saíram.
 - **Substituído em parte pelo ADR 0008** (2026-12-22): a rolagem passa pelo Lenis quando há movimento permitido, GSAP entra fora do carrossel e o teto de JS da home é 130 KB. O carrossel segue como descrito aqui.
 - **Status:** aceita. Substitui a direção visual dos ADR 0004 (luz do cartão, terminal, aurora, pulso do selo) e 0005 (capa só em cartão); o que sobra desses ADR está anotado neles.
 
