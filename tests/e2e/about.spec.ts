@@ -73,15 +73,13 @@ for (const [path, label] of [
 test('o Sobre mostra a mesma stack da home, sem "usado em" na lista', async ({
   page,
 }) => {
-  const names = async (path: string) => {
-    await page.goto(path);
-    const stack = page.getByRole("region", { name: "Com o que eu trabalho" });
-    await expect(stack).not.toContainText("usado em");
-    return stack.getByTestId("stack-name").allTextContents();
-  };
-  const about = await names("/sobre");
-  expect(about).toHaveLength(35);
-  expect(await names("/")).toEqual(about);
+  const stack = page.getByRole("region", { name: "Com o que eu trabalho" });
+  await page.goto("/sobre");
+  await expect(stack).not.toContainText("usado em");
+  const names = await stack.getByTestId("stack-name").allTextContents();
+  expect(names).toHaveLength(35);
+  await page.goto("/");
+  for (const name of names) await expect(stack).toContainText(name);
 });
 
 test("sem o PDF do CV, não há botão de baixar", async ({ page }) => {

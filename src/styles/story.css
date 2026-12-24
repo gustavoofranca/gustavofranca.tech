@@ -281,8 +281,10 @@ html.gem-on .story-scene:nth-child(4) .story-still {
     --gem-h: min(37svh, 92vw);
     --box: min(25svh, 54vw);
     /* Uma tela para o palco e meia para cada passo de storyline.ts. */
-    height: calc(100lvh + 8.4 * 50svh);
+    height: calc(var(--cut) + 100lvh + 8.4 * 50svh);
     grid-template-rows: minmax(0, 1fr);
+    /* O palco começa embaixo do corte: o quadro vizinho não cobre o canto. */
+    padding-top: var(--cut);
     /* O texto está abaixo do fundo da seção: sem isto ela ficaria com o ponteiro. */
     pointer-events: none;
 

@@ -9,8 +9,9 @@ const steps = (page: Page) => story(page).locator("li");
 // Leva a rolagem a um passo da linha do tempo (src/lib/storyline.ts).
 const goTo = (page: Page, time: number) =>
   story(page).evaluate((section, part) => {
-    const top = section.getBoundingClientRect().top + scrollY;
-    const travel = section.clientHeight - innerHeight;
+    const start = parseFloat(getComputedStyle(section).paddingTop);
+    const top = section.getBoundingClientRect().top + scrollY + start;
+    const travel = section.clientHeight - start - innerHeight;
     scrollTo({ top: top + part * travel, behavior: "instant" });
   }, time / STORY_LENGTH);
 
@@ -54,6 +55,9 @@ test("a caixa sai de cena com o quadro dela e volta na subida", async ({
 }) => {
   await page.goto("/");
   const box = page.getByText("sua ideia", { exact: true });
+  // Ainda no "Sobre mim": nada da caixa por cima dele.
+  await goTo(page, -1);
+  await expect(box).toBeHidden();
   await goTo(page, 0.5);
   await expect(box).toBeVisible();
   await goTo(page, 5.5);

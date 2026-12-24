@@ -33,7 +33,8 @@ const blocks = now
   <p class="mt-6 text-base text-muted">
     {now ? (
       <Fragment>
-        {dict.now.updated} <time datetime={now.updated}>{updated}</time>
+        {`${dict.now.updated} `}
+        <time datetime={now.updated}>{updated}</time>
       </Fragment>
     ) : (
       dict.now.soon

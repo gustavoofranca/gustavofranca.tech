@@ -41,7 +41,7 @@ export function startStory(): () => void {
   const stage = tracks[0]!.parentElement!;
 
   let live = false;
-  let size = { width: 0, height: 0, box: 0, travel: 1 };
+  let size = { width: 0, height: 0, box: 0, start: 0, travel: 1 };
   let shown = NaN;
 
   function clear() {
@@ -59,11 +59,14 @@ export function startStory(): () => void {
   function measure() {
     live = getComputedStyle(stage).position === "sticky";
     if (!live) return clear();
+    // O palco começa depois do corte do topo da seção.
+    const start = parseFloat(getComputedStyle(section!).paddingTop);
     size = {
       width: stage.clientWidth,
       height: stage.clientHeight,
       box: boxes[0]!.firstElementChild!.clientWidth,
-      travel: section!.offsetHeight - stage.clientHeight,
+      start,
+      travel: section!.offsetHeight - start - stage.clientHeight,
     };
     shown = NaN;
     render();
@@ -71,8 +74,8 @@ export function startStory(): () => void {
 
   function render() {
     if (!live) return;
-    const time =
-      (-section!.getBoundingClientRect().top / size.travel) * STORY_LENGTH;
+    const past = -section!.getBoundingClientRect().top - size.start;
+    const time = (past / size.travel) * STORY_LENGTH;
     // Longe da seção, um acerto final e mais nada.
     const near = Math.max(-2, Math.min(STORY_LENGTH + 0.01, time));
     if (near === shown) return;
@@ -87,12 +90,13 @@ export function startStory(): () => void {
       word.style.transform = `translate3d(${(i - now.panel) * width * LAG}px, 0, 0)`;
     });
 
-    // A caixa fica no palco até o quadro dela ir embora, e vai junto.
+    // A caixa cai de fora da janela: antes disso não existe, senão passaria por cima do
+    // capítulo anterior. Fica no palco até o quadro dela ir embora, e vai junto.
     const gone = Math.max(0, now.panel - 1);
     const sink = now.lid * box * SINK;
-    const fall = (1 - now.drop) * -height * 0.9 + sink;
+    const fall = (1 - now.drop) * -height * 1.2 + sink;
     for (const one of boxes) {
-      one.style.visibility = gone < 1 ? "" : "hidden";
+      one.style.visibility = now.drop > 0 && gone < 1 ? "" : "hidden";
       one.style.transform = `translate3d(${-gone * width}px, ${fall}px, 0) rotateX(-24deg) rotateY(${mix(-60, -33, now.drop)}deg)`;
     }
     if (shade) shade.style.opacity = String(now.drop ** 6);

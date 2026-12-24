@@ -7,7 +7,13 @@ const walk = Array.from({ length: 401 }, (_, i) =>
 
 describe("linha do tempo da história", () => {
   it("começa na ideia, com a caixa fechada e a pedra escondida", () => {
-    expect(storyAt(-5)).toMatchObject({ panel: 0, lid: 0, show: 0, cut: 0 });
+    expect(storyAt(-5)).toMatchObject({
+      panel: 0,
+      drop: 0,
+      lid: 0,
+      show: 0,
+      cut: 0,
+    });
     expect(storyAt(0.5)).toMatchObject({ panel: 0, drop: 1, lid: 0, show: 0 });
   });
 

@@ -28,7 +28,7 @@ export function storyAt(time: number): StoryMoment {
   const over = (from: number, to: number) => eased(part(now, from, to));
   return {
     panel: over(1, 2) + over(3.4, 4.4) + over(6.7, 7.6),
-    drop: over(-1, 0),
+    drop: over(-0.7, 0),
     lid: over(1.9, 2.7),
     show: part(now, 2.2, 2.3),
     rise: over(2.3, 3.2),

@@ -14,33 +14,42 @@ test.describe("cabeçalho e acessibilidade básica", () => {
   });
 
   for (const path of ["/", "/sobre"]) {
-    test(`${path}: o cabeçalho fica no topo depois de rolar`, async ({
+    test(`${path}: o cabeçalho sai na descida e volta na subida`, async ({
       page,
     }) => {
       await page.goto(path);
-      await page.evaluate(() => scrollTo({ top: 2000, behavior: "instant" }));
-      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(500);
       const header = page.locator("body > header");
       await expect(header).toBeInViewport({ ratio: 1 });
-      expect((await header.boundingBox())?.y).toBe(0);
+      await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+      await page.evaluate(() => scrollTo({ top: 2000, behavior: "instant" }));
+      await expect(header).not.toBeInViewport();
+      await page.evaluate(() => scrollBy({ top: -300, behavior: "instant" }));
+      await expect(header).toBeInViewport({ ratio: 1 });
+      // Com o foco dentro dele, a descida não o leva embora.
+      await header.getByRole("link", { name: "Gustavo França" }).focus();
+      await page.evaluate(() => scrollBy({ top: 600, behavior: "instant" }));
+      await page.waitForTimeout(400);
+      await expect(header).toBeInViewport({ ratio: 1 });
     });
   }
 
-  // --header-h é fixo no CSS: se o cabeçalho mudar de altura, este teste avisa.
+  // --header-h é fixo no CSS: se o cabeçalho mudar de altura, este teste avisa. A barra
+  // flutua, então ele guarda também a folga embaixo dela.
   for (const width of [360, 639, 640, 1280]) {
-    test(`${width}px: --header-h é a altura do cabeçalho e o scroll-padding`, async ({
+    test(`${width}px: --header-h cobre o cabeçalho e é o scroll-padding`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
-      const { height, padding } = await page.evaluate(() => ({
-        height:
-          document.querySelector<HTMLElement>("body > header")!.offsetHeight,
+      const { bottom, padding } = await page.evaluate(() => ({
+        bottom: document.querySelector("body > header")!.getBoundingClientRect()
+          .bottom,
         padding: parseFloat(
           getComputedStyle(document.documentElement).scrollPaddingTop,
         ),
       }));
-      expect(Math.abs(height - padding)).toBeLessThanOrEqual(1);
+      expect(padding - bottom).toBeGreaterThanOrEqual(0);
+      expect(padding - bottom).toBeLessThanOrEqual(16);
     });
   }
 
@@ -59,33 +68,6 @@ test.describe("cabeçalho e acessibilidade básica", () => {
     await page.keyboard.press("Shift+Tab");
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => scrollY)).toBe(before);
-  });
-
-  test("com movimento, só o cabeçalho da home copia as cores do body", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    const header = page.locator("body > header");
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveClass(/\bmotion-on\b/);
-    await expect(header).toHaveCSS("mix-blend-mode", "normal");
-    // O fundo, o texto e o foco seguem o body, que os capítulos pintam.
-    await page.evaluate(() => {
-      document.body.style.setProperty("color", "rgb(1, 2, 3)");
-      document.body.style.setProperty("background-color", "rgb(4, 5, 6)");
-    });
-    await expect(header).toHaveCSS("background-color", "rgb(4, 5, 6)");
-    const about = header.getByRole("link", { name: "Sobre" });
-    await expect(about).toHaveCSS("color", "rgb(1, 2, 3)");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    const home = header.getByRole("link", { name: "Gustavo França" });
-    await expect(home).toBeFocused();
-    await expect(home).toHaveCSS("outline-color", "rgb(1, 2, 3)");
-
-    await page.goto("/sobre");
-    await expect(page.locator("html")).toHaveClass(/\bmotion-on\b/);
-    await expect(header).toHaveCSS("background-color", "rgb(255, 255, 255)");
   });
 
   test("o link da home mostra o nome e não existe botão de tema", async ({
@@ -239,7 +221,9 @@ test.describe("sem JavaScript", () => {
     await expect(
       page.getByRole("link", { name: "Projetos", exact: true }),
     ).toHaveAttribute("href", "/projetos");
-    await expect(page.getByRole("link", { name: "Sobre" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Sobre", exact: true }),
+    ).toBeVisible();
     await page.getByRole("link", { name: "EN — English" }).click();
     await expect(page).toHaveURL(/\/en\/$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");

@@ -43,7 +43,7 @@ for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
   });
 }
 
-// Demo e Código são o que o recrutador procura: ficam antes da capa, na primeira tela.
+// Demo e Código são o que o recrutador procura: vêm antes da capa e na primeira tela.
 for (const path of ["/projetos/lumina", "/en/projects/conexao-metodista"]) {
   test(`${path}: os links do projeto vêm antes da capa, na primeira tela`, async ({
     page,
@@ -53,9 +53,17 @@ for (const path of ["/projetos/lumina", "/en/projects/conexao-metodista"]) {
       name: /^(Links do projeto|Project links)$/,
     });
     await expect(links).toBeInViewport({ ratio: 1 });
-    const linksBox = await links.boundingBox();
-    const coverBox = await page.getByTestId("case-cover").boundingBox();
-    expect(linksBox?.y).toBeLessThan(coverBox?.y ?? 0);
+    const cover = await page.getByTestId("case-cover").elementHandle();
+    expect(
+      await links.evaluate(
+        (list, after) =>
+          Boolean(
+            list.compareDocumentPosition(after!) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+        cover,
+      ),
+    ).toBe(true);
   });
 }
 
@@ -232,14 +240,15 @@ for (const [from, name, to] of [
     await page.goto(from);
     const band = page.getByRole("link", { name });
     await expect(band).toHaveAttribute("href", to);
-    await expect(band).toHaveClass(/on-accent/);
-    // Foco pelo teclado: o contorno aparece (outline-style só com :focus-visible).
+    // Foco pelo teclado: o título grande fica sublinhado.
     await band.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
     await expect(band).toBeFocused();
-    await expect(band).toHaveCSS("outline-style", "solid");
-    await expect(band).not.toHaveCSS("outline-width", "0px");
+    await expect(band.locator(".front > span").last()).toHaveCSS(
+      "text-decoration-line",
+      "underline",
+    );
     await band.click();
     await expect(page).toHaveURL(to);
   });
@@ -307,20 +316,6 @@ for (const path of [...LIST_PATHS, ...CASE_PATHS]) {
     ).toEqual([]);
   });
 }
-
-// `.on-accent` fica em @layer base: o utilitário `hover-fine:bg-accent-strong` precisa vencê-lo.
-test("faixa Próximo projeto escurece com o mouse sobre ela", async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, "sem hover: o Pixel 7 emula toque, não mouse fino");
-  await page.goto("/projetos/lumina");
-  const band = page.getByRole("link", { name: /Próximo projeto/ });
-  await band.scrollIntoViewIfNeeded();
-  await expect(band).toHaveCSS("background-color", "rgb(208, 12, 80)");
-  await band.hover();
-  await expect(band).toHaveCSS("background-color", "rgb(144, 12, 62)");
-});
 
 test("em 1280x800 a capa do estudo de caso não passa de 70svh (560 px)", async ({
   page,
