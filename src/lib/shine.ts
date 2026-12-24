@@ -20,3 +20,23 @@ export function lightOn(box: Box, pointer: Point): Point {
   const reach = Math.max(Math.hypot(x, y), NEAR);
   return { x: x / reach, y: y / reach };
 }
+
+// Distância do ponteiro até a caixa; zero em cima dela.
+export function gapTo(box: Box, pointer: Point): number {
+  const x = Math.max(box.left - pointer.x, 0, pointer.x - box.left - box.width);
+  const y = Math.max(box.top - pointer.y, 0, pointer.y - box.top - box.height);
+  return Math.hypot(x, y);
+}
+
+// Com o crescimento do hover, ainda sobra espaço até o botão vizinho, que fica a 12 px.
+const MOST = { x: 5, y: 4 };
+
+// O quanto o botão cede na direção do ponteiro. `near` vai de 0, longe, a 1, em cima dele.
+export function lean(box: Box, pointer: Point, near: number): Point {
+  const pull = (distance: number, size: number, most: number) =>
+    Math.max(-1, Math.min(1, distance / (size / 2))) * most * near;
+  return {
+    x: pull(pointer.x - box.left - box.width / 2, box.width, MOST.x),
+    y: pull(pointer.y - box.top - box.height / 2, box.height, MOST.y),
+  };
+}

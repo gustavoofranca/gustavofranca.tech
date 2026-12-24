@@ -71,6 +71,8 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'self'",
+        // data: só para o mapa do vidro, desenhado na hora (src/scripts/refract.ts).
+        "img-src 'self' data:",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

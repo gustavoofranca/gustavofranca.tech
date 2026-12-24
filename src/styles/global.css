@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./chapters.css";
-@import "./buttons.css";
+@import "./glass.css";
 @import "./story.css";
 
 /* Hover só com mouse ou trackpad. O `hover:` do Tailwind vale para qualquer
@@ -170,83 +170,6 @@
   }
 }
 
-/* Cursor próprio (src/scripts/cursor.ts): o ponto é o ponteiro, o anel vem atrás e toma a
-   forma do que está embaixo. Só existe com mouse e sem movimento reduzido, porque o script
-   é quem o cria. A seta do sistema some, menos onde se digita. */
-html.cursor-on,
-html.cursor-on :is(a, button, label, summary, [role="option"], .gem-stop) {
-  cursor: none;
-}
-
-.cursor-ring,
-.cursor-dot {
-  position: fixed;
-  top: 0;
-  left: 0;
-  /* Acima do cabeçalho; o <dialog> modal fica na camada do topo, acima dele. */
-  z-index: 100;
-  box-sizing: border-box;
-  pointer-events: none;
-}
-
-.cursor-ring {
-  border: 2px solid var(--cursor-edge);
-  box-shadow:
-    0 0 0 1px var(--cursor-shade),
-    inset 0 0 0 1px var(--cursor-shade);
-}
-
-/* Link ou botão: a borda rubi fina, colada por dentro da branca. */
-.cursor-ring::before {
-  position: absolute;
-  inset: 0;
-  border: 1.5px solid var(--ruby);
-  border-radius: inherit;
-  content: "";
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.cursor-ring[data-kind="link"]::before {
-  opacity: 1;
-}
-
-.cursor-dot {
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
-  border-radius: 50%;
-  background: var(--ruby);
-  box-shadow: 0 0 0 1.5px var(--cursor-edge);
-  transition: scale 0.2s var(--ease-out-expo);
-}
-
-.cursor-dot[data-kind="link"],
-.cursor-dot[data-kind="gem"] {
-  scale: 0.55;
-}
-
-.cursor-label {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  margin-top: 0.4rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 0.5rem;
-  background: var(--cursor-edge);
-  color: var(--ruby);
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-  opacity: 0;
-  translate: -50% 0;
-  transition: opacity 0.2s;
-}
-
-.cursor-ring[data-kind="gem"] .cursor-label {
-  opacity: 1;
-}
-
 /* Descendo a página o cabeçalho sai da frente do capítulo; subindo, volta
    (src/scripts/header.ts). Com o foco dentro dele, fica. */
 .site-header {
@@ -255,11 +178,6 @@ html.cursor-on :is(a, button, label, summary, [role="option"], .gem-stop) {
 
 html.header-away .site-header:not(:focus-within) {
   translate: 0 calc(-100% - 1.5rem);
-}
-
-/* Paleta ⌘K aberta. */
-html:has(dialog[open]) :is(.cursor-ring, .cursor-dot) {
-  visibility: hidden;
 }
 
 /* O reset de movimento reduzido acima não alcança os efeitos abaixo (scroll-driven e

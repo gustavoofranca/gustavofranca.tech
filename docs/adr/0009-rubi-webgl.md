@@ -18,6 +18,7 @@ Não podiam piorar: LCP < 1,5 s, CLS < 0,05, Acessibilidade e SEO 100, CSP sem `
 - **Percurso:** cada `Gem.astro` marca uma parada; `route.ts` leva a pedra de uma à outra com a rolagem.
 - **História do rubi** (`StoryChapter.astro`, `story.ts`, `src/lib/storyline.ts`): quatro quadros que andam para o lado enquanto a página desce. A caixa "sua ideia" chega, abre, a pedra bruta sai, é lapidada corte por corte e fica pronta. A lapidação é real: `cut.ts` tira um plano da casca de cada vez. Só o HTML, sem script, é uma lista de quatro passos com imagens.
 - **Lapidação como forma do site:** topo dos capítulos, botões, capas e cabeçalho têm cantos cortados em ângulo (`faceted`, `.chapter-ground`).
+- **Vidro nos botões e no cursor** (2026-12-24, no lugar das facetas em gradiente): refração adaptada de millkivey/liquid-glass (MIT, `THIRD_PARTY.md`). O pacote inteiro tem 200 KB; entrou só a conta da ótica, em cerca de 3 KB. A refração usa `backdrop-filter` com filtro SVG, que só o Chromium aceita; nos outros o vidro fica sem ela.
 - **Rolagem:** só Lenis. GSAP e ScrollTrigger saíram; quem prende é `position: sticky`.
 
 ### O que segura o desempenho
@@ -38,7 +39,7 @@ Não podiam piorar: LCP < 1,5 s, CLS < 0,05, Acessibilidade e SEO 100, CSP sem `
 
 ## Consequências
 
-- JS da home: 99,1 KB gzip de 130; motor, rolagem e cursor somam 24,9 KB de 55 (`npm run budget`, 2026-12-24).
+- JS da home: 102,0 KB gzip de 130; motor, rolagem, cursor e vidro somam 27,8 KB de 55 (`npm run budget`, 2026-12-24).
 - Rolagem da história no computador do Gustavo: 59 quadros por segundo, 99% deles em até 17 ms, em 1440 × 900 e em 390 × 844. **Falta medir em celular de verdade e em placa integrada.**
 - O rubi é a interseção de semiespaços: qualquer sólido convexo serve, formas côncavas não.
 - O capítulo não pode criar contexto de empilhamento (`transform`, `opacity` ou `z-index` nele): o rubi passa entre o chão e o texto.

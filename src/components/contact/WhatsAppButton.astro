@@ -8,7 +8,7 @@ import { t, type Locale } from "@/lib/i18n";
 interface Props {
   locale: Locale;
   class: string;
-  "data-cut"?: "crystal";
+  "data-glass"?: "clear";
 }
 
 const { locale, class: className, ...rest } = Astro.props;
@@ -22,7 +22,7 @@ const phone = getPublicEnv().PUBLIC_WHATSAPP;
     class:list={[className, "[html:not([data-js])_&]:hidden!"]}
     {...rest}
   >
-    {t(locale).contact.whatsapp}
+    <span class="glass-label">{t(locale).contact.whatsapp}</span>
   </button>
 )}
 

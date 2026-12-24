@@ -3,7 +3,7 @@ import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import StatusBadge from "@/components/projects/StatusBadge.astro";
 import { getStackNames, projectSlug } from "@/lib/content";
-import type { Locale } from "@/lib/i18n";
+import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
 
 interface Props {
@@ -31,6 +31,7 @@ const href = routePath("project", locale, projectSlug(project.id));
     Sem overflow-hidden no bloco: quem corta é a moldura da capa. */}
 <article
   data-testid="project-card"
+  data-cursor-cover={t(locale).projects.viewCaseStudy}
   data-kind={data.kind}
   data-stack={data.stack.join(" ")}
   class="project-card group relative flex h-full flex-col has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-(--focus)"

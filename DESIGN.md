@@ -4,20 +4,20 @@ Versão 3.0: um rubi em 3D atravessa o site, sobre branco, preto e rubi `#D00C50
 
 ## Paleta
 
-| Token (classe Tailwind) | Valor                   | Uso                                                              |
-| ----------------------- | ----------------------- | ---------------------------------------------------------------- |
-| `bg`                    | `#ffffff`               | Fundo                                                            |
-| `fg`                    | `#000000`               | Texto e bordas fortes                                            |
-| `muted`                 | `#55555c`               | Texto de apoio (7,4:1 sobre branco)                              |
-| `line`                  | `#d9d9de`               | Divisórias                                                       |
-| `surface-2`             | `#f1f0ee`               | Chão claro dos capítulos `surface` e dentro da caixa da história |
-| `ruby`                  | `#d00c50`               | Rubi fixo, igual em qualquer capítulo                            |
-| `accent`                | `ruby`                  | Destaque: link, botão, foco. Vira branco no capítulo rubi        |
-| `accent-strong`         | `#900c3e`               | Mouse sobre o que já é rubi                                      |
-| `on-accent`             | `#ffffff`               | Texto sobre rubi (5,4:1)                                         |
-| `facet-0` a `facet-4`   | tons do rubi            | Facetas do botão; cada uma com pelo menos 4,5:1 contra o texto   |
-| `box-*`                 | preto e claro, por face | Caixa da história (`story.css`)                                  |
-| `cursor-edge`           | `#ffffff`               | Anel do cursor, com contorno `cursor-shade`                      |
+| Token (classe Tailwind)         | Valor                       | Uso                                                                                                                                                              |
+| ------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bg`                            | `#ffffff`                   | Fundo                                                                                                                                                            |
+| `fg`                            | `#000000`                   | Texto e bordas fortes                                                                                                                                            |
+| `muted`                         | `#55555c`                   | Texto de apoio (7,4:1 sobre branco)                                                                                                                              |
+| `line`                          | `#d9d9de`                   | Divisórias                                                                                                                                                       |
+| `surface-2`                     | `#f1f0ee`                   | Chão claro dos capítulos `surface` e dentro da caixa da história                                                                                                 |
+| `ruby`                          | `#d00c50`                   | Rubi fixo, igual em qualquer capítulo                                                                                                                            |
+| `accent`                        | `ruby`                      | Destaque: link, botão, foco. Vira branco no capítulo rubi                                                                                                        |
+| `accent-strong`                 | `#900c3e`                   | Mouse sobre o que já é rubi                                                                                                                                      |
+| `on-accent`                     | `#ffffff`                   | Texto sobre rubi (5,4:1)                                                                                                                                         |
+| `glass-ruby-*`, `glass-clear-*` | por capítulo                | Vidro do botão principal e do secundário: corpo, fio de luz, espessura, luz que sai, luz do ponteiro. O texto tem pelo menos 4,5:1 com o mouse em qualquer ponto |
+| `box-*`                         | preto e claro, por face     | Caixa da história (`story.css`)                                                                                                                                  |
+| `lens-*`                        | branco e preto translúcidos | Lente do cursor                                                                                                                                                  |
 
 - **Capítulos de cor própria** (`.tone-ink`, `.tone-ruby`, `.tone-surface`): redefinem os tokens para tudo que estiver dentro. Texto, linha, foco e botão já saem com o contraste certo; o componente não sabe em que fundo está.
 - Rubi sobre preto só em forma ou texto grande (3,9:1). Texto pequeno em rubi só sobre branco.
@@ -86,7 +86,11 @@ Cabeçalho: barra branca flutuante com nome, menu, troca de idioma e ⌘K. Sai n
 
 ## Botões
 
-- **Rubi lapidado** (`.gem-button`): superfície lisa dividida em facetas de tons próximos. As divisas andam com a luz, que é o ponteiro. A versão sem cor (cristal) acende em rubi com o mouse. No capítulo rubi, as cores se invertem.
+- **Vidro** (`.glass-button`, `src/styles/glass.css`): rubi para a ação principal, claro (`data-glass="clear"`) para a secundária; no capítulo rubi, as cores se invertem. A luz entra pelo lado do ponteiro e sai acesa pelo lado oposto; o claro acende em rubi onde o mouse está.
+- Com mouse (`src/scripts/glass.ts`): a página entorta na beirada do vidro claro (o rubi é quase opaco: não apareceria e custaria quadros), o botão cede até 5 px para quem chega a 34 px, cresce 2% e o clique solta uma onda de luz. No toque fica o vidro parado, com o afundar do clique.
+- A refração (`refract.ts`, `src/lib/glass.ts`) é um filtro SVG por tamanho de botão e só existe no Chromium; nos outros navegadores ficam brilho, espessura e fundo embaçado. O texto nunca passa pelo filtro. Origem e licença em `THIRD_PARTY.md`.
+- `prefers-reduced-transparency`: peça sólida. `forced-colors`: borda do sistema.
+- O formato dos cantos fica em `--glass-corner` e `--glass-cut`.
 - `pressable`: `scale` 0,97 em `:active`, 150 ms.
 - Foco visível em tudo: contorno `focus`; em "Próximo projeto", o título sublinhado.
 
@@ -99,7 +103,7 @@ Cabeçalho: barra branca flutuante com nome, menu, troca de idioma e ⌘K. Sai n
 ## Movimento
 
 - O movimento responde a mouse, arrasto, rolagem, clique, foco ou envio. Sozinho, só o acender do rubi enquanto ele carrega.
-- Na página, só `transform` e `opacity`. Exceções: forma do anel do cursor (elemento fixo, fora do fluxo) e as facetas do botão (variáveis registradas).
+- Na página, só `transform`, `translate`, `scale` e `opacity`. Exceções: forma da lente do cursor (elemento fixo, fora do fluxo) e a luz do botão de vidro (variáveis registradas).
 - A primeira pintura já mostra tudo: nada de texto fica invisível esperando rolagem ou JS.
 - Lenis, cursor e rubi vêm num pacote que baixa depois do `load` (`boot.ts` → `experience.ts`). Sem ele, a página fica como veio do HTML.
 - `prefers-reduced-motion: reduce`: o pacote não baixa. Rolagem nativa, sem cursor próprio, imagens paradas do rubi, história em lista. O reset de `global.css` não alcança animação de scroll, view transition nem JS: cada efeito desliga sozinho.
@@ -115,7 +119,7 @@ Cabeçalho: barra branca flutuante com nome, menu, troca de idioma e ⌘K. Sai n
 | Contorno das letras     | Home                      | Fio branco na frente do rubi, só onde ele cobre a letra gigante                                                               | Não existe                              |
 | Rolagem suave           | Site todo                 | Lenis; âncoras deslizam, descontam o cabeçalho e levam o foco. Shift + roda e áreas com rolagem própria ficam com o navegador | Nativa / no toque, nativa               |
 | Cabeçalho               | Site todo                 | Sai na descida, volta na subida (`header.ts`)                                                                                 | Fica parado no topo                     |
-| Facetas do botão        | Site todo                 | `shine.ts` leva a posição do ponteiro para `--lx` e `--ly`                                                                    | Paradas                                 |
+| Botão de vidro          | Site todo                 | Luz, ímã e onda do clique em `glass.ts`; ver Botões                                                                           | Vidro parado                            |
 | Cursor próprio          | Site todo, com mouse fino | Ver abaixo                                                                                                                    | Não existe                              |
 | Linha do tempo          | Sobre                     | A linha cresce e os pontos acendem com `animation-timeline: view()`                                                           | Desenho pronto                          |
 | Transição entre páginas | Site todo                 | `@view-transition`, 250 ms; o cabeçalho fica parado e a capa de `/projetos` vira a do estudo (ADR 0005)                       | Sem transição                           |
@@ -123,14 +127,18 @@ Cabeçalho: barra branca flutuante com nome, menu, troca de idioma e ⌘K. Sai n
 
 ### Cursor próprio
 
-`src/scripts/cursor.ts` e `src/lib/cursor.ts`, só com `hover: hover` e `pointer: fine`. O ponto rubi é o ponteiro, sem atraso; o anel branco vem atrás e toma a forma do que está embaixo. É `aria-hidden`, não recebe eventos e some com a paleta aberta.
+`src/scripts/cursor.ts` e `src/lib/cursor.ts`, só com `hover: hover` e `pointer: fine`. O ponto rubi é o ponteiro, sem atraso; atrás dele vem uma lente de vidro com mola, que entorta a página na beirada, estica até 20% quando corre e toma a forma do que está embaixo. É `aria-hidden`, não recebe eventos e some com a paleta aberta.
 
-| O que está embaixo               | Anel                                                          |
-| -------------------------------- | ------------------------------------------------------------- |
-| Nada                             | Círculo de 36 px                                              |
-| Botão ou link com fundo ou borda | Contorno a 5 px, com os mesmos cantos (o cortado sai cortado) |
-| Link de texto                    | Pílula em volta das letras                                    |
-| Rubi                             | Círculo de 72 px com "Girar"                                  |
+| O que está embaixo      | Lente                                                         |
+| ----------------------- | ------------------------------------------------------------- |
+| Nada                    | Gota de 44 px                                                 |
+| Letra gigante           | Lupa de 136 px, que aumenta e separa as cores na beirada      |
+| Botão de vidro          | Toma a forma do botão e some: a luz continua dentro dele      |
+| Link com fundo ou borda | Contorno a 5 px, com os mesmos cantos (o cortado sai cortado) |
+| Link de texto           | Pílula em volta das letras, sem entortar o meio               |
+| Capa de projeto         | Pílula leitosa com "Ver estudo de caso" (`data-cursor-cover`) |
+| Rubi                    | Lupa de 92 px, com "Arraste" embaixo (`data-cursor-label`)    |
+| Campo de texto          | Some: fica o cursor do sistema                                |
 
 Fora, por decisão: três ou mais objetos 3D, GSAP, Three.js, `mix-blend-mode` (branco invertido sobre rubi vira verde), fade-in a partir de invisível, tema escuro e `<ClientRouter />`.
 

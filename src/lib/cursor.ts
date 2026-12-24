@@ -1,3 +1,5 @@
+import { pushed } from "./motion";
+
 // Contas do cursor próprio, sem DOM: o script e os testes usam as mesmas.
 
 export interface Box {
@@ -15,7 +17,7 @@ export interface Corner {
   bevel: boolean;
 }
 
-// Quanto o corte em ângulo cresce por px de folga para o anel ficar paralelo a ele.
+// Quanto o corte em ângulo cresce por px de folga para a lente ficar paralela a ele.
 const BEVEL_STEP = 2 - Math.SQRT2;
 
 interface Rect {
@@ -30,7 +32,8 @@ interface Point {
   y: number;
 }
 
-export type CursorKind = "none" | "link" | "gem" | "text";
+export type CursorKind =
+  "none" | "link" | "glass" | "cover" | "gem" | "word" | "text";
 
 // `closest` mínimo em vez de `Element`: o teste roda sem DOM.
 export function cursorKind(
@@ -38,16 +41,20 @@ export function cursorKind(
 ): CursorKind {
   if (!el) return "none";
   if (el.closest("input, textarea, select, [contenteditable]")) return "text";
+  if (el.closest(".glass-button")) return "glass";
+  if (el.closest("a[data-cursor-cover]")) return "cover";
   if (el.closest("a, button, summary, label, [role=button], [role=option]")) {
     return "link";
   }
   // Só com a cena ligada: a imagem parada não responde ao arrasto.
   if (el.closest("html.gem-on [data-gem]")) return "gem";
+  if (el.closest("[data-lens]")) return "word";
   return "none";
 }
 
-const REST = 36;
-const GEM = 72;
+// Diâmetro da lente solta; no rubi e nas letras gigantes ela cresce.
+const REST = 44;
+const LARGE = { gem: 92, word: 136 };
 
 export const around = ({ x, y }: Point, size = REST): Box => ({
   x,
@@ -57,17 +64,38 @@ export const around = ({ x, y }: Point, size = REST): Box => ({
   radius: size / 2,
 });
 
-export const aroundGem = (pointer: Point): Box => around(pointer, GEM);
+export const aroundLarge = (pointer: Point, kind: "gem" | "word"): Box =>
+  around(pointer, LARGE[kind]);
 
-// Folga entre o elemento e a borda de fora do anel. Botões vizinhos ficam a 12 px.
+const LABEL = { side: 22, height: 48 };
+
+// A pílula com o convite, em cima de uma capa.
+export const aroundLabel = ({ x, y }: Point, text: number): Box => ({
+  x,
+  y,
+  width: text + 2 * LABEL.side,
+  height: LABEL.height,
+  radius: LABEL.height / 2,
+});
+
+// O botão de vidro inteiro: a lente toma a forma dele e some.
+export const over = (rect: Rect, corner: Corner): Box => ({
+  x: rect.left + rect.width / 2,
+  y: rect.top + rect.height / 2,
+  width: rect.width,
+  height: rect.height,
+  ...corner,
+});
+
+// Folga entre o elemento e a beirada da lente. Botões vizinhos ficam a 12 px.
 const BOX_GAP = 5;
 const TEXT_GAP = { x: 11, y: 8 };
 const TEXT_RADIUS = 18;
-// Quanto o anel cede na direção do ponteiro, em px.
+// Quanto a lente cede na direção do ponteiro, em px.
 const GIVE = 3;
 
-// O anel em volta de um link. `corner` são os cantos de quem tem caixa visível (fundo ou
-// borda): o anel fica paralelo a eles. Sem ele é texto solto, medido pelas letras.
+// A lente em volta de um link. `corner` são os cantos de quem tem caixa visível (fundo ou
+// borda): a lente fica paralela a eles. Sem ele é texto solto, medido pelas letras.
 export function aroundLink(rect: Rect, pointer: Point, corner?: Corner): Box {
   const boxed = corner !== undefined;
   const gap = boxed ? { x: BOX_GAP, y: BOX_GAP } : TEXT_GAP;
@@ -93,23 +121,46 @@ export function aroundLink(rect: Rect, pointer: Point, corner?: Corner): Box {
   };
 }
 
-// Um passo da perseguição, igual em qualquer taxa de quadros.
-export function chase(from: Box, to: Box, seconds: number, speed = 17): Box {
-  const k = 1 - Math.exp(-seconds * speed);
-  const step = (a: number, b: number) => a + (b - a) * k;
-  return {
-    x: step(from.x, to.x),
-    y: step(from.y, to.y),
-    width: step(from.width, to.width),
-    height: step(from.height, to.height),
-    radius: step(from.radius, to.radius),
-  };
+const SIDES = ["x", "y", "width", "height", "radius"] as const;
+type Speed = Record<(typeof SIDES)[number], number>;
+
+export interface Lens {
+  box: Box;
+  speed: Speed;
 }
 
-export const settled = (a: Box, b: Box): boolean =>
-  Math.abs(a.x - b.x) +
-    Math.abs(a.y - b.y) +
-    Math.abs(a.width - b.width) +
-    Math.abs(a.height - b.height) +
-    Math.abs(a.radius - b.radius) <
-  0.2;
+export const resting = (box: Box): Lens => ({
+  box,
+  speed: { x: 0, y: 0, width: 0, height: 0, radius: 0 },
+});
+
+// Um passo da mola, em posição e tamanho. A forma estica um pouco além e volta, como gota.
+export function follow({ box, speed }: Lens, goal: Box, seconds: number): Lens {
+  const next = resting({ ...goal });
+  for (const side of SIDES) {
+    [next.box[side], next.speed[side]] = pushed(
+      box[side],
+      speed[side],
+      goal[side],
+      seconds,
+      620,
+      38,
+    );
+  }
+  next.box.width = Math.max(0, next.box.width);
+  next.box.height = Math.max(0, next.box.height);
+  next.box.radius = Math.max(0, next.box.radius);
+  return next;
+}
+
+export const settled = ({ box, speed }: Lens, goal: Box): boolean =>
+  SIDES.every(
+    (side) =>
+      Math.abs(box[side] - goal[side]) < 0.1 && Math.abs(speed[side]) < 2,
+  );
+
+// O quanto a gota se alonga na direção em que corre: 0 parada, no máximo 0,2.
+export const stretch = ({ speed }: Lens): { angle: number; by: number } => ({
+  angle: Math.atan2(speed.y, speed.x),
+  by: Math.min(0.2, Math.hypot(speed.x, speed.y) / 14000),
+});

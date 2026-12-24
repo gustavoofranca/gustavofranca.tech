@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-// Botão lapidado (buttons.css): rubi para a ação principal, cristal para a secundária.
+// Botão de vidro (glass.css): rubi para a ação principal, claro para a secundária.
 interface Props extends HTMLAttributes<"a"> {
   variant?: "solid" | "outline";
 }
@@ -11,8 +11,10 @@ const { variant = "solid", class: className, ...rest } = Astro.props;
 
 <a
   {...rest}
-  class:list={["gem-button", className]}
-  data-cut={variant === "outline" ? "crystal" : undefined}
+  class:list={["glass-button", className]}
+  data-glass={variant === "outline" ? "clear" : undefined}
 >
-  <slot />
+  <span class="glass-label">
+    <slot />
+  </span>
 </a>

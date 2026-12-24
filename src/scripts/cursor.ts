@@ -1,21 +1,44 @@
 import {
   around,
+  aroundLabel,
+  aroundLarge,
   aroundLink,
-  aroundGem,
-  chase,
   cursorKind,
+  follow,
+  over,
+  resting,
   settled,
+  stretch,
   type Box,
+  type Corner,
+  type CursorKind,
 } from "@/lib/cursor";
+import { isBevel } from "@/lib/glass";
+import { REFRACTS, refraction, type Look } from "./refract";
 
-// Cursor próprio (global.css): o ponto rubi é o ponteiro, sem atraso nenhum; o anel vem
-// atrás e toma a forma do que está embaixo. Só com mouse. Valores pelo CSSOM, que a CSP
-// permite.
+// Cursor próprio (glass.css): o ponto rubi é o ponteiro, sem atraso nenhum; a lente de vidro
+// vem atrás, entorta a página e toma a forma do que está embaixo. Só com mouse. Valores pelo
+// CSSOM, que a CSP permite.
 
 const LINK = "a, button, summary, label, [role=button], [role=option]";
-const BEVEL = CSS.supports("corner-shape", "bevel");
+const DROP: Look = { edge: 11, thick: 12, gap: 5, zoom: 1.15, prism: 1.5 };
+const LOOKS: Partial<Record<CursorKind, Look>> = {
+  none: DROP,
+  // Sobre letras pequenas só a beirada entorta: o meio fica como está.
+  link: { edge: 8, thick: 9, gap: 6, zoom: 1, prism: 1.5 },
+  cover: { edge: 16, thick: 20, gap: 14, zoom: 1, prism: 2.5 },
+  gem: { edge: 26, thick: 32, gap: 16, zoom: 1.2, prism: 4 },
+  word: { edge: 34, thick: 40, gap: 18, zoom: 1.3, prism: 5 },
+};
 const clear = (color: string) =>
   /^(transparent|rgba\(.*, 0\)|.*\/ 0\))$/.test(color);
+
+function cornerOf(style: CSSStyleDeclaration): Corner {
+  return {
+    radius: parseFloat(style.borderTopLeftRadius) || 0,
+    bevel: isBevel(style.getPropertyValue("corner-shape")),
+  };
+}
 
 // Com fundo ou borda em volta, a caixa do link com os cantos dela; sem, só as letras (a área
 // de clique tem folga de sobra). Fora do retângulo do próprio link (área estendida, como o
@@ -32,10 +55,7 @@ function outline(link: Element, at: { x: number; y: number }): Box | null {
   }
   const style = getComputedStyle(link);
   if (parseFloat(style.borderTopWidth) > 0 || !clear(style.backgroundColor)) {
-    return aroundLink(box, at, {
-      radius: parseFloat(style.borderTopLeftRadius) || 0,
-      bevel: BEVEL && style.getPropertyValue("corner-shape").includes("bevel"),
-    });
+    return aroundLink(box, at, cornerOf(style));
   }
   const range = document.createRange();
   range.selectNodeContents(link);
@@ -48,14 +68,14 @@ export function startCursor(): () => void {
     return () => undefined;
   }
 
-  const ring = document.createElement("div");
-  ring.className = "cursor-ring";
+  const lens = document.createElement("div");
+  lens.className = "cursor-lens";
   const label = document.createElement("span");
   label.className = "cursor-label";
-  ring.append(label);
+  lens.append(label);
   const dot = document.createElement("div");
   dot.className = "cursor-dot";
-  for (const part of [ring, dot]) {
+  for (const part of [lens, dot]) {
     part.setAttribute("aria-hidden", "true");
     part.style.opacity = "0";
     document.body.append(part);
@@ -64,55 +84,101 @@ export function startCursor(): () => void {
   const at = { x: 0, y: 0 };
   let shown = false;
   let pressed = false;
-  let now: Box = around(at);
-  let goal: Box = now;
+  let kind: CursorKind = "none";
+  let goal: Box = around(at);
+  let now = resting(goal);
   let frame = 0;
   let last = 0;
 
-  function aim(el: Element | null) {
-    let kind = cursorKind(el);
-    const link = kind === "link" ? el!.closest(LINK) : null;
-    const box = link && outline(link, at);
-    if (link && !box) kind = "none";
-    goal = box ?? (kind === "gem" ? aroundGem(at) : around(at));
-    if (ring.dataset["kind"] !== kind) {
-      ring.dataset["kind"] = kind;
-      dot.dataset["kind"] = kind;
-      if (kind === "gem") {
-        label.textContent =
-          el!.closest<HTMLElement>("[data-cursor-label]")?.dataset[
-            "cursorLabel"
-          ] ?? "";
-      }
+  function say(text: string | undefined) {
+    if (text && label.textContent !== text) label.textContent = text;
+  }
+
+  function target(el: Element | null): [CursorKind, Box] {
+    const found = cursorKind(el);
+    if (!el) return ["none", around(at)];
+    if (found === "glass") {
+      const button = el.closest<HTMLElement>(".glass-button")!;
+      const style = getComputedStyle(button);
+      dot.style.setProperty(
+        "--dot",
+        button.dataset["glass"] ? "" : style.color,
+      );
+      return [found, over(button.getBoundingClientRect(), cornerOf(style))];
     }
-    const visible = shown && kind !== "text" ? "1" : "0";
-    ring.style.opacity = visible;
-    dot.style.opacity = visible;
+    if (found === "link") {
+      const box = outline(el.closest(LINK)!, at);
+      if (box) return [found, box];
+    }
+    const cover = el.closest<HTMLElement>("[data-cursor-cover]");
+    if (cover) {
+      say(cover.dataset["cursorCover"]);
+      return ["cover", aroundLabel(at, label.offsetWidth)];
+    }
+    if (found === "gem") {
+      say(
+        el.closest<HTMLElement>("[data-cursor-label]")?.dataset["cursorLabel"],
+      );
+    }
+    if (found === "gem" || found === "word") {
+      return [found, aroundLarge(at, found)];
+    }
+    return [found === "text" ? "text" : "none", around(at)];
+  }
+
+  function aim(el: Element | null) {
+    const before = goal;
+    const [next, box] = target(el);
+    goal = box;
+    const changed = lens.dataset["kind"] !== next;
+    if (changed) {
+      kind = next;
+      lens.dataset["kind"] = kind;
+      dot.dataset["kind"] = kind;
+    }
+    const look = LOOKS[kind];
+    if (
+      REFRACTS &&
+      look &&
+      (changed || before.width !== box.width || before.height !== box.height)
+    ) {
+      const bend = refraction({ ...box, bevel: box.bevel ?? false }, look);
+      // Atrás da etiqueta a página embaça, para as letras não brigarem.
+      lens.style.backdropFilter = kind === "cover" ? `${bend} blur(5px)` : bend;
+    }
+    const visible = shown && kind !== "text";
+    lens.style.opacity = visible && kind !== "glass" ? "1" : "0";
+    dot.style.opacity = visible ? "1" : "0";
   }
 
   function draw() {
-    const scale = pressed ? (ring.dataset["kind"] === "link" ? 0.97 : 0.8) : 1;
-    ring.style.width = `${now.width}px`;
-    ring.style.height = `${now.height}px`;
-    ring.style.borderRadius = `${now.radius}px`;
-    ring.style.setProperty("corner-shape", goal.bevel ? "bevel" : "round");
-    ring.style.transform = `translate(${now.x - now.width / 2}px, ${now.y - now.height / 2}px) scale(${scale})`;
+    const { box } = now;
+    const press = pressed ? (kind === "link" ? 0.97 : 0.86) : 1;
+    // Só a gota solta estica; presa a um link ou com letras dentro, não.
+    const drop = kind === "none" || kind === "word";
+    const { angle, by } = drop ? stretch(now) : { angle: 0, by: 0 };
+    lens.style.width = `${box.width}px`;
+    lens.style.height = `${box.height}px`;
+    lens.style.borderRadius = `${box.radius}px`;
+    lens.style.setProperty("corner-shape", goal.bevel ? "bevel" : "round");
+    lens.style.transform = `translate(${box.x - box.width / 2}px, ${box.y - box.height / 2}px) rotate(${angle}rad) scale(${press * (1 + by)}, ${press * (1 - by)}) rotate(${-angle}rad)`;
   }
 
   function tick(time: number) {
     frame = 0;
     const seconds = last ? Math.min(0.05, (time - last) / 1000) : 0.016;
     last = time;
-    now = chase(now, goal, seconds);
-    if (settled(now, goal)) now = goal;
+    now = follow(now, goal, seconds);
+    const done = settled(now, goal);
+    if (done) now = resting(goal);
     draw();
-    if (now === goal) last = 0;
-    else frame = requestAnimationFrame(tick);
+    if (done) last = 0;
+    else run();
   }
 
-  const run = () => {
+  function run() {
     if (!frame) frame = requestAnimationFrame(tick);
-  };
+  }
 
   // A página anda sob o ponteiro parado: confere de novo no próximo quadro.
   let queued = 0;
@@ -125,6 +191,21 @@ export function startCursor(): () => void {
     });
   }
 
+  // Os tamanhos fixos da lente ficam prontos antes de serem usados: desenhar o mapa na hora
+  // atrasaria o quadro em que ela cresce.
+  if (REFRACTS) {
+    for (const [size, look] of [
+      ["none", DROP],
+      ["gem", LOOKS.gem],
+      ["word", LOOKS.word],
+    ] as const) {
+      const box = size === "none" ? around(at) : aroundLarge(at, size);
+      if (look) {
+        requestIdleCallback(() => refraction({ ...box, bevel: false }, look));
+      }
+    }
+  }
+
   const abort = new AbortController();
   const quiet = { signal: abort.signal, passive: true };
   addEventListener(
@@ -134,14 +215,14 @@ export function startCursor(): () => void {
       if (event.pointerType === "touch") return;
       at.x = event.clientX;
       at.y = event.clientY;
-      // `translate` e não `transform`: a propriedade `scale` (global.css) se aplica por fora
+      // `translate` e não `transform`: a propriedade `scale` (glass.css) se aplica por fora
       // do `transform` e encolheria também a posição, levando o ponto para longe.
       dot.style.translate = `${at.x}px ${at.y}px`;
       const entering = !shown;
       shown = true;
       aim(event.target instanceof Element ? event.target : null);
       if (entering) {
-        now = goal;
+        now = resting(goal);
         document.documentElement.classList.add("cursor-on");
       }
       run();
@@ -165,7 +246,7 @@ export function startCursor(): () => void {
     );
   }
   addEventListener("scroll", recheck, quiet);
-  // O elemento sob o ponteiro terminou de se mexer: o anel encaixa de novo.
+  // O elemento sob o ponteiro terminou de se mexer: a lente encaixa de novo.
   addEventListener("transitionend", recheck, quiet);
   document.documentElement.addEventListener(
     "pointerleave",
@@ -181,7 +262,7 @@ export function startCursor(): () => void {
     cancelAnimationFrame(frame);
     cancelAnimationFrame(queued);
     document.documentElement.classList.remove("cursor-on");
-    ring.remove();
+    lens.remove();
     dot.remove();
   };
 }

@@ -12,19 +12,42 @@
   --accent: var(--ruby);
   --accent-strong: #900c3e;
   --on-accent: #ffffff;
-  /* Facetas dos botões (buttons.css). O texto passa por cima de todas: cada tom tem pelo
-     menos 4,5:1 com --on-accent. */
-  --facet-0: var(--ruby);
-  --facet-1: #a50a40;
-  --facet-2: #ba0b48;
-  --facet-3: #de1559;
-  --facet-4: #7d0630;
-  --facet-gleam: rgb(255 255 255 / 0.3);
+  /* Vidro dos botões (glass.css): corpo, fio de luz, espessura, luz que cai na página e luz
+     do ponteiro. O texto passa por cima do corpo e da luz: os dois somados dão pelo menos
+     4,5:1. */
+  --glass-corner: 0.9375rem;
+  --glass-cut: bevel;
+  --glass-line: rgb(20 8 14 / 0.3);
+  --glass-ruby: linear-gradient(
+    178deg,
+    rgb(172 6 60 / 0.94),
+    rgb(192 9 72 / 0.92)
+  );
+  --glass-ruby-edge: rgb(255 226 236 / 0.95);
+  --glass-ruby-deep: rgb(96 0 34 / 0.85);
+  --glass-ruby-cast: rgb(214 14 84 / 0.55);
+  --glass-ruby-light: rgb(255 92 148 / 0.13);
+  --glass-ruby-exit: rgb(216 20 90 / 0.9);
+  --glass-clear: linear-gradient(
+    178deg,
+    rgb(255 255 255 / 0.4),
+    rgb(236 232 236 / 0.46)
+  );
+  --glass-clear-edge: #ffffff;
+  --glass-clear-deep: rgb(60 30 44 / 0.5);
+  --glass-clear-cast: rgb(40 12 26 / 0.34);
+  --glass-clear-light: rgb(224 20 92 / 0.42);
+  --glass-clear-exit: rgb(255 255 255 / 0.95);
   --focus: var(--accent);
 
-  /* Cursor próprio: anel branco com um contorno, para aparecer também no branco. */
-  --cursor-edge: #ffffff;
-  --cursor-shade: rgb(0 0 0 / 0.16);
+  /* Lente do cursor (glass.css): aparece no branco, no preto e no rubi. */
+  --lens-edge: #ffffff;
+  --lens-rim: rgb(255 255 255 / 0.5);
+  --lens-deep: rgb(0 0 0 / 0.3);
+  --lens-line: rgb(0 0 0 / 0.16);
+  --lens-cast: rgb(0 0 0 / 0.4);
+  --lens-milk: rgb(255 255 255 / 0.8);
+  --lens-text: #000000;
 
   --sel-bg: var(--ruby);
   --sel-fg: #ffffff;
@@ -61,6 +84,18 @@
     --muted: #b8b8c0;
     --line: #3a3a40;
     --focus: #ffffff;
+    --glass-line: rgb(255 255 255 / 0.3);
+    --glass-ruby-deep: rgb(60 0 22 / 0.8);
+    --glass-clear: linear-gradient(
+      178deg,
+      rgb(255 255 255 / 0.1),
+      rgb(20 16 20 / 0.3)
+    );
+    --glass-clear-edge: rgb(255 255 255 / 0.85);
+    --glass-clear-deep: rgb(255 255 255 / 0.3);
+    --glass-clear-cast: rgb(0 0 0 / 0.6);
+    --glass-clear-light: rgb(222 16 88 / 0.75);
+    --glass-clear-exit: rgb(255 255 255 / 0.18);
     --sel-bg: #ffffff;
     --sel-fg: #000000;
     color: var(--fg);
@@ -76,12 +111,28 @@
     --accent: #ffffff;
     --accent-strong: var(--surface-2);
     --on-accent: var(--ruby);
-    --facet-0: #ffffff;
-    --facet-1: #fbe9ef;
-    --facet-2: #fdf2f5;
-    --facet-3: #ffffff;
-    --facet-4: #fbe6ed;
-    --facet-gleam: rgb(208 12 80 / 0.2);
+    --glass-line: rgb(255 255 255 / 0.4);
+    --glass-ruby: linear-gradient(
+      178deg,
+      rgb(255 247 250 / 0.98),
+      rgb(255 252 253 / 0.98)
+    );
+    --glass-ruby-edge: #ffffff;
+    --glass-ruby-deep: rgb(208 12 80 / 0.2);
+    --glass-ruby-cast: rgb(70 0 26 / 0.6);
+    --glass-ruby-light: rgb(208 12 80 / 0.02);
+    --glass-ruby-exit: #ffffff;
+    --glass-clear: linear-gradient(
+      176deg,
+      rgb(150 4 54 / 0.5),
+      rgb(120 2 42 / 0.45) 60%,
+      rgb(150 4 54 / 0.5)
+    );
+    --glass-clear-edge: rgb(255 255 255 / 0.9);
+    --glass-clear-deep: rgb(255 190 212 / 0.35);
+    --glass-clear-cast: rgb(70 0 26 / 0.6);
+    --glass-clear-light: rgb(60 0 22 / 0.4);
+    --glass-clear-exit: rgb(255 120 164 / 0.22);
     --sel-bg: #ffffff;
     --sel-fg: #000000;
     color: var(--fg);

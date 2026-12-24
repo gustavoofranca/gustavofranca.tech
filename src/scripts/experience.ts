@@ -3,7 +3,7 @@ import { startAnchors } from "./anchors";
 import { startCursor } from "./cursor";
 import { startWait } from "./gem/wait";
 import { startHeader } from "./header";
-import { startShine } from "./shine";
+import { startGlass } from "./glass";
 import { startStory } from "./story";
 
 // Áreas com rolagem própria, onde o Lenis não toca na roda (além de quem leva o atributo
@@ -29,7 +29,7 @@ export function start(): () => void {
   undo.push(startAnchors(lenis));
   undo.push(startHeader());
   undo.push(startCursor());
-  undo.push(startShine());
+  undo.push(startGlass());
   undo.push(startStory());
 
   if (document.querySelector("[data-gem]")) {

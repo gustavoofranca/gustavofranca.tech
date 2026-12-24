@@ -188,9 +188,11 @@ export function ContactForm({ locale, siteKey, action, labels }: Props) {
         <button
           type="submit"
           disabled={sending}
-          className="gem-button self-start"
+          className="glass-button self-start"
         >
-          {sending ? labels.sending : labels.send}
+          <span className="glass-label">
+            {sending ? labels.sending : labels.send}
+          </span>
         </button>
         {/* Entra suave: ao sair do `empty:hidden`, o @starting-style dá o ponto de partida.
             O erro não transiciona, para ser lido na hora. */}

@@ -1,0 +1,272 @@
+/* Botão de vidro. Aqui fica a peça parada: cor, espessura e brilho, que valem em qualquer
+   navegador. src/scripts/glass.ts acrescenta a refração, a luz que segue o ponteiro (--lx e
+   --ly: de que lado ela vem; --px e --py: onde ele está) e o ímã. O rubi é a ação principal;
+   o vidro claro, a secundária. */
+
+@property --lx {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: -0.45;
+}
+
+@property --ly {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: -0.9;
+}
+
+@layer components {
+  .glass-button {
+    --glass-body: var(--glass-ruby);
+    --glass-edge: var(--glass-ruby-edge);
+    --glass-deep: var(--glass-ruby-deep);
+    --glass-cast: var(--glass-ruby-cast);
+    --glass-light: var(--glass-ruby-light);
+    --glass-exit: var(--glass-ruby-exit);
+    position: relative;
+    display: inline-flex;
+    min-height: 3.375rem;
+    align-items: center;
+    justify-content: center;
+    overflow: clip;
+    border-radius: var(--glass-corner);
+    corner-shape: var(--glass-cut);
+    /* A luz entra pelo lado do ponteiro e sai acesa pelo lado oposto. */
+    background:
+      radial-gradient(
+        ellipse 62% 78% at calc(50% - var(--lx) * 42%)
+          calc(50% - var(--ly) * 62%),
+        var(--glass-exit),
+        transparent 72%
+      ),
+      var(--glass-body);
+    /* De dentro para fora: o fio de luz do lado do ponteiro e a volta dele, a luz logo atrás
+       do fio, a espessura escura da peça, o contorno e a luz colorida que cai na página. */
+    box-shadow:
+      inset calc(var(--lx) * -1.5px) calc(var(--ly) * -1.5px) 0 -0.25px
+        var(--glass-edge),
+      inset calc(var(--lx) * 1px) calc(var(--ly) * 1px) 0.5px 0
+        color-mix(in srgb, var(--glass-edge) 60%, transparent),
+      inset calc(var(--lx) * -5px) calc(var(--ly) * -6px) 7px -4px
+        color-mix(in srgb, var(--glass-edge) 60%, transparent),
+      inset 0 0 14px -2px var(--glass-deep),
+      inset 0 0 0 1px var(--glass-line),
+      calc(var(--lx) * -4px) calc(5px - var(--ly) * 3px) 9px -5px
+        var(--glass-cast),
+      calc(var(--lx) * -10px) calc(14px - var(--ly) * 6px) 26px -10px
+        var(--glass-cast);
+    padding: 0.5rem 1.625rem;
+    color: var(--on-accent);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: scale var(--duration-base) var(--ease-out-expo);
+  }
+
+  .glass-button[data-glass="clear"] {
+    --glass-frost: blur(2px) saturate(1.5);
+    --glass-body: var(--glass-clear);
+    --glass-edge: var(--glass-clear-edge);
+    --glass-deep: var(--glass-clear-deep);
+    --glass-cast: var(--glass-clear-cast);
+    --glass-light: var(--glass-clear-light);
+    --glass-exit: var(--glass-clear-exit);
+    backdrop-filter: var(--glass-frost);
+    color: var(--fg);
+  }
+
+  .glass-label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* A luz do ponteiro dentro do vidro; ::after é a onda do clique (glass.ts). */
+  .glass-button::before,
+  .glass-button::after {
+    position: absolute;
+    top: -6rem;
+    left: -6rem;
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--glass-light), transparent);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    translate: var(--px, 0) var(--py, 0);
+  }
+
+  .glass-button::before {
+    transition: opacity var(--duration-base) ease;
+  }
+
+  .glass-button::after {
+    top: -2rem;
+    left: -2rem;
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .glass-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .glass-button:hover:not(:disabled) {
+      scale: 1.02;
+    }
+
+    .glass-button:hover:not(:disabled)::before {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .glass-button:active:not(:disabled) {
+      scale: 0.965;
+      transition-duration: 90ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-button,
+    .glass-button::before {
+      transition: none;
+    }
+
+    .glass-button:hover:not(:disabled) {
+      scale: none;
+    }
+  }
+
+  /* Quem pede menos transparência ao sistema recebe a peça sólida. */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-button {
+      background: var(--accent);
+      backdrop-filter: none !important;
+    }
+
+    .glass-button[data-glass="clear"] {
+      background: var(--bg);
+      box-shadow: inset 0 0 0 2px var(--fg);
+    }
+  }
+
+  /* Alto contraste do sistema apaga fundos e sombras: a borda volta a desenhar o botão. */
+  @media (forced-colors: active) {
+    .glass-button {
+      border: 2px solid ButtonText;
+    }
+  }
+}
+
+.glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Cursor próprio (src/scripts/cursor.ts): o ponto rubi é o ponteiro; em volta dele vai uma
+   lente de vidro que toma a forma do que está embaixo e, num botão de vidro, se funde a ele.
+   Só existe com mouse e sem movimento reduzido, porque o script é quem o cria. A seta do
+   sistema some, menos onde se digita. */
+html.cursor-on,
+html.cursor-on
+  :is(a, button, label, summary, [role="option"], .gem-stop, .cover) {
+  cursor: none;
+}
+
+.cursor-lens,
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Acima do cabeçalho; o <dialog> modal fica na camada do topo, acima dele. */
+  z-index: 100;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.cursor-lens {
+  display: grid;
+  place-items: center;
+  box-shadow:
+    inset 0 1.5px 1px var(--lens-edge),
+    inset 0 -1px 1.5px var(--lens-edge),
+    inset 0 0 0 1.5px var(--lens-rim),
+    inset 0 -5px 9px -4px var(--lens-deep),
+    0 0 0 1px var(--lens-line),
+    0 6px 16px -6px var(--lens-cast);
+  transition:
+    opacity 0.18s ease,
+    background-color 0.2s ease;
+}
+
+/* Vazia por dentro para não atrapalhar a leitura; com etiqueta, leitosa. */
+.cursor-lens[data-kind="cover"] {
+  background-color: var(--lens-milk);
+}
+
+/* Fundida ao botão: quem brilha agora é ele. */
+.cursor-lens[data-kind="glass"] {
+  transition-duration: 0.12s;
+}
+
+.cursor-dot {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--ruby);
+  box-shadow:
+    0 0 0 1.5px var(--lens-edge),
+    0 0 0 2.5px var(--lens-line);
+  transition: scale 0.2s var(--ease-out-expo);
+}
+
+.cursor-dot:is([data-kind="link"], [data-kind="glass"], [data-kind="gem"]) {
+  scale: 0.55;
+}
+
+/* Sobre o rubi o ponto troca de cor, senão some (o script lê a cor do texto do botão). */
+.cursor-dot[data-kind="glass"] {
+  background: var(--dot, var(--ruby));
+}
+
+.cursor-dot[data-kind="cover"] {
+  scale: 0;
+}
+
+.cursor-label {
+  color: var(--lens-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.cursor-lens[data-kind="cover"] .cursor-label {
+  opacity: 1;
+  transition: opacity 0.2s 0.08s;
+}
+
+/* No rubi a etiqueta fica fora da lente, para a pedra aparecer dentro dela. */
+.cursor-lens[data-kind="gem"] .cursor-label {
+  position: absolute;
+  top: 100%;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 1rem;
+  background: var(--lens-milk);
+  opacity: 1;
+}
+
+/* Paleta ⌘K aberta. */
+html:has(dialog[open]) :is(.cursor-lens, .cursor-dot) {
+  visibility: hidden;
+}

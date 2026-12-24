@@ -35,8 +35,9 @@ A direção visual está decidida: **versão 3.0** (branco, preto e rubi, um rub
 - O movimento responde a mouse, arrasto, rolagem, clique, foco e envio, e só existem os efeitos listados no `DESIGN.md` › Movimento. Sozinho, só o acender do rubi no carregamento.
 - Um objeto 3D só, o rubi, com motor próprio em `src/scripts/gem/`. Three.js e GSAP ficam fora; Lenis entra pelo npm, nunca por CDN (CSP).
 - Shader novo atrasa o rubi: meça o tempo até `html.gem-on` sem cache. O que só aparece depois vai num programa à parte, como a casca (ADR 0009).
-- Cursor próprio só com `hover: hover` e `pointer: fine`; a seta do sistema continua.
-- Só `transform` e `opacity` em animação. Exceções: a forma do anel do cursor e as facetas do botão.
+- Cursor próprio só com `hover: hover` e `pointer: fine`; a seta do sistema só some depois que ele aparece, e volta onde se digita.
+- Só `transform`, `translate`, `scale` e `opacity` em animação. Exceções: a forma da lente do cursor e a luz do botão de vidro.
+- Botão de ação é `.glass-button` (`glass.css`). Mudou cor ou luz do vidro: medir o contraste do texto com o mouse em cima, no meio e nas pontas, nos três fundos (≥ 4,5:1).
 - `prefers-reduced-motion: reduce` → nada disso baixa: rolagem nativa, sem cursor próprio, imagens paradas do rubi, história em lista, conteúdo completo visível. O reset de `global.css` não alcança scroll-driven, view transition nem JS: cada efeito desliga sozinho e devolve a função que o desfaz (`experience.ts`).
 - Conteúdo nunca começa invisível esperando JS ou scroll: a primeira pintura já mostra tudo. Exceção: mensagem que só existe depois de uma ação da pessoa (ADR 0005).
 - Lenis controla a rolagem quando há movimento permitido; com `prefers-reduced-motion: reduce` não é iniciado e a rolagem é a nativa. Fora dele, nada de `preventDefault` em `wheel`; área com rolagem própria leva `data-lenis-prevent`. O que prende usa `position: sticky`. Sem WebGL, sem GPU ou com falha, valem as imagens paradas.
