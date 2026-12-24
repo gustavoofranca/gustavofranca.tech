@@ -1,7 +1,7 @@
 // GLSL do rubi. As contas de luz ficam em TRACE, que o desenho da pedra e o lançamento de
 // fótons das cáusticas dividem.
 
-export const MAX_PLANES = 96;
+export const MAX_PLANES = 112;
 
 const HEAD = `#version 300 es
 precision highp float;
@@ -13,6 +13,8 @@ precision highp int;
 const TRACE = `
 uniform vec4 uPlanes[${MAX_PLANES}];
 uniform int uCount;
+uniform int uPolished; // daqui em diante o plano é casca da pedra bruta, ainda fosca
+int face;              // o último plano tocado
 
 // Entrada: o último plano cruzado de fora para dentro.
 bool enter(vec3 o, vec3 d, out float t, out vec3 n) {
@@ -22,7 +24,7 @@ bool enter(vec3 o, vec3 d, out float t, out vec3 n) {
     vec4 p = uPlanes[i];
     float k = dot(p.xyz, d);
     float s = p.w - dot(p.xyz, o);
-    if (k < 0.) { float h = s / k; if (h > near) { near = h; n = p.xyz; } }
+    if (k < 0.) { float h = s / k; if (h > near) { near = h; n = p.xyz; face = i; } }
     else if (k > 0.) far = min(far, s / k);
     else if (s < 0.) return false;
   }
@@ -40,7 +42,7 @@ float leave(vec3 o, vec3 d, out vec3 n, out float edge) {
     float k = dot(p.xyz, d);
     if (k <= 1e-5) continue;
     float h = (p.w - dot(p.xyz, o)) / k;
-    if (h < best) { second = best; next = hit; best = h; hit = p; }
+    if (h < best) { second = best; next = hit; best = h; hit = p; face = i; }
     else if (h < second) { second = h; next = p; }
   }
   best = max(best, 0.);
@@ -106,6 +108,30 @@ float panel(vec3 d, vec3 to, vec2 size, float soft) {
   return box(vec2(dot(d, side), dot(d, up)) / k, size, soft);
 }
 
+float hash3(vec3 p) {
+  p = fract(p * .3183099 + .1);
+  p *= 17.;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float noise(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  vec2 e = vec2(0., 1.);
+  return mix(
+    mix(mix(hash3(i), hash3(i + e.yxx), f.x), mix(hash3(i + e.xyx), hash3(i + e.yyx), f.x), f.y),
+    mix(mix(hash3(i + e.xxy), hash3(i + e.yxy), f.x), mix(hash3(i + e.xyy), hash3(i + e.yyy), f.x), f.y), f.z);
+}
+// Relevo da casca: ondas grandes, lascas e grão. Cada oitava gira, para a malha não aparecer.
+const mat3 TILT = mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6);
+float crust(vec3 p) {
+  float h = noise(p * 2.7) * .9;
+  p = TILT * p + 3.1;
+  h += abs(noise(p * 5.3) - .5) * .55;
+  p = TILT * p + 1.7;
+  h += noise(p * 12.) * .2;
+  return h + noise(TILT * p * 31.) * .07;
+}
+
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 
 // O estúdio em volta: luz principal (o ponteiro), réguas, contraluz e uma malha de pontos
@@ -161,14 +187,39 @@ void main() {
   float t; vec3 n;
   if (!enter(o, d, t, n)) { color = vec4(0.); return; }
   o += d * t;
+  vec3 sum = vec3(0.), through = vec3(1.);
+  if (face >= uPolished) {
+    // Casca: pedra opaca e fria, com o vermelho só nas veias.
+    float h0 = crust(o);
+    vec2 e = vec2(.012, 0.);
+    vec3 slope = vec3(crust(o + e.xyy), crust(o + e.yxy), crust(o + e.yyx)) - h0;
+    n = normalize(n - (slope - n * dot(slope, n)) / e.x * .2);
+    vec3 up = uTurn * n;
+    vec3 to = normalize(uLight - (uTurn * o * uSize + uCenter));
+    // Veios finos e tortos, e aqui e ali uma lasca que deixa o cristal à mostra.
+    vec3 q = TILT * o * 1.9 + noise(o * 4.6) * .55;
+    float line = 1. - smoothstep(.012, .05, abs(noise(q) - .5));
+    float bare = smoothstep(.69, .715, noise(o * 2.3 + 7.) + (h0 - .8) * .12);
+    float vein = max(line * smoothstep(.35, .6, noise(o * 1.7 + 3.)), bare);
+    vec3 skin = mix(vec3(.082, .06, .068) * (.25 + .95 * h0), vec3(.42, .006, .05), vein);
+    float lit = max(dot(up, to), 0.);
+    vec3 half_ = normalize(to - rd);
+    sum = skin * (lit * 2.3 + .3 + .35 * max(up.y, 0.))
+      + vec3(1., .85, .88) * pow(max(dot(up, half_), 0.), 34.) * (.05 + .5 * vein)
+      + vec3(1., .5, .6) * pow(1. - max(dot(up, -rd), 0.), 3.) * mix(.03, .3, uNight);
+    // Pelas veias ainda se vê um pouco para dentro.
+    through = vec3(.5, .3, .34) * vein * .7;
+  }
 
-  float c = -dot(d, n);
+  float c = max(-dot(d, n), .02);
   float c0 = c;
   float ct = sqrt(1. - (1. - c * c) / (IOR * IOR));
   float f = fresnel(c, ct, IOR);
   // Em página rubi o reflexo puxa para o rosa: branco puro ali parece cinza.
-  vec3 sum = f * studio(uTurn * reflect(d, n), 0.) * mix(vec3(1.), vec3(.95, .34, .5), uDeep);
-  vec3 through = vec3(1. - f);
+  if (face < uPolished) {
+    sum = f * studio(uTurn * reflect(d, n), 0.) * mix(vec3(1.), vec3(.95, .34, .5), uDeep);
+    through = vec3(1. - f);
+  }
   d = refract(d, n, 1. / IOR);
 
   for (int i = 0; i < uBounces; i++) {
@@ -178,6 +229,13 @@ void main() {
     through *= exp(-(uAbsorb + vec3(1.15, 2., 1.6) * uDeep) * run);
     // Fluorescência: o rubi de verdade acende em vermelho por dentro.
     sum += through * vec3(.1, .0, .018) * run * (1. - .6 * uDeep);
+    // A casca não deixa sair nem devolve: espalha a luz que chega nela por fora.
+    if (face >= uPolished) {
+      float lit = max(dot(uTurn * m, normalize(uLight - uCenter)), 0.);
+      sum += through * vec3(.62, .035, .13) * (.22 + .9 * lit) * (.6 + .8 * noise(o * 5.));
+      through *= 0.;
+      break;
+    }
     // Aresta polida: um fio de luz onde duas facetas se encontram.
     float line = smoothstep(.007, .001, edge) * exp(-float(i) * .7) * smoothstep(0., .25, run);
     c = dot(d, m);
@@ -282,19 +340,21 @@ void main() {
   vec3 o = from, ox = from, oy = from;
 
   float t; vec3 n;
-  if (!enter(o, d, t, n)) return;
-  vec4 face = vec4(n, dot(n, o + d * t));
+  // Pela casca a luz não passa em feixe: as manchas nascem com as facetas.
+  if (!enter(o, d, t, n) || face >= uPolished) return;
+  vec4 plane = vec4(n, dot(n, o + d * t));
   float c = -dot(d, n);
   float power = 1. - fresnel(c, sqrt(1. - (1. - c * c) / (ior * ior)), ior);
-  cross_(o, d, face, 1. / ior, true);
-  cross_(ox, dx, face, 1. / ior, true);
-  cross_(oy, dy, face, 1. / ior, true);
+  cross_(o, d, plane, 1. / ior, true);
+  cross_(ox, dx, plane, 1. / ior, true);
+  cross_(oy, dy, plane, 1. / ior, true);
   float path = 0.;
   for (int i = 0; i <= hit; i++) {
     vec3 m; float edge;
     float run = leave(o, d, m, edge);
+    if (face >= uPolished) return;
     path += run;
-    face = vec4(m, dot(m, o + d * run));
+    plane = vec4(m, dot(m, o + d * run));
     c = dot(d, m);
     float s2 = ior * ior * (1. - c * c);
     float keep = s2 < 1. ? fresnel(sqrt(1. - s2), c, ior) : 1.;
@@ -302,9 +362,9 @@ void main() {
     if (last && s2 >= .995) return;
     power *= last ? 1. - keep : keep;
     if (power < .004) return;
-    cross_(o, d, face, ior, last);
-    cross_(ox, dx, face, ior, last);
-    cross_(oy, dy, face, ior, last);
+    cross_(o, d, plane, ior, last);
+    cross_(ox, dx, plane, ior, last);
+    cross_(oy, dy, plane, ior, last);
     if (last && (dot(dx, dx) < .5 || dot(dy, dy) < .5)) return;
   }
   float a, b, e;

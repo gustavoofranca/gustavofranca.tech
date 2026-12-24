@@ -1,4 +1,4 @@
-import { cutGem, type Outline } from "./cut";
+import { Carving, type Outline } from "./cut";
 import { plain, programs, type Program } from "./gl";
 import { isSoftware } from "./pace";
 import {
@@ -26,6 +26,8 @@ export interface GemFrame {
   y: number;
   z: number;
   size: number;
+  // Da pedra bruta (0) à pronta (1).
+  cut: number;
   // Rotação da pedra para o mundo, por colunas.
   turn: Mat3;
   light: Rgb;
@@ -65,6 +67,8 @@ const ABSORB: Rgb = [0.24, 3.6, 1.85];
 const FIRE = 0.035;
 const SPREAD = 1.28;
 const GLOW_STEPS = 6;
+// Quanto a pedra bruta passa do contorno da pronta, com folga.
+const ROCK = 1.35;
 
 interface Target {
   texture: WebGLTexture;
@@ -128,14 +132,23 @@ export async function createGem(
     progress,
   );
 
-  const planes = cutGem(outline);
-  const flat = new Float32Array(planes.flat());
+  const carving = new Carving(outline);
   for (const one of [gem, shade, photon]) {
     one.use();
-    gl.uniform4fv(one.at("uPlanes[0]"), flat);
-    gl.uniform1i(one.at("uCount"), planes.length);
     gl.uniform1f(one.at("uEye"), EYE);
     gl.uniform1f(one.at("uBack"), BACK);
+  }
+  let cutNow = -1;
+  function carve(cut: number) {
+    if (cut === cutNow) return;
+    cutNow = cut;
+    const { flat, count, polished } = carving.at(cut);
+    for (const one of [gem, shade, photon]) {
+      one.use();
+      gl.uniform4fv(one.at("uPlanes[0]"), flat);
+      gl.uniform1i(one.at("uCount"), count);
+      gl.uniform1i(one.at("uPolished"), polished);
+    }
   }
   photon.use();
   gl.uniform1f(photon.at("uFire"), FIRE);
@@ -223,7 +236,10 @@ export async function createGem(
   function frameStone(frame: GemFrame, one: Target) {
     const near = EYE / (EYE - frame.z - frame.size);
     const reach =
-      Math.hypot(outline.width, outline.height) * frame.size * near * 1.02;
+      Math.hypot(outline.width, outline.height) *
+      frame.size *
+      near *
+      (frame.cut < 1 ? ROCK : 1.02);
     const cx = (frame.x * near) / aspect;
     const cy = frame.y * near;
     const x0 = Math.floor(((cx - reach / aspect) * 0.5 + 0.5) * one.width);
@@ -294,13 +310,15 @@ export async function createGem(
     },
 
     draw(frame, marks = []) {
+      carve(frame.cut);
       gl.clearColor(0, 0, 0, 0);
       const still = last ? (frame.still ?? 0) : 0;
       // As manchas de luz juntam alguns quadros, menos quanto mais a pedra anda.
       const moved = last
         ? Math.abs(frame.x - last.x) +
           Math.abs(frame.y - last.y) +
-          Math.abs(frame.size - last.size)
+          Math.abs(frame.size - last.size) +
+          Math.abs(frame.cut - last.cut)
         : 1;
       const fresh = still ? 1 / (still + 1) : Math.min(1, 0.16 + moved * 30);
       last = frame;

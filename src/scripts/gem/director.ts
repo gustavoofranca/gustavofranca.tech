@@ -1,13 +1,14 @@
+import { OUTLINE } from "./cut";
 import { clamp, follow, mix, turned } from "./math";
 import { Pace, STEPS, isModest } from "./pace";
 import { PageView } from "./page";
 import { createGem, type GemFrame, type Rgb } from "./renderer";
 import { NEAR, route } from "./route";
+import { stoneAt } from "./stone";
 
 // Leva o rubi pela página: o HTML marca onde ele para ([data-gem]) e, entre uma parada e a
 // outra, a rolagem o carrega. O ponteiro é a luz principal; arrastar gira; clicar acende.
 
-export const OUTLINE = { width: 0.8, height: 1.06, corner: 0.34 };
 // Pose e luz do primeiro quadro: iguais às da imagem parada (scripts/gem/stills.mjs), para
 // uma dar lugar à outra sem pulo.
 export const REST_LIGHT: Rgb = [-1.1, 1.25, 1.9];
@@ -21,6 +22,8 @@ const REST_SAMPLES = 24;
 interface Stop {
   element: HTMLElement;
   turn: readonly [number, number, number];
+  // A pedra não vem voando da parada anterior: some lá e aparece aqui.
+  apart: boolean;
 }
 
 const luminance = ([r, g, b]: Rgb) => 0.21 * r + 0.72 * g + 0.07 * b;
@@ -35,10 +38,15 @@ export async function startGem(
     const [x = 0, y = 0, z = 0] = (element.dataset["gem"] ?? "")
       .split(" ")
       .map(Number);
-    return { element, turn: [x, y, z] };
+    return {
+      element,
+      turn: [x, y, z],
+      apart: element.dataset["gemApart"] !== undefined,
+    };
   });
   const main = document.querySelector("main");
   if (stops.length === 0 || !main) return null;
+  const apart = stops.map((stop) => stop.apart);
 
   const canvas = document.createElement("canvas");
   canvas.className = "gem-canvas";
@@ -145,11 +153,23 @@ export async function startGem(
     const { index, travel, fade } = route(
       places.map((place) => place.middle / size.height - 0.5),
       small ? 0 : NEAR,
+      apart,
     );
     const from = places[index]!;
     const to = places[index + 1] ?? from;
-    const turnA = stops[index]!.turn;
-    const turnB = (stops[index + 1] ?? stops[index]!).turn;
+    const stopA = stops[index]!;
+    const stopB = stops[index + 1] ?? stopA;
+    const stoneA = stoneAt(stopA.element);
+    const stoneB = stoneAt(stopB.element);
+    // Ângulo da pedra num eixo: a pose das duas paradas mais o giro que cada uma pede.
+    const turnOn = (axis: 0 | 1 | 2) =>
+      mix(
+        stopA.turn[axis] + stoneA.turn[axis],
+        stopB.turn[axis] + stoneB.turn[axis],
+        travel,
+      );
+    const show = mix(stoneA.show, stoneB.show, travel);
+    const spark = flash + mix(stoneA.spark, stoneB.spark, travel);
     const air = Math.sin(Math.PI * travel);
 
     // Arrasto com inércia; solto, volta devagar para a pose.
@@ -184,24 +204,26 @@ export async function startGem(
     const y = mix(from.y, to.y, travel);
     const sway = energy * IDLE_SWAY;
     const middle = (1 - y) * 0.5 * size.height;
-    const ground = page.groundAt(middle, size.height * 0.5);
+    const ground = page.groundAt(
+      ((x / span) * 0.5 + 0.5) * size.width,
+      middle,
+      size.height * 0.5,
+    );
     const night = 1 - clamp(luminance(ground) * 1.02);
     const shot: GemFrame = {
       x,
       y,
       z: air * 0.35,
       size: mix(from.size, to.size, travel),
+      cut: mix(stoneA.cut, stoneB.cut, travel),
       // No voo ela rola meia volta sem virar de costas: a lapidação é igual dos dois lados.
       turn: turned(
-        mix(turnA[0], turnB[0], travel) +
-          Math.sin(time * 0.7) * sway -
-          air * 0.35 +
-          spin.x,
-        mix(turnA[1], turnB[1], travel) +
+        turnOn(0) + Math.sin(time * 0.7) * sway - air * 0.35 + spin.x,
+        turnOn(1) +
           Math.sin(time * 0.55) * sway * 1.5 +
           Math.sin(Math.PI * 2 * travel) * 0.45 +
           spin.y,
-        mix(turnA[2], turnB[2], travel) + travel * Math.PI,
+        turnOn(2) + travel * Math.PI,
       ),
       light: [light.x, light.y, light.z],
       ground,
@@ -209,13 +231,13 @@ export async function startGem(
       // Vermelho sem verde: é o chão rubi.
       deep: clamp((ground[0] - ground[1]) * 1.6),
       shadow: mix(0.32, 0.6, night),
-      caustic: mix(1.5, 7, night * night) * (1 + flash * 2.5),
-      glow: mix(0.03, 0.13, night) * (1 + flash * 3),
-      fade,
+      caustic: mix(1.5, 7, night * night) * (1 + spark * 2.5),
+      glow: mix(0.03, 0.13, night) * (1 + spark * 3),
+      fade: fade * show,
     };
 
     // Fora da tela, com folga para a luz que ela espalha.
-    const visible = Math.abs(y) < 1 + shot.size * 2.2;
+    const visible = Math.abs(y) < 1 + shot.size * 2.2 && shot.fade > 0;
     if (stale) {
       page.paint();
       gem!.page(page.canvas);

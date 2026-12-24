@@ -16,7 +16,12 @@ export interface Leg {
   fade: number;
 }
 
-export function route(middles: readonly number[], near: number): Leg {
+// `apart` marca a parada em que a pedra não chega voando: sai de cena e aparece lá.
+export function route(
+  middles: readonly number[],
+  near: number,
+  apart: readonly boolean[] = [],
+): Leg {
   let index = 0;
   middles.forEach((middle, i) => {
     if (middle <= 0) index = i;
@@ -28,7 +33,7 @@ export function route(middles: readonly number[], near: number): Leg {
 
   const distance = to - from;
   const done = clamp(-from / distance);
-  if (distance <= near) {
+  if (distance <= near && !apart[index + 1]) {
     const hold = Math.min(0.3, HOLD / distance);
     return {
       index,

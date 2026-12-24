@@ -1,6 +1,7 @@
 // Roda dentro do navegador (scripts/gem/stills.mjs): desenha o rubi parado com o mesmo motor
 // do site, na pose e na luz do primeiro quadro.
-import { OUTLINE, REST_LIGHT } from "../../src/scripts/gem/director";
+import { OUTLINE } from "../../src/scripts/gem/cut";
+import { REST_LIGHT } from "../../src/scripts/gem/director";
 import { turned } from "../../src/scripts/gem/math";
 import { createGem, type Rgb } from "../../src/scripts/gem/renderer";
 
@@ -12,6 +13,7 @@ export interface Still {
   deep: number;
   caustic: number;
   glow: number;
+  cut: number;
   pose: [number, number, number];
   width: number;
   height: number;
@@ -68,6 +70,7 @@ window.drawStill = async (still) => {
     shadow: 0.42,
     caustic: still.caustic,
     glow: still.glow,
+    cut: still.cut,
     fade: 1,
   };
   for (let still = 0; still < 48; still += 1) gem.draw({ ...shot, still });

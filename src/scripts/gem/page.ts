@@ -16,8 +16,9 @@ interface Ground {
   element: Element;
   css: string;
   color: Rgb;
-  // Altura do corte nos cantos de cima, em px.
+  // Corte nos cantos de cima, em px; nos quadros da história, nos cantos da esquerda.
   cut: number;
+  aside: boolean;
 }
 
 interface Word {
@@ -93,12 +94,16 @@ export class PageView {
     this.grounds = [...document.querySelectorAll("[data-ground]")].map(
       (element) => {
         const css = getComputedStyle(element).backgroundColor;
-        const chapter = element.parentElement!;
+        const aside = element.classList.contains("story-ground");
+        const edge = aside
+          ? getComputedStyle(element).left
+          : getComputedStyle(element.parentElement!).marginTop;
         return {
           element,
           css,
           color: readColor(css),
-          cut: Math.abs(parseFloat(getComputedStyle(chapter).marginTop)) || 0,
+          cut: Math.abs(parseFloat(edge)) || 0,
+          aside,
         };
       },
     );
@@ -129,6 +134,7 @@ export class PageView {
     return this.words.flatMap(({ element }, word) => {
       const box = element.getBoundingClientRect();
       if (box.bottom < 0 || box.top > this.height) return [];
+      if (box.right < 0 || box.left > this.width) return [];
       return {
         word,
         left: (box.left - MARGIN) / this.width,
@@ -144,11 +150,22 @@ export class PageView {
     pen.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     pen.fillStyle = "#fff";
     pen.fillRect(0, 0, width, height);
-    for (const { element, css, cut } of this.grounds) {
+    for (const { element, css, cut, aside } of this.grounds) {
       const box = element.getBoundingClientRect();
       if (box.bottom < 0 || box.top > height) continue;
+      if (box.right < 0 || box.left > width) continue;
       pen.fillStyle = css;
       pen.beginPath();
+      if (aside) {
+        pen.moveTo(box.left + cut, box.top);
+        pen.lineTo(box.right + 1, box.top);
+        pen.lineTo(box.right + 1, box.bottom);
+        pen.lineTo(box.left + cut, box.bottom);
+        pen.lineTo(box.left, box.bottom - box.height * CUT_AT);
+        pen.lineTo(box.left, box.top + box.height * CUT_AT);
+        pen.fill();
+        continue;
+      }
       pen.moveTo(box.left, box.top + cut);
       pen.lineTo(box.left + box.width * CUT_AT, box.top);
       pen.lineTo(box.right - box.width * CUT_AT, box.top);
@@ -176,11 +193,13 @@ export class PageView {
   }
 
   // Cor da página atrás de um ponto, misturando dois capítulos perto da divisa.
-  groundAt(y: number, blur: number): Rgb {
+  groundAt(x: number, y: number, blur: number): Rgb {
     let color: Rgb = [1, 1, 1];
-    for (const { element, color: next, cut } of this.grounds) {
-      const top = element.getBoundingClientRect().top + cut / 2;
-      const k = Math.max(0, Math.min(1, (y - top) / blur + 0.5));
+    for (const { element, color: next, cut, aside } of this.grounds) {
+      const box = element.getBoundingClientRect();
+      if (aside && (box.top > y || box.bottom < y)) continue;
+      const past = aside ? x - box.left : y - box.top;
+      const k = Math.max(0, Math.min(1, (past - cut / 2) / blur + 0.5));
       color = [
         color[0] + (next[0] - color[0]) * k,
         color[1] + (next[1] - color[1]) * k,
