@@ -43,6 +43,15 @@ const FONTS = [
     file: "geologica-latin-wght-400-800.woff2",
     axes: { wght: { min: 400, max: 800 }, SHRP: 100, CRSV: 0, slnt: 0 },
   },
+  // Imagem de compartilhamento (src/lib/og.ts): o satori não lê WOFF2 nem fonte variável.
+  // Só o build usa; o navegador nunca baixa estes dois.
+  ...[500, 800].map((wght) => ({
+    source:
+      "@fontsource-variable/geologica/files/geologica-latin-full-normal.woff2",
+    file: `geologica-og-${wght}.ttf`,
+    format: "truetype",
+    axes: { wght, SHRP: 100, CRSV: 0, slnt: 0 },
+  })),
   {
     source:
       "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
@@ -62,7 +71,7 @@ for (const font of FONTS) {
   );
   const source = readFileSync(sourcePath);
   const subset = await subsetFont(source, TEXT, {
-    targetFormat: "woff2",
+    targetFormat: font.format ?? "woff2",
     keepFeatures: SHAPING,
     variationAxes: font.axes,
   });
