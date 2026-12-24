@@ -53,6 +53,13 @@ export class Pace {
   }
 }
 
+// Sem placa de vídeo o processador desenha tudo, a 2 quadros por segundo.
+export function isSoftware(name: string): boolean {
+  return /SwiftShader|Basic Render|llvmpipe|softpipe|Software Renderer/i.test(
+    name,
+  );
+}
+
 // Placa integrada ou de celular simples, pelo nome que o navegador informa.
 export function isModest(name: string): boolean {
   if (/\bArc\b/.test(name)) return false;

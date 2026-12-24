@@ -1,5 +1,6 @@
 import { cutGem, type Outline } from "./cut";
 import { plain, programs, type Program } from "./gl";
+import { isSoftware } from "./pace";
 import {
   COVER_VS,
   DOWN_FS,
@@ -102,6 +103,14 @@ export async function createGem(
     failIfMajorPerformanceCaveat: true,
   });
   if (!context?.getExtension("EXT_color_buffer_float")) return null;
+  const info = context.getExtension("WEBGL_debug_renderer_info");
+  const card = String(
+    context.getParameter(
+      info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER,
+    ),
+  );
+  // Nem todo navegador recusa o desenho por software quando pedido acima.
+  if (isSoftware(card)) return null;
   context.getExtension("EXT_float_blend");
   const gl = context;
 
@@ -224,12 +233,8 @@ export async function createGem(
     gl.scissor(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
   }
 
-  const info = gl.getExtension("WEBGL_debug_renderer_info");
-
   return {
-    card: String(
-      gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
-    ),
+    card,
 
     resize(width, height, ratio) {
       canvas.width = Math.max(1, Math.round(width * ratio));

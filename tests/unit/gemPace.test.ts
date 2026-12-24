@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Pace, STEPS, isModest } from "@/scripts/gem/pace";
+import { Pace, STEPS, isModest, isSoftware } from "@/scripts/gem/pace";
 
 const run = (pace: Pace, ms: number, frames: number) => {
   let changes = 0;
@@ -74,4 +74,23 @@ describe("placa de vídeo", () => {
     "Apple GPU",
     "",
   ])("boa ou desconhecida: %s", (name) => expect(isModest(name)).toBe(false));
+
+  it.each([
+    "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "Google SwiftShader",
+    "ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "Mesa/X.org, llvmpipe (LLVM 15.0.7, 256 bits)",
+    "softpipe",
+    "Apple Software Renderer",
+  ])("sem placa: %s", (name) => expect(isSoftware(name)).toBe(true));
+
+  it.each([
+    "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 SUPER Direct3D11 vs_5_0 ps_5_0)",
+    "ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "Mali-G57 MC2",
+    "Apple GPU",
+    "",
+  ])("com placa ou desconhecida: %s", (name) =>
+    expect(isSoftware(name)).toBe(false),
+  );
 });
