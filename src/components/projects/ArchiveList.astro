@@ -1,5 +1,5 @@
 ---
-import SectionTitle from "@/components/home/SectionTitle.astro";
+import Title from "@/components/Title.astro";
 import { getArchive, getStackNames } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -16,7 +16,7 @@ const [archive, names] = await Promise.all([
 ---
 
 <section aria-labelledby="archive-title" class="mt-24 md:mt-32">
-  <SectionTitle id="archive-title" label={dict.sections.academicArchive} />
+  <Title id="archive-title" label={dict.sections.academicArchive} />
   <ul role="list" class="mt-8 divide-y divide-line border-y border-line">
     {archive.map((repo) => (
       <li class="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3">

@@ -127,7 +127,7 @@ export function CommandPalette({
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] border-2 border-fg bg-bg p-0 text-fg backdrop:bg-fg/60"
+      className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-(--radius-card) bg-bg p-0 text-fg backdrop:bg-fg/60"
     >
       {open && (
         <PaletteErrorBoundary

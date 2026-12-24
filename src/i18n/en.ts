@@ -51,29 +51,14 @@ const en = {
     fullTimeline: "Full timeline",
     present: "present",
     contactText: "Have a role or a project in mind? Write to me.",
-    layers: {
-      react: "The interface the agency uses.",
-      caddy: "Automatic HTTPS and security headers, on my VPS.",
-      flask: "The API and a worker just for jobs.",
-      postgresql: "Managed database on Supabase.",
-      caseStudy: "Read the Lumina case study",
-    },
-  },
-  carousel: {
-    title: "Projects",
-    viewProject: "View project",
-    cursorView: "View",
-    viewAll: "View all projects",
-    skip: "Skip projects",
-    previous: "Previous project",
-    next: "Next project",
-    // {n} and {total} are replaced in the browser.
-    counter: "{n} of {total}",
+    moreAbout: "More about me",
+    // Palavra em 3D do último capítulo: só letras que src/scripts/scene/sculptures/letras.ts
+    // sabe montar.
+    hello: "HI!",
+    // Dica do cursor sobre uma escultura.
+    drag: "Drag me",
   },
   sections: {
-    howIWork: "How I work",
-    manifesto: "Manifesto",
-    insideLumina: "Inside Lumina",
     timeline: "Timeline",
     allProjects: "Projects",
     academicArchive: "Academic archive",
@@ -99,13 +84,6 @@ const en = {
     studying: "Studying",
     building: "Building",
     reading: "Reading",
-  },
-  lumina: {
-    // aria-label da faixa de números do bloco "Por dentro do Lumina".
-    metricsTitle: "Lumina in numbers",
-  },
-  numbers: {
-    title: "In numbers",
   },
   about: {
     title: "About me",

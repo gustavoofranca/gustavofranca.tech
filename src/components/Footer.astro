@@ -17,8 +17,9 @@ const linkClass =
   "inline-flex min-h-10 items-center text-muted transition-colors duration-(--duration-fast) hover:text-fg";
 ---
 
-<footer class="border-t border-line">
-  <div class="flex w-full flex-col gap-2 px-[clamp(1rem,3.4vw,3.25rem)] py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+{/* Fica por cima da cena 3D e fecha a página como a última peça. */}
+<footer class="tone-ink relative z-2 -mt-(--round-chapter) rounded-t-(--round-chapter) bg-bg">
+  <div class="page-x flex w-full flex-col gap-2 py-7 text-base text-muted sm:flex-row sm:items-center sm:justify-between">
     <p>
       {`© ${year} ${dict.meta.siteName}. ${dict.footer.rights}`}{" "}
       <span>{dict.footer.builtWith}</span>

@@ -1,4 +1,5 @@
 ---
+import ButtonLink from "@/components/ButtonLink.astro";
 import type { CollectionEntry } from "astro:content";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -12,39 +13,30 @@ const dict = t(locale);
 const repos = links.repo ?? [];
 // Com mais de um repositório (front e back), o nome diferencia os botões.
 const repoName = (url: string) => url.split("/").filter(Boolean).at(-1) ?? url;
-
-const base =
-  "inline-flex min-h-12 items-center gap-2 px-5 text-base font-semibold pressable";
-const primary = `${base} bg-accent text-on-accent hover-fine:bg-accent-strong`;
-const outline = `${base} border-2 border-fg text-fg`;
 ---
 
 {(links.app || links.demo || repos.length > 0) && (
   <ul role="list" aria-label={dict.projects.links} class="flex flex-wrap gap-3">
     {links.app && (
       <li>
-        <a href={links.app} class={primary}>
-          {dict.projects.app}
-        </a>
+        <ButtonLink href={links.app}>{dict.projects.app}</ButtonLink>
       </li>
     )}
     {links.demo && (
       <li>
-        <a href={links.demo} class={primary}>
-          {dict.projects.demo}
-        </a>
+        <ButtonLink href={links.demo}>{dict.projects.demo}</ButtonLink>
       </li>
     )}
     {repos.map((url) => (
       <li>
-        <a href={url} class={outline}>
+        <ButtonLink href={url} variant="outline">
           {dict.projects.code}
           {repos.length > 1 && (
-            <span translate="no" class="text-sm font-normal text-muted">
+            <span translate="no" class="text-sm font-normal">
               {repoName(url)}
             </span>
           )}
-        </a>
+        </ButtonLink>
       </li>
     ))}
   </ul>

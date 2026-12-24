@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./chapters.css";
 
 /* Hover só com mouse ou trackpad. O `hover:` do Tailwind vale para qualquer
    `(hover: hover)`; no toque híbrido o estado gruda depois do toque.
@@ -25,47 +26,30 @@
   }
 }
 
-/* Margem lateral da página: a mesma do cabeçalho, do rodapé e do carrossel. Seção que
-   ocupa a largura toda (fundo próprio) usa isto em vez de max-w. */
+/* Margem lateral da página: a mesma em cabeçalho, capítulos e rodapé. */
 @utility page-x {
   padding-inline: clamp(1rem, 3.4vw, 3.25rem);
 }
 
-/* Respiro vertical das seções da home. */
+/* Topo das páginas internas: passa por baixo do cabeçalho flutuante. */
+@utility page-top {
+  padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 4rem));
+}
+
+/* Respiro vertical das seções das páginas internas. */
 @utility section-y {
   padding-block: clamp(4rem, 9vw, 8rem);
 }
 
-/* Duas seções brancas seguidas dividem o respiro: sem isto o espaço entre elas soma 16rem.
-   Seção de cor própria (.on-ink, .on-accent, .on-surface-2) fica de fora: depois dela o respiro continua.
-   Fica fora de camada de propósito (em @layer components o padding de `section-y`, em utilities,
-   voltaria a vencer). Efeito: aqui `pt-*` não vale numa `section-y` que segue outra. */
-.section-y:not(.on-ink, .on-accent, .on-surface-2)
-  + .section-y:not(.on-ink, .on-accent, .on-surface-2) {
-  padding-top: 0;
-}
-
 /* Subconjuntos próprios (scripts/subset-fonts.mjs, npm run fonts:subset): só latim e os
-   recursos OpenType de forma. A Archivo vem em dois arquivos: o texto (pesos 400–800,
-   largura fixa) e o nome (peso 800, eixo de largura aberto, só as letras GustavoFranç).
-   Peso novo fora de 400–800 exige gerar de novo e mudar o font-weight abaixo.
-   docs/adr/0003-orcamento-de-performance.md */
+   recursos OpenType de forma. Peso fora de 400–800 exige gerar de novo e mudar o
+   font-weight abaixo. docs/adr/0003-orcamento-de-performance.md */
 @font-face {
-  font-family: "Archivo Variable";
+  font-family: "Rubik Variable";
   font-style: normal;
   font-display: swap;
   font-weight: 400 800;
-  src: url("../assets/fonts/archivo-latin-wght-400-800.woff2")
-    format("woff2-variations");
-}
-
-@font-face {
-  font-family: "Archivo Nome";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 800;
-  font-stretch: 62% 125%;
-  src: url("../assets/fonts/archivo-nome-wdth-62-125.woff2")
+  src: url("../assets/fonts/rubik-latin-wght-400-800.woff2")
     format("woff2-variations");
 }
 
@@ -79,37 +63,28 @@
     format("woff2-variations");
 }
 
-/* Fallback com as métricas da Archivo: enquanto ela baixa, o texto já ocupa o mesmo
-   espaço, e a troca (font-display: swap) não empurra o layout (CLS). Valores medidos na
-   fonte (UPM 1000, ascender 878, descender -210, linha extra 0) e na largura média de um
-   texto de amostra em PT e EN contra a Arial (0,4520 contra 0,4568, ou seja 98,95%);
-   ascent e descent são divididos pelo size-adjust. A Liberation Sans tem as mesmas
-   métricas da Arial (Linux do CI).
-   https://developer.chrome.com/blog/font-fallbacks */
+/* Fallback com as métricas da Rubik: enquanto ela baixa, o texto já ocupa o mesmo espaço,
+   e a troca (font-display: swap) não empurra o layout (CLS). Medidas da fonte: UPM 1000,
+   ascender 935, descender -250; largura média de um texto de amostra em PT e EN contra a
+   Arial. https://developer.chrome.com/blog/font-fallbacks */
 @font-face {
-  font-family: "Archivo Fallback";
+  font-family: "Rubik Fallback";
   src: local("Arial"), local("ArialMT"), local("Liberation Sans");
-  size-adjust: 98.95%;
-  ascent-override: 88.73%;
-  descent-override: 21.22%;
+  size-adjust: 104.34%;
+  ascent-override: 89.61%;
+  descent-override: 23.96%;
   line-gap-override: 0%;
 }
 
 @layer base {
-  /* Altura do cabeçalho preso (Header.astro): uma linha a partir de 640 px, duas abaixo.
-     Usam: âncoras (aqui), o topo da home (heroName.css) e a cena presa (carousel.css). */
+  /* Faixa do cabeçalho flutuante (Header.astro). Usam: âncoras (aqui) e o palco preso
+     (chapters.css). */
   :root {
-    --header-h: 3.5625rem;
-  }
-
-  @media (max-width: 639px) {
-    :root {
-      --header-h: 6.3125rem;
-    }
+    --header-h: 5rem;
   }
 
   /* Janela muito baixa (zoom de 400% vira 320 × 200): o cabeçalho rola junto e não cobre
-     nada. Depois da regra acima, que também casa nessa largura. */
+     nada. */
   @media (max-height: 480px) {
     :root {
       --header-h: 0px;
@@ -178,97 +153,95 @@
   }
 }
 
-/* Home com movimento: o cabeçalho não tem cor própria, copia a do body (o fundo também,
-   para o texto da página não passar por trás das letras). Fora de camada de propósito, para
-   vencer os utilitários dos links e botões. O foco usa a cor do texto, que contrasta com
-   qualquer fundo do body. Sem mix-blend-mode: branco invertido sobre rubi vira verde. */
-html.motion-on header[data-home] {
-  --focus: currentColor;
-  border-color: transparent;
-  background-color: inherit;
-  color: inherit;
+/* Cursor próprio (src/scripts/cursor.ts): o ponto é o ponteiro, o anel vem atrás e toma a
+   forma do que está embaixo. Só existe com mouse e sem movimento reduzido, porque o script
+   é quem o cria. A seta do sistema some, menos onde se digita. */
+html.cursor-on,
+html.cursor-on :is(a, button, label, summary, [role="option"], .stage) {
+  cursor: none;
 }
 
-html.motion-on header[data-home] :is(a, button, [aria-current], [aria-hidden]) {
-  border-color: currentColor;
-  color: inherit;
-}
-
-html.motion-on header[data-home] a::after {
-  background-color: currentColor;
-}
-
-/* Cursor próprio (src/scripts/motion/cursor.ts): um anel que acompanha a seta do sistema.
-   Só existe com mouse e sem movimento reduzido, porque o script é quem o cria. Tamanhos
-   em px: o GSAP mantém a unidade do CSS, e `50%` viraria porcentagem (anel quadrado).
-   O preenchimento e o filete vêm do capítulo em vista (--cursor-fill, --cursor-ring). */
-.cursor,
-.cursor-core {
-  box-sizing: border-box;
-  width: 34px;
-  height: 34px;
-  border-radius: 17px;
-}
-
-.cursor {
+.cursor-ring,
+.cursor-dot {
   position: fixed;
   top: 0;
   left: 0;
   /* Acima do cabeçalho; o <dialog> modal fica na camada do topo, acima dele. */
   z-index: 100;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.cursor-ring {
   border: 2px solid var(--cursor-edge);
   box-shadow:
     0 0 0 1px var(--cursor-shade),
     inset 0 0 0 1px var(--cursor-shade);
-  pointer-events: none;
-  opacity: 0;
 }
 
-.cursor-core {
+/* Link ou botão: a borda rubi fina, colada por dentro da branca. */
+.cursor-ring::before {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  border: 1.5px solid transparent;
-  border-radius: 4px;
-  background-color: var(--cursor-fill, var(--ruby));
-  box-shadow: 0 0 0 1.5px var(--cursor-ring, var(--cursor-edge));
-  translate: -50% -50%;
-  transition:
-    background-color 0.3s,
-    border-color 0.3s,
-    box-shadow 0.3s;
+  inset: 0;
+  border: 1.5px solid var(--ruby);
+  border-radius: inherit;
+  content: "";
+  opacity: 0;
+  transition: opacity 0.15s;
 }
 
-/* Link ou botão: o ponto vira uma borda rubi fina colada por dentro da branca. */
-.cursor[data-kind="link"] .cursor-core {
-  border-color: var(--cursor-fill, var(--ruby));
-  background-color: transparent;
-  box-shadow: none;
+.cursor-ring[data-kind="link"]::before {
+  opacity: 1;
+}
+
+.cursor-dot {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--ruby);
+  box-shadow: 0 0 0 1.5px var(--cursor-edge);
+  transition: scale 0.2s var(--ease-out-expo);
+}
+
+.cursor-dot[data-kind="link"],
+.cursor-dot[data-kind="stage"] {
+  scale: 0.55;
 }
 
 .cursor-label {
   position: absolute;
-  top: 50%;
+  top: 100%;
   left: 50%;
-  translate: -50% -50%;
-  color: var(--cursor-ring, var(--cursor-edge));
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
+  margin-top: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.5rem;
+  background: var(--cursor-edge);
+  color: var(--ruby);
+  font-size: 0.75rem;
+  font-weight: 600;
   white-space: nowrap;
   opacity: 0;
+  translate: -50% 0;
   transition: opacity 0.2s;
 }
 
-.cursor[data-kind="cover"] .cursor-label {
+.cursor-ring[data-kind="stage"] .cursor-label {
   opacity: 1;
 }
 
+/* Descendo a página o cabeçalho sai da frente do capítulo; subindo, volta
+   (src/scripts/header.ts). Com o foco dentro dele, fica. */
+.site-header {
+  transition: translate 0.3s var(--ease-out-expo);
+}
+
+html.header-away .site-header:not(:focus-within) {
+  translate: 0 calc(-100% - 1.5rem);
+}
+
 /* Paleta ⌘K aberta. */
-html:has(dialog[open]) .cursor {
+html:has(dialog[open]) :is(.cursor-ring, .cursor-dot) {
   visibility: hidden;
 }
 
@@ -312,7 +285,7 @@ html:has(dialog[open]) .cursor {
 
 /* S2: linha do tempo que acende ao rolar (home e Sobre). Sem suporte ou com movimento
    reduzido, fica o desenho de sempre (borda e pontos). Com suporte, uma linha accent
-   cresce por cima da borda com a ponta no meio da tela, e cada ponto (um quadrado)
+   cresce por cima da borda com a ponta no meio da tela, e cada ponto
    acende ao chegar lá. Nada some: só decoração por cima, em transform e opacity.
    https://developer.chrome.com/docs/css-ui/scroll-driven-animations */
 @supports (animation-timeline: view()) {
@@ -337,6 +310,7 @@ html:has(dialog[open]) .cursor {
       content: "";
       position: absolute;
       inset: -2px;
+      border-radius: 50%;
       background: var(--accent);
       animation-name: timeline-light;
       animation-timing-function: linear;
@@ -370,7 +344,7 @@ html:has(dialog[open]) .cursor {
     }
 
     h2 {
-      @apply mt-16 mb-4 text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.05] font-extrabold tracking-[-0.025em];
+      @apply mt-16 mb-4 text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.05] font-bold tracking-[-0.025em];
     }
 
     h3 {
@@ -403,11 +377,11 @@ html:has(dialog[open]) .cursor {
     }
 
     code {
-      @apply border border-line bg-bg px-1.5 py-0.5 text-[0.875em];
+      @apply rounded-md border border-line bg-bg px-1.5 py-0.5 text-[0.875em];
     }
 
     pre {
-      @apply my-6 overflow-x-auto border border-line bg-bg p-4 text-sm;
+      @apply my-6 overflow-x-auto rounded-(--radius-card) border border-line bg-bg p-4 text-sm;
 
       code {
         @apply border-0 bg-transparent p-0;

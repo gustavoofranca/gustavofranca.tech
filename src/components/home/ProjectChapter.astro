@@ -1,0 +1,107 @@
+---
+import { Picture } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import ButtonLink from "@/components/ButtonLink.astro";
+import StatusBadge from "@/components/projects/StatusBadge.astro";
+import Chapter from "@/components/scene/Chapter.astro";
+import Stage from "@/components/scene/Stage.astro";
+import Title from "@/components/Title.astro";
+import { getStackNames, projectSlug } from "@/lib/content";
+import { getFlags } from "@/lib/env";
+import { t, type Locale } from "@/lib/i18n";
+import { visibleMetrics } from "@/lib/metrics";
+import { routePath } from "@/lib/routes";
+import { hasSculpture, projectGround } from "@/lib/scene";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  locale: Locale;
+  // Âncora do botão "Ver projetos": vai no primeiro.
+  id?: string | undefined;
+  // O último da lista também leva à página com todos.
+  last?: boolean;
+}
+
+const { project, locale, id, last = false } = Astro.props;
+const { data } = project;
+const dict = t(locale);
+const slug = projectSlug(project.id);
+const names = await getStackNames(locale);
+const href = routePath("project", locale, slug);
+const metrics = visibleMetrics(data.metrics, getFlags().hideDrafts);
+const live = data.links.app ?? data.links.demo;
+const titleId = `projeto-${slug}`;
+---
+
+<Chapter
+  ground={projectGround(slug)}
+  labelledby={titleId}
+  id={id}
+  class="split"
+>
+  {hasSculpture(slug) && (
+    <div class="stage-slot">
+      <Stage locale={locale} scene={slug} />
+    </div>
+  )}
+  <div>
+    <div class="split-screen">
+      <StatusBadge status={data.status} locale={locale} />
+      <div class="mt-4">
+        <Title id={titleId} label={data.title} />
+      </div>
+      <p class="mt-6 max-w-[34rem] text-[clamp(1.1875rem,1.45vw,1.4375rem)] leading-normal">
+        {data.summary}
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <ButtonLink href={href}>
+          {dict.projects.viewCaseStudy}
+          <span class="sr-only">: {data.title}</span>
+        </ButtonLink>
+        {live && (
+          <ButtonLink href={live} variant="outline">
+            {data.links.app ? dict.projects.app : dict.projects.demo}
+          </ButtonLink>
+        )}
+        {last && (
+          <ButtonLink href={routePath("projects", locale)} variant="outline">
+            {dict.home.allProjects}
+          </ButtonLink>
+        )}
+      </div>
+    </div>
+
+    {data.featured && (
+      <div class="mt-12 pb-[clamp(0rem,8vw,8rem)] min-[900px]:mt-0">
+        <a href={href} class="cover" tabindex="-1" aria-hidden="true">
+          <Picture
+            src={data.cover}
+            alt=""
+            formats={["avif", "webp"]}
+            widths={[400, 800, 1200]}
+            sizes="(min-width: 900px) 42vw, 95vw"
+            loading="lazy"
+          />
+        </a>
+        {metrics.length > 0 && (
+          <ul role="list" class="mt-9 flex flex-col gap-4">
+            {metrics.map((metric) => (
+              <li class="text-lg leading-snug">
+                <strong class="text-2xl font-bold tracking-tight">
+                  {metric.value}
+                </strong>{" "}
+                {metric.label}
+                {metric.note && (
+                  <span class="block text-base text-muted">{metric.note}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p translate="no" class="mt-8 max-w-[34rem] text-base text-muted">
+          {data.stack.map((item) => names.get(item) ?? item).join(", ")}
+        </p>
+      </div>
+    )}
+  </div>
+</Chapter>

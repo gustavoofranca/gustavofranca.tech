@@ -33,7 +33,7 @@ const href = routePath("project", locale, projectSlug(project.id));
   data-stack={data.stack.join(" ")}
   class="project-card group relative flex h-full flex-col has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-(--focus)"
 >
-  <div data-cover-frame class="overflow-hidden bg-line">
+  <div data-cover-frame class="overflow-hidden rounded-(--radius-card) bg-line">
     <Picture
       src={data.cover}
       alt={data.coverAlt}
@@ -47,7 +47,7 @@ const href = routePath("project", locale, projectSlug(project.id));
   </div>
   <div class="mt-4 flex flex-1 flex-col gap-3">
     <div class="flex items-start justify-between gap-4">
-      <h3 class="text-[clamp(1.75rem,3vw,2.75rem)] leading-[0.98] font-extrabold tracking-[-0.025em] text-balance">
+      <h3 class="text-[clamp(1.75rem,3vw,2.75rem)] leading-[0.98] font-bold tracking-[-0.025em] text-balance">
         {/* O ::after estica o link sobre o bloco inteiro; o foco aparece no bloco. */}
         <a
           href={href}
@@ -61,8 +61,8 @@ const href = routePath("project", locale, projectSlug(project.id));
       )}
     </div>
     <p translate="no" class="mt-auto text-base text-muted">
-      {tags.join(" · ")}
-      {hidden > 0 && ` · +${hidden}`}
+      {tags.join(", ")}
+      {hidden > 0 && ` +${hidden}`}
     </p>
   </div>
 </article>

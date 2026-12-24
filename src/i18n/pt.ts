@@ -54,29 +54,14 @@ const pt = {
     fullTimeline: "Trajetória completa",
     present: "atual",
     contactText: "Tem uma vaga ou um projeto em mente? Me escreva.",
-    layers: {
-      react: "A interface que a agência usa.",
-      caddy: "HTTPS automático e cabeçalhos de segurança, no meu VPS.",
-      flask: "A API e um worker só para os jobs.",
-      postgresql: "Banco gerenciado no Supabase.",
-      caseStudy: "Ver o estudo de caso do Lumina",
-    },
-  },
-  carousel: {
-    title: "Projetos",
-    viewProject: "Ver projeto",
-    cursorView: "Ver",
-    viewAll: "Ver todos os projetos",
-    skip: "Pular projetos",
-    previous: "Projeto anterior",
-    next: "Próximo projeto",
-    // {n} e {total} são trocados no navegador.
-    counter: "{n} de {total}",
+    moreAbout: "Mais sobre mim",
+    // Palavra em 3D do último capítulo: só letras que src/scripts/scene/sculptures/letras.ts
+    // sabe montar.
+    hello: "OI!",
+    // Dica do cursor sobre uma escultura.
+    drag: "Arraste",
   },
   sections: {
-    howIWork: "Como eu trabalho",
-    manifesto: "Manifesto",
-    insideLumina: "Por dentro do Lumina",
     timeline: "Trajetória",
     allProjects: "Projetos",
     academicArchive: "Arquivo acadêmico",
@@ -107,13 +92,6 @@ const pt = {
     studying: "Estudando",
     building: "Construindo",
     reading: "Lendo",
-  },
-  lumina: {
-    // aria-label da faixa de números do bloco "Por dentro do Lumina".
-    metricsTitle: "Números do Lumina",
-  },
-  numbers: {
-    title: "Em números",
   },
   about: {
     title: "Sobre mim",

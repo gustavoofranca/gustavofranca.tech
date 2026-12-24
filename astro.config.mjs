@@ -83,7 +83,6 @@ export default defineConfig({
       },
       styleDirective: {
         resources: ["'self'"],
-        hashes: await inlineHashes("./src/styles/inline/"),
       },
     },
   },

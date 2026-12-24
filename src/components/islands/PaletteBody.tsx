@@ -28,7 +28,7 @@ const GROUPS = [
 ] as const;
 
 const itemClass =
-  "flex min-h-11 cursor-pointer items-center px-3 text-base text-fg data-[selected=true]:bg-accent data-[selected=true]:text-on-accent";
+  "flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-base text-fg data-[selected=true]:bg-accent data-[selected=true]:text-on-accent";
 
 const headingClass =
   "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted";

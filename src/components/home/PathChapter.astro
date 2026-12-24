@@ -1,0 +1,46 @@
+---
+import ButtonLink from "@/components/ButtonLink.astro";
+import Period from "@/components/Period.astro";
+import Chapter from "@/components/scene/Chapter.astro";
+import Stage from "@/components/scene/Stage.astro";
+import Title from "@/components/Title.astro";
+import { getExperience } from "@/lib/content";
+import { t, type Locale } from "@/lib/i18n";
+import { routePath } from "@/lib/routes";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+// Do começo até hoje, na ordem em que a bola sobe a escada.
+const entries = (await getExperience()).toReversed();
+---
+
+<Chapter ground="paper" labelledby="path-title" class="split">
+  <div class="stage-slot">
+    <Stage locale={locale} scene="escada" />
+  </div>
+  <div class="min-[900px]:pt-[calc(var(--header-h)+4rem)] min-[900px]:pb-28">
+    <Title id="path-title" label={dict.sections.timeline} />
+    <ol role="list" class="mt-10 min-[900px]:mt-16">
+      {entries.map(({ data }) => (
+        <li class="step" data-scene-step>
+          <p class="text-base text-muted tabular-nums">
+            <Period start={data.start} end={data.end} locale={locale} />
+          </p>
+          <h3 class="mt-2 text-[clamp(1.375rem,2vw,1.875rem)] leading-tight font-semibold tracking-[-0.02em] text-balance">
+            {data.role[locale]}
+          </h3>
+          <p class="mt-1 text-lg">{data.org[locale]}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="mt-8">
+      <ButtonLink href={routePath("about", locale)} variant="outline">
+        {dict.home.fullTimeline}
+      </ButtonLink>
+    </div>
+  </div>
+</Chapter>

@@ -1,5 +1,7 @@
 ---
-import SectionTitle from "@/components/home/SectionTitle.astro";
+import Chapter from "@/components/scene/Chapter.astro";
+import Stage from "@/components/scene/Stage.astro";
+import Title from "@/components/Title.astro";
 import DirectLinks from "@/components/contact/DirectLinks.astro";
 import StatusMessages from "@/components/contact/StatusMessages.astro";
 import { ContactForm } from "@/components/islands/ContactForm";
@@ -32,15 +34,32 @@ const siteKey = getFlags().contactForm
   : undefined;
 ---
 
-<div class="page-x pt-[clamp(3rem,7vw,6rem)] pb-[clamp(4rem,9vw,8rem)]">
-  <SectionTitle id="contact-title" as="h1" label={dict.contact.title} />
-  <p class="mt-5 max-w-prose text-xl text-muted">
-    {siteKey ? dict.contact.intro : dict.contact.introNoForm}
-  </p>
+<Chapter ground="ruby" labelledby="contact-title" class="split split-short">
+  <div class="stage-slot">
+    <Stage
+      locale={locale}
+      scene="letras"
+      word={dict.home.hello}
+      tone="paper"
+      paint="ink"
+      eager
+    />
+  </div>
+  <div class="split-screen">
+    <Title id="contact-title" as="h1" label={dict.contact.title} />
+    <p class="mt-5 max-w-[30rem] text-[clamp(1.25rem,1.7vw,1.625rem)] leading-snug">
+      {siteKey ? dict.contact.intro : dict.contact.introNoForm}
+    </p>
+  </div>
+</Chapter>
 
+<Chapter
+  ground="paper"
+  class="pt-[calc(var(--round-chapter)+1rem)] pb-[calc(var(--round-chapter)+5rem)]"
+>
   <div
     class:list={[
-      "mt-12 grid gap-14 md:mt-16 md:gap-20",
+      "grid gap-14 md:gap-20",
       siteKey ? "md:grid-cols-[minmax(0,1fr)_18rem]" : "max-w-md",
     ]}
   >
@@ -70,4 +89,4 @@ const siteKey = getFlags().contactForm
     )}
     <DirectLinks locale={locale} />
   </div>
-</div>
+</Chapter>

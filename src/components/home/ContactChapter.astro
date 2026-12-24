@@ -1,0 +1,51 @@
+---
+import ButtonLink from "@/components/ButtonLink.astro";
+import Chapter from "@/components/scene/Chapter.astro";
+import Stage from "@/components/scene/Stage.astro";
+import Title from "@/components/Title.astro";
+import { t, type Locale } from "@/lib/i18n";
+import { routePath } from "@/lib/routes";
+import { CONTACT_EMAIL, GITHUB_URL } from "@/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+---
+
+<Chapter ground="ruby" labelledby="contact-title" class="split">
+  <div class="stage-slot">
+    <Stage
+      locale={locale}
+      scene="letras"
+      word={dict.home.hello}
+      tone="paper"
+      paint="ink"
+    />
+  </div>
+  <div class="split-screen">
+    <Title id="contact-title" label={dict.contact.title} />
+    <p class="mt-6 max-w-[30rem] text-[clamp(1.25rem,1.7vw,1.625rem)] leading-snug">
+      {dict.home.contactText}
+    </p>
+    <div class="mt-9 flex flex-wrap gap-3">
+      <ButtonLink href={routePath("contact", locale)}>
+        {dict.hero.talkToMe}
+      </ButtonLink>
+      <ButtonLink href={GITHUB_URL} rel="noopener noreferrer" variant="outline">
+        {dict.contact.github}
+      </ButtonLink>
+    </div>
+    <p class="mt-8">
+      <a
+        href={`mailto:${CONTACT_EMAIL}`}
+        translate="no"
+        class="inline-flex min-h-10 items-center text-lg font-medium underline decoration-2 underline-offset-4 hover-fine:decoration-4"
+      >
+        {CONTACT_EMAIL}
+      </a>
+    </p>
+  </div>
+</Chapter>

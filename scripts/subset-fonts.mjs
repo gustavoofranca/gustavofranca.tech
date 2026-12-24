@@ -3,9 +3,8 @@
 // src/assets/fonts/ e o build não depende desta ferramenta.
 // Parte do arquivo latino variável do Fontsource e corta o que o site não usa:
 // - caracteres: Latim Básico, Latim-1 (acentos do PT) e Pontuação Geral, mais € ™ −;
-// - eixos: cada fonte declara os seus em FONTS. Texto da Archivo: wght 400–800, wdth 100
-//   (largura fixa). Nome da Archivo: wght 800 e wdth 62–125, só com as letras do nome
-//   (é o eixo de largura que faz o nome esticar). JetBrains Mono: wght 400–600;
+// - eixos: cada fonte declara os seus em FONTS (Rubik: wght 400–800; JetBrains Mono:
+//   wght 400–600);
 // - recursos OpenType: só os de forma (ccmp, locl, calt, kern, mark, mkmk); frações e
 //   números tabulares/proporcionais (frac, numr, dnom, tnum, pnum) não são usados.
 // Peso ou recurso novo no CSS: amplie aqui, rode de novo e atualize o font-weight do
@@ -14,8 +13,6 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import subsetFont from "subset-font";
-// Node 24 roda o .ts direto (só sintaxe apagável).
-import { NAME_FONT_TEXT } from "../src/lib/fontCoverage.ts";
 
 const root = new URL("../", import.meta.url);
 const outDir = fileURLToPath(new URL("src/assets/fonts/", root));
@@ -36,22 +33,12 @@ const SHAPING = ["ccmp", "locl", "calt", "kern", "mark", "mkmk"];
 
 const FONTS = [
   {
-    // Texto do site inteiro (aceita pesos de 400 a 800; largura fixa em 100).
-    source:
-      "@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2",
-    license: "@fontsource-variable/archivo/LICENSE",
-    name: "archivo",
-    file: "archivo-latin-wght-400-800.woff2",
-    axes: { wght: { min: 400, max: 800 }, wdth: 100 },
-  },
-  {
-    // Só as letras do nome na home, com o eixo de largura aberto.
-    source:
-      "@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2",
-    name: "archivo",
-    file: "archivo-nome-wdth-62-125.woff2",
-    axes: { wght: 800, wdth: { min: 62, max: 125 } },
-    text: NAME_FONT_TEXT,
+    // O site inteiro: texto e títulos, pesos de 400 a 800.
+    source: "@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2",
+    license: "@fontsource-variable/rubik/LICENSE",
+    name: "rubik",
+    file: "rubik-latin-wght-400-800.woff2",
+    axes: { wght: { min: 400, max: 800 } },
   },
   {
     source:
@@ -71,7 +58,7 @@ for (const font of FONTS) {
     new URL(`node_modules/${font.source}`, root),
   );
   const source = readFileSync(sourcePath);
-  const subset = await subsetFont(source, font.text ?? TEXT, {
+  const subset = await subsetFont(source, TEXT, {
     targetFormat: "woff2",
     keepFeatures: SHAPING,
     variationAxes: font.axes,

@@ -1,0 +1,207 @@
+/* Capítulos e palcos da cena 3D (docs/adr/0009-pecas-3d.md).
+   Três andares: o chão colorido de cada capítulo, a cena 3D fixa na janela e, por cima, o
+   conteúdo. O capítulo não pode criar contexto de empilhamento (nada de transform, opacity
+   ou z-index nele): se criar, a cena some atrás do chão. */
+
+.chapter {
+  position: relative;
+  margin-top: calc(-1 * var(--round-chapter));
+  /* A âncora encosta o capítulo no topo: a folga do cabeçalho já está dentro dele. */
+  scroll-margin-top: calc(-1 * var(--header-h));
+  color: var(--fg);
+}
+
+.chapter:first-child {
+  margin-top: 0;
+}
+
+.chapter-ground {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--round-chapter) var(--round-chapter) 0 0;
+  background-color: var(--bg);
+}
+
+.chapter:first-child > .chapter-ground {
+  border-radius: 0;
+}
+
+.scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+.chapter-body {
+  position: relative;
+  z-index: 2;
+}
+
+/* A folga das imagens paradas passa da borda da tela. `clip` não cria rolagem própria, então
+   o palco preso (sticky) continua valendo. */
+main {
+  overflow-x: clip;
+}
+
+/* Texto à esquerda e palco preso à direita; no celular, palco em cima. O palco fica sempre
+   do mesmo lado: assim as peças passam de um capítulo ao outro sem cruzar o texto. */
+.split {
+  display: grid;
+  gap: 1rem clamp(2rem, 5vw, 6rem);
+  padding-block: calc(var(--round-chapter) * 0.6 + 2rem) clamp(5rem, 11vw, 9rem);
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    padding-block: 0;
+  }
+
+  .split > .stage-slot {
+    order: 2;
+  }
+
+  /* Uma tela inteira por bloco de texto. */
+  .split-screen {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--header-h) + 1.5rem) 3rem;
+  }
+}
+
+/* Primeiro capítulo da página: passa por baixo do cabeçalho flutuante. */
+.split-top,
+.split-short {
+  padding-top: calc(var(--header-h) + 0.5rem);
+}
+
+.split-short .stage {
+  height: 13rem;
+}
+
+.stage {
+  position: relative;
+  height: min(46svh, 27rem);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (min-width: 900px) {
+  .stage-slot > .stage {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100svh - var(--header-h) - 1.5rem);
+  }
+}
+
+@media (min-width: 900px) {
+  .split-top {
+    padding-top: 0;
+  }
+
+  .split-short {
+    align-items: center;
+    padding-block: calc(var(--header-h) + 0.5rem)
+      calc(var(--round-chapter) + 1rem);
+  }
+
+  .split-short .split-screen {
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  .split-short .stage {
+    position: relative;
+    top: 0;
+    height: 20rem;
+  }
+}
+
+/* Imagem parada da escultura: aparece antes da cena 3D carregar, com movimento reduzido e
+   sem WebGL. Desenhada pelo mesmo motor, com folga de 12% em volta para a sombra
+   (scripts/scene/stills.mjs). */
+.stage-still {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage-still img {
+  position: absolute;
+  top: -12%;
+  left: -12%;
+  width: 124%;
+  max-width: none;
+  height: 124%;
+  object-fit: contain;
+}
+
+html.scene-on .stage-still {
+  visibility: hidden;
+}
+
+/* A partir daqui o objeto responde ao arrasto. */
+html.scene-on .stage {
+  cursor: grab;
+}
+
+html.scene-on .stage:active {
+  cursor: grabbing;
+}
+
+/* Item que a escultura está mostrando (camada da stack, degrau da trajetória). */
+.step {
+  position: relative;
+  padding-block: clamp(1.5rem, 3.4vw, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.step::before {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ruby);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out-expo);
+}
+
+.step[data-current]::before {
+  transform: scaleX(1);
+}
+
+/* Capa do projeto como uma peça. */
+.cover {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--round-card);
+  background-color: var(--line);
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  transition: scale 0.6s var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cover:hover img {
+    scale: 1.03;
+  }
+}

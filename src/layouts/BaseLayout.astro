@@ -6,8 +6,7 @@ import Shell from "@/components/Shell.astro";
 import type { Locale } from "@/i18n/locales";
 import { getNow, getProjects, projectSlug } from "@/lib/content";
 import { t } from "@/lib/i18n";
-import textFont from "@/assets/fonts/archivo-latin-wght-400-800.woff2?url";
-import nameFont from "@/assets/fonts/archivo-nome-wdth-62-125.woff2?url";
+import textFont from "@/assets/fonts/rubik-latin-wght-400-800.woff2?url";
 import "@/styles/global.css";
 
 interface Props {
@@ -18,9 +17,8 @@ interface Props {
   ogImage?: string;
   jsonLd?: object[];
   noindex?: boolean;
-  // Só a home pré-carrega as duas fontes (nome e texto): sem isso o texto só pedia a fonte
-  // depois do CSS e o LCP simulado da home ficava em 1509 ms (limite 1500); com o preload
-  // fica em ~1430 ms. Nas outras páginas seria banda perdida (ADR 0007).
+  // Só a home: sem isto o texto só pede a fonte depois do CSS e o LCP passa do limite.
+  // Nas outras páginas seria banda perdida (ADR 0003).
   preloadFonts?: boolean;
   // A 404 monta o próprio cabeçalho e rodapé nos dois idiomas.
   shell?: boolean;
@@ -44,22 +42,13 @@ const showNow = (await getNow(locale)) !== undefined;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {preloadFonts && (
-      <>
-        <link
-          rel="preload"
-          as="font"
-          type="font/woff2"
-          href={nameFont}
-          crossorigin=""
-        />
-        <link
-          rel="preload"
-          as="font"
-          type="font/woff2"
-          href={textFont}
-          crossorigin=""
-        />
-      </>
+      <link
+        rel="preload"
+        as="font"
+        type="font/woff2"
+        href={textFont}
+        crossorigin=""
+      />
     )}
     <Seo locale={locale} {...seo} />
   </head>
@@ -90,7 +79,7 @@ const showNow = (await getNow(locale)) !== undefined;
       <slot />
     )}
     <script>
-      import "@/scripts/motion/boot";
+      import "@/scripts/boot";
     </script>
   </body>
 </html>

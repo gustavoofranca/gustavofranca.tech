@@ -1,0 +1,37 @@
+---
+import ButtonLink from "@/components/ButtonLink.astro";
+import Chapter from "@/components/scene/Chapter.astro";
+import Stage from "@/components/scene/Stage.astro";
+import Title from "@/components/Title.astro";
+import { getAbout } from "@/lib/content";
+import { t, type Locale } from "@/lib/i18n";
+import { routePath } from "@/lib/routes";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+// Os dois primeiros parágrafos: formação e o trabalho com IA. O resto está em /sobre.
+const story = (await getAbout()).story.slice(0, 2);
+---
+
+<Chapter ground="ruby" labelledby="about-title" class="split">
+  <div class="stage-slot">
+    <Stage locale={locale} scene="robo" />
+  </div>
+  <div class="split-screen">
+    <Title id="about-title" label={dict.about.title} />
+    <div class="mt-8 flex max-w-[34rem] flex-col gap-5 text-[clamp(1.25rem,1.7vw,1.625rem)] leading-snug">
+      {story.map((paragraph) => (
+        <p>{paragraph[locale]}</p>
+      ))}
+    </div>
+    <div class="mt-10">
+      <ButtonLink href={routePath("about", locale)}>
+        {dict.home.moreAbout}
+      </ButtonLink>
+    </div>
+  </div>
+</Chapter>

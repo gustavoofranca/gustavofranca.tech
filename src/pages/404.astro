@@ -1,5 +1,8 @@
 ---
-import SectionTitle from "@/components/home/SectionTitle.astro";
+import ButtonLink from "@/components/ButtonLink.astro";
+import Chapter from "@/components/scene/Chapter.astro";
+import Stage from "@/components/scene/Stage.astro";
+import Title from "@/components/Title.astro";
 import Shell from "@/components/Shell.astro";
 import { LOCALES } from "@/i18n/locales";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -10,8 +13,6 @@ import notFoundLocale from "@/scripts/inline/notFoundLocale.js?raw";
 // A página é estática: o servidor não sabe qual URL errada o visitante pediu.
 // Os dois idiomas vão no HTML (inglês oculto) e o script do fim do <body> deixa só o certo.
 const dict = t("pt");
-const linkClass =
-  "inline-flex min-h-12 items-center font-semibold underline decoration-2 underline-offset-4 hover-fine:text-accent";
 ---
 
 <BaseLayout
@@ -33,35 +34,47 @@ const linkClass =
         class="flex flex-1 flex-col"
       >
         <Shell locale={locale} path="/404" palette={false}>
-          <section class="page-x pt-[clamp(3rem,7vw,6rem)] pb-[clamp(4rem,9vw,8rem)]">
-            <SectionTitle
-              id={`not-found-${locale}`}
-              as="h1"
-              label={text.notFound.title}
-            />
-            <p
-              class="mt-6 text-xl font-semibold break-words empty:hidden"
-              data-path
-            />
-            <p class="mt-4 max-w-prose text-xl text-muted">
-              {text.notFound.description}
-            </p>
-            <ul role="list" class="mt-8 flex flex-wrap gap-x-8 gap-y-2">
-              <li>
-                <a
-                  href={routePath("home", locale)}
-                  class="pressable inline-flex min-h-12 items-center border-2 border-accent bg-accent px-5 font-semibold text-on-accent hover-fine:border-accent-strong hover-fine:bg-accent-strong"
-                >
+          <Chapter
+            ground="ruby"
+            labelledby={`not-found-${locale}`}
+            class="split split-top"
+          >
+            <div class="stage-slot">
+              <Stage
+                locale={locale}
+                scene="letras"
+                word="404"
+                tone="paper"
+                paint="ink"
+                eager
+              />
+            </div>
+            <div class="split-screen">
+              <Title
+                id={`not-found-${locale}`}
+                as="h1"
+                label={text.notFound.title}
+              />
+              <p
+                class="mt-6 text-xl font-semibold break-words empty:hidden"
+                data-path
+              />
+              <p class="mt-4 max-w-prose text-xl">
+                {text.notFound.description}
+              </p>
+              <div class="mt-9 flex flex-wrap gap-3">
+                <ButtonLink href={routePath("home", locale)}>
                   {text.notFound.backHome}
-                </a>
-              </li>
-              <li>
-                <a href={routePath("projects", locale)} class={linkClass}>
+                </ButtonLink>
+                <ButtonLink
+                  href={routePath("projects", locale)}
+                  variant="outline"
+                >
                   {text.nav.projects}
-                </a>
-              </li>
-            </ul>
-          </section>
+                </ButtonLink>
+              </div>
+            </div>
+          </Chapter>
         </Shell>
       </div>
     );

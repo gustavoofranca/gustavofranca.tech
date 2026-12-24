@@ -1,5 +1,5 @@
-/* Única fonte de cores, fontes e durações. Nenhum literal de cor fora deste arquivo
-   (e do espelho em src/lib/og.ts). O site tem um tema só: branco, letra preta, rubi. */
+/* Única fonte de cores, fontes, raios e durações. Nenhum literal de cor fora deste arquivo
+   (e do espelho em src/lib/og.ts). Paleta: branco, preto e rubi. */
 
 :root {
   color-scheme: light;
@@ -8,89 +8,70 @@
   --muted: #55555c;
   --line: #d9d9de;
   --surface-2: #f1f0ee;
-  /* Rubi fixo: --accent vira branco quando o capítulo rubi pinta a página inteira. */
   --ruby: #d00c50;
   --accent: var(--ruby);
   --accent-strong: #900c3e;
   --on-accent: #ffffff;
   --focus: var(--accent);
-  /* Cursor próprio: anel e filete brancos, com um contorno para aparecer no branco. */
+
+  /* Peças da cena 3D (src/scripts/scene). O preto e o branco puros não mostrariam luz nem
+     sombra: as peças usam um tom vizinho. */
+  --piece-ruby: #d00c50;
+  --piece-deep: #7d0a35;
+  --piece-ink: #1b1a1e;
+  --piece-paper: #f4f2f0;
+  --piece-stone: #a9a7ad;
+
+  /* Cursor próprio: anel branco com um contorno, para aparecer também no branco. */
   --cursor-edge: #ffffff;
-  --cursor-shade: rgb(0 0 0 / 0.12);
-  /* Seleção de texto: inverte a cor (claro aqui; preto e rubi abaixo). */
+  --cursor-shade: rgb(0 0 0 / 0.16);
+
   --sel-bg: var(--ruby);
   --sel-fg: #ffffff;
 
+  /* Cantos: os mesmos das peças. O capítulo inteiro também é uma peça. */
+  --round-control: 0.75rem;
+  --round-card: 1rem;
+  --round-chapter: clamp(1.75rem, 4vw, 3.5rem);
+
   --duration-fast: 150ms;
   --duration-base: 250ms;
-  /* Desaceleração das chegadas (hover, luz). */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Blocos de cor própria: redefinem os tokens para tudo o que estiver dentro, então
-   texto, linha e foco já saem com o contraste certo.
-   Em @layer base de propósito: fora de camada, estas regras venceriam qualquer utilitário
-   posto no mesmo elemento (ex.: hover-fine:bg-accent-strong na faixa .on-accent). */
+/* Capítulos de cor própria: redefinem os tokens para tudo o que estiver dentro, então
+   texto, linha, foco e botão já saem com o contraste certo. Só variáveis: quem pinta o
+   fundo é .chapter-ground (chapters.css), que fica atrás da cena 3D. */
 @layer base {
-  /* O body entra nas mesmas regras quando o movimento pinta a página pelo capítulo em
-     vista (data-chapter-now, src/scripts/motion/chapters.ts). */
-  .on-ink,
-  html[data-chapter-now="ink"] body {
+  .tone-ink {
     --bg: #000000;
     --fg: #ffffff;
     --muted: #b8b8c0;
     --line: #3a3a40;
     --focus: #ffffff;
-    background-color: var(--bg);
+    --sel-bg: #ffffff;
+    --sel-fg: #000000;
     color: var(--fg);
   }
 
-  .on-accent,
-  html[data-chapter-now="accent"] body {
+  .tone-ruby {
     --bg: var(--ruby);
     --fg: #ffffff;
     --muted: #ffffff;
     --line: rgb(255 255 255 / 0.4);
     --focus: #ffffff;
-    background-color: var(--bg);
-    color: var(--fg);
-  }
-
-  .on-surface-2,
-  html[data-chapter-now="surface-2"] body {
-    --bg: var(--surface-2);
-    background-color: var(--bg);
-    color: var(--fg);
-  }
-
-  .on-ink,
-  .on-accent {
-    --sel-bg: #ffffff;
-    --sel-fg: #000000;
-  }
-
-  /* Com a página rubi, o que é rubi em outra seção ainda na tela sumiria: inverte. */
-  html[data-chapter-now="accent"] body {
+    /* Rubi sobre rubi sumiria: aqui o destaque é o branco. */
     --accent: #ffffff;
     --accent-strong: var(--surface-2);
     --on-accent: var(--ruby);
+    --sel-bg: #ffffff;
+    --sel-fg: #000000;
+    color: var(--fg);
   }
 
-  /* Com movimento as seções não têm cor própria: fundo e tokens vêm do body. A seleção
-     vem do <html>, onde o motor a escreve. */
-  html.motion-on [data-chapter] {
-    --bg: inherit;
-    --fg: inherit;
-    --muted: inherit;
-    --line: inherit;
-    --focus: inherit;
-    --accent: inherit;
-    --accent-strong: inherit;
-    --on-accent: inherit;
-    --sel-bg: inherit;
-    --sel-fg: inherit;
-    background-color: transparent;
-    color: inherit;
+  .tone-surface {
+    --bg: var(--surface-2);
+    color: var(--fg);
   }
 }
 
@@ -104,12 +85,9 @@
   --color-accent-strong: var(--accent-strong);
   --color-on-accent: var(--on-accent);
   --font-sans:
-    "Archivo Variable", "Archivo Fallback", ui-sans-serif, system-ui, sans-serif;
+    "Rubik Variable", "Rubik Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-code:
     "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  /* Letras do nome (só GustavoFranç, eixo de largura aberto); o resto cai na Archivo. */
-  --font-name:
-    "Archivo Nome", "Archivo Variable", "Archivo Fallback", sans-serif;
-  --radius-card: 0;
-  --radius-control: 0;
+  --radius-card: var(--round-card);
+  --radius-control: var(--round-control);
 }

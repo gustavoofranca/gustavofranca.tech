@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+  variant?: "solid" | "outline";
+}
+
+const { variant = "solid", class: className, ...rest } = Astro.props;
+---
+
+<a
+  {...rest}
+  class:list={[
+    "pressable inline-flex min-h-12 items-center gap-2 rounded-(--radius-control) border-2 px-5 text-base font-semibold",
+    variant === "solid"
+      ? "border-accent bg-accent text-on-accent hover-fine:border-accent-strong hover-fine:bg-accent-strong"
+      : "border-current text-fg hover-fine:border-fg hover-fine:bg-fg hover-fine:text-bg",
+    className,
+  ]}
+>
+  <slot />
+</a>

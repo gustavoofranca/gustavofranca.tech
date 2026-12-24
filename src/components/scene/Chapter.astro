@@ -1,0 +1,27 @@
+---
+import type { Ground } from "@/lib/scene";
+
+// Um capítulo: chão de cor própria atrás da cena 3D, conteúdo na frente (chapters.css).
+interface Props {
+  ground: Ground;
+  // Com ele o capítulo vira uma região nomeada; sem ele é só o bloco.
+  labelledby?: string;
+  id?: string | undefined;
+  class?: string;
+}
+
+const { ground, labelledby, id, class: className } = Astro.props;
+const Tag = labelledby ? "section" : "div";
+---
+
+<Tag
+  id={id}
+  aria-labelledby={labelledby}
+  data-chapter={ground}
+  class:list={["chapter", `tone-${ground}`]}
+>
+  <div class="chapter-ground" data-ground aria-hidden="true"></div>
+  <div class:list={["chapter-body page-x", className]}>
+    <slot />
+  </div>
+</Tag>

@@ -1,5 +1,5 @@
 ---
-import SectionTitle from "@/components/home/SectionTitle.astro";
+import Title from "@/components/Title.astro";
 import { getNow } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -28,8 +28,8 @@ const blocks = now
   : [];
 ---
 
-<header class="page-x pt-[clamp(3rem,7vw,6rem)] pb-[clamp(2rem,5vw,4rem)]">
-  <SectionTitle id="now-title" as="h1" label={dict.now.title} />
+<header class="page-x page-top pb-[clamp(2rem,5vw,4rem)]">
+  <Title id="now-title" as="h1" label={dict.now.title} />
   <p class="mt-6 text-base text-muted">
     {now ? (
       <Fragment>
@@ -44,7 +44,7 @@ const blocks = now
   <div class="section-y page-x grid gap-x-[clamp(2rem,6vw,6rem)] gap-y-[clamp(3rem,7vw,6rem)] md:grid-cols-3">
     {blocks.map((block) => (
       <section aria-labelledby={block.id}>
-        <h2 id={block.id} class="text-2xl font-extrabold tracking-[-0.02em]">
+        <h2 id={block.id} class="text-2xl font-bold tracking-[-0.02em]">
           {block.label}
         </h2>
         <ul role="list" class="mt-6 border-t border-line">
