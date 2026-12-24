@@ -12,9 +12,11 @@ interface Props {
   // Capa acima da dobra (primeiro da lista): carrega já e com prioridade. O padrão é
   // carregar ao rolar.
   priority?: boolean;
+  // Ocupa a fila inteira: capa mais baixa, para o título ficar à vista.
+  wide?: boolean;
 }
 
-const { project, locale, priority = false } = Astro.props;
+const { project, locale, priority = false, wide = false } = Astro.props;
 const { data } = project;
 
 // Poucas tecnologias na lista; a stack completa fica no estudo de caso.
@@ -41,11 +43,15 @@ const href = routePath("project", locale, projectSlug(project.id));
       src={data.cover}
       alt={data.coverAlt}
       formats={["avif", "webp"]}
-      widths={[400, 800, 1200]}
-      sizes="(min-width: 768px) 50vw, 100vw"
+      widths={wide ? [400, 800, 1200, 1440] : [400, 800, 1200]}
+      sizes={wide ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
       loading={priority ? "eager" : "lazy"}
       fetchpriority={priority ? "high" : "auto"}
-      class="aspect-16/10 w-full object-cover object-top transition-transform duration-(--duration-base) ease-(--ease-out-expo) motion-safe:group-has-[a:focus-visible]:scale-[1.03] motion-safe:group-hover-fine:scale-[1.03]"
+      class:list={[
+        "aspect-16/10",
+        wide && "md:aspect-16/7",
+        "w-full object-cover object-top transition-transform duration-(--duration-base) ease-(--ease-out-expo) motion-safe:group-has-[a:focus-visible]:scale-[1.03] motion-safe:group-hover-fine:scale-[1.03]",
+      ]}
     />
   </div>
   <div class="mt-4 flex flex-1 flex-col gap-3">

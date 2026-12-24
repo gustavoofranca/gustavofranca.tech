@@ -161,9 +161,10 @@ test.describe("paleta de comandos", () => {
     page,
   }) => {
     await openPage(page);
+    // O nome: no celular os outros links do cabeçalho moram na paleta.
     const link = page
-      .getByRole("navigation", { name: "Navegação principal" })
-      .getByRole("link", { name: "Sobre" });
+      .getByRole("banner")
+      .getByRole("link", { name: "Gustavo França" });
     await link.focus();
     await openPalette(page);
     await page.keyboard.press("Escape");

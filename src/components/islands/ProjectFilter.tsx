@@ -70,7 +70,7 @@ export function ProjectFilter({ items, kinds, stacks, labels }: Props) {
                 aria-pressed={pressed}
                 onClick={() => setKind(option.id)}
                 className={cn(
-                  "inline-flex min-h-10 pressable items-center border px-4 text-sm font-semibold",
+                  "inline-flex min-h-10 pressable items-center faceted border px-4 text-sm font-semibold",
                   pressed
                     ? "border-fg bg-fg text-bg"
                     : "border-line text-muted hover:border-fg hover:text-fg",
@@ -89,7 +89,7 @@ export function ProjectFilter({ items, kinds, stacks, labels }: Props) {
             id={selectId}
             value={stack}
             onChange={(event) => setStack(event.target.value)}
-            className="min-h-10 border border-line bg-bg px-3 text-sm text-fg"
+            className="min-h-10 faceted border border-line bg-bg px-3 text-sm text-fg"
           >
             <option value="">{labels.all}</option>
             {stacks.map((option) => (
