@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./chapters.css";
+@import "./buttons.css";
 
 /* Hover só com mouse ou trackpad. O `hover:` do Tailwind vale para qualquer
    `(hover: hover)`; no toque híbrido o estado gruda depois do toque.
@@ -45,11 +46,11 @@
    recursos OpenType de forma. Peso fora de 400–800 exige gerar de novo e mudar o
    font-weight abaixo. docs/adr/0003-orcamento-de-performance.md */
 @font-face {
-  font-family: "Rubik Variable";
+  font-family: "Geologica Variable";
   font-style: normal;
   font-display: swap;
   font-weight: 400 800;
-  src: url("../assets/fonts/rubik-latin-wght-400-800.woff2")
+  src: url("../assets/fonts/geologica-latin-wght-400-800.woff2")
     format("woff2-variations");
 }
 
@@ -63,17 +64,24 @@
     format("woff2-variations");
 }
 
-/* Fallback com as métricas da Rubik: enquanto ela baixa, o texto já ocupa o mesmo espaço,
+/* Fallback com as métricas da Geologica: enquanto ela baixa, o texto já ocupa o mesmo espaço,
    e a troca (font-display: swap) não empurra o layout (CLS). Medidas da fonte: UPM 1000,
-   ascender 935, descender -250; largura média de um texto de amostra em PT e EN contra a
+   ascender 975, descender -275; largura média de um texto de amostra em PT e EN contra a
    Arial. https://developer.chrome.com/blog/font-fallbacks */
 @font-face {
-  font-family: "Rubik Fallback";
+  font-family: "Geologica Fallback";
   src: local("Arial"), local("ArialMT"), local("Liberation Sans");
-  size-adjust: 104.34%;
-  ascent-override: 89.61%;
-  descent-override: 23.96%;
+  size-adjust: 106.91%;
+  ascent-override: 91.2%;
+  descent-override: 25.72%;
   line-gap-override: 0%;
+}
+
+/* Lapidado: canto cortado em ângulo onde o navegador conhece corner-shape; nos outros, um
+   canto redondo discreto. */
+@utility faceted {
+  border-radius: var(--facet, var(--round-control));
+  corner-shape: bevel;
 }
 
 @layer base {
@@ -157,7 +165,7 @@
    forma do que está embaixo. Só existe com mouse e sem movimento reduzido, porque o script
    é quem o cria. A seta do sistema some, menos onde se digita. */
 html.cursor-on,
-html.cursor-on :is(a, button, label, summary, [role="option"], .stage) {
+html.cursor-on :is(a, button, label, summary, [role="option"], .gem-stop) {
   cursor: none;
 }
 
@@ -205,7 +213,7 @@ html.cursor-on :is(a, button, label, summary, [role="option"], .stage) {
 }
 
 .cursor-dot[data-kind="link"],
-.cursor-dot[data-kind="stage"] {
+.cursor-dot[data-kind="gem"] {
   scale: 0.55;
 }
 
@@ -226,7 +234,7 @@ html.cursor-on :is(a, button, label, summary, [role="option"], .stage) {
   transition: opacity 0.2s;
 }
 
-.cursor-ring[data-kind="stage"] .cursor-label {
+.cursor-ring[data-kind="gem"] .cursor-label {
   opacity: 1;
 }
 
@@ -381,7 +389,7 @@ html:has(dialog[open]) :is(.cursor-ring, .cursor-dot) {
     }
 
     pre {
-      @apply my-6 overflow-x-auto rounded-(--radius-card) border border-line bg-bg p-4 text-sm;
+      @apply my-6 overflow-x-auto faceted border border-line bg-bg p-4 text-sm [--facet:var(--round-card)];
 
       code {
         @apply border-0 bg-transparent p-0;

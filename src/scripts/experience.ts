@@ -2,6 +2,7 @@ import Lenis from "lenis";
 import { startAnchors } from "./anchors";
 import { startCursor } from "./cursor";
 import { startHeader } from "./header";
+import { startShine } from "./shine";
 
 // Áreas com rolagem própria, onde o Lenis não toca na roda (além de quem leva o atributo
 // data-lenis-prevent, como a lista da paleta ⌘K). Por seletor porque o <pre> dos estudos
@@ -26,19 +27,21 @@ export function start(): () => void {
   undo.push(startAnchors(lenis));
   undo.push(startHeader());
   undo.push(startCursor());
+  undo.push(startShine());
 
-  if (document.querySelector("[data-scene]")) {
+  if (document.querySelector("[data-gem]")) {
     const root = document.documentElement;
-    const off = () => root.classList.remove("scene-on");
-    import("./scene/director")
-      .then(({ startScene }) => {
-        if (stopped) return;
-        const stop = startScene(off);
+    const off = () => root.classList.remove("gem-on");
+    import("./gem/director")
+      .then(({ startGem }) => (stopped ? null : startGem(off)))
+      .then((stop) => {
         if (!stop) return;
-        root.classList.add("scene-on");
+        // Desligada enquanto a placa compilava.
+        if (stopped) return stop();
+        root.classList.add("gem-on");
         undo.push(off, stop);
       })
-      // Sem WebGL ou sem o arquivo, ficam as imagens paradas.
+      // Sem WebGL ou sem o arquivo, fica a imagem parada.
       .catch(off);
   }
 

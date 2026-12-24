@@ -39,7 +39,7 @@ export class PaletteErrorBoundary extends Component<Props, State> {
           type="button"
           ref={focusOnMount}
           onClick={this.props.onRetry}
-          className="inline-flex min-h-10 items-center rounded-(--radius-control) border-2 border-fg px-3 text-sm font-semibold text-fg"
+          className="inline-flex min-h-10 items-center faceted border-2 border-fg px-3 text-sm font-semibold text-fg"
         >
           {this.props.retryLabel}
         </button>

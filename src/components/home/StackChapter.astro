@@ -1,7 +1,7 @@
 ---
 import ButtonLink from "@/components/ButtonLink.astro";
-import Chapter from "@/components/scene/Chapter.astro";
-import Stage from "@/components/scene/Stage.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
 import Title from "@/components/Title.astro";
 import { getStackAreas } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
@@ -16,29 +16,32 @@ const dict = t(locale);
 const areas = await getStackAreas(locale);
 ---
 
-<Chapter ground="ink" labelledby="stack-title" class="split">
-  <div class="stage-slot">
-    <Stage locale={locale} scene="camadas" />
+<Chapter ground="ruby" labelledby="stack-title" class="beside beside-long">
+  <div class="beside-gem">
+    <Gem locale={locale} on="ruby" pose={[-0.25, -0.35, -0.3]} />
   </div>
-  <div class="min-[900px]:pt-[calc(var(--header-h)+4rem)] min-[900px]:pb-28">
+  <div class="front">
     <Title id="stack-title" label={dict.stack.title} />
-    <ul role="list" class="mt-10 min-[900px]:mt-16">
+    <ul
+      role="list"
+      class="mt-12 flex flex-col gap-12 min-[900px]:mt-20 min-[900px]:gap-16"
+    >
       {areas.map((area) => (
-        <li class="step" data-scene-step>
-          <h3 class="text-[clamp(1.5rem,2.3vw,2.125rem)] leading-tight font-semibold tracking-[-0.02em]">
+        <li>
+          <h3 class="text-[clamp(1.625rem,2.6vw,2.5rem)] leading-tight font-semibold tracking-[-0.03em]">
             {area.label}
           </h3>
-          <p class="mt-3 max-w-[34rem] text-lg leading-normal text-muted">
+          <p class="mt-3 max-w-[36rem] text-lg leading-normal">
             {area.description}
           </p>
-          <p class="mt-3 max-w-[34rem] text-lg leading-normal">
+          <p class="mt-3 max-w-[36rem] text-lg leading-normal font-semibold">
             {area.items.map((item) => item.name).join(", ")}
           </p>
         </li>
       ))}
     </ul>
-    <div class="mt-8">
-      <ButtonLink href={`${routePath("about", locale)}#stack-title`}>
+    <div class="mt-14">
+      <ButtonLink href={`${routePath("about", locale)}#stack`}>
         {dict.home.fullStack}
       </ButtonLink>
     </div>

@@ -55,10 +55,7 @@ const pt = {
     present: "atual",
     contactText: "Tem uma vaga ou um projeto em mente? Me escreva.",
     moreAbout: "Mais sobre mim",
-    // Palavra em 3D do último capítulo: só letras que src/scripts/scene/sculptures/letras.ts
-    // sabe montar.
-    hello: "OI!",
-    // Dica do cursor sobre uma escultura.
+    // Dica do cursor sobre o rubi.
     drag: "Arraste",
   },
   sections: {

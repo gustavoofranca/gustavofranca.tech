@@ -3,10 +3,9 @@ import AboutChapter from "@/components/home/AboutChapter.astro";
 import ContactChapter from "@/components/home/ContactChapter.astro";
 import Hero from "@/components/home/Hero.astro";
 import PathChapter from "@/components/home/PathChapter.astro";
-import ProjectChapter from "@/components/home/ProjectChapter.astro";
+import ProjectsChapter from "@/components/home/ProjectsChapter.astro";
 import StackChapter from "@/components/home/StackChapter.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getProjects } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
 import { personJsonLd } from "@/lib/seo";
@@ -16,7 +15,6 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const projects = await getProjects(locale);
 ---
 
 <BaseLayout
@@ -29,14 +27,7 @@ const projects = await getProjects(locale);
 >
   <Hero locale={locale} />
   <AboutChapter locale={locale} />
-  {projects.map((project, index) => (
-    <ProjectChapter
-      project={project}
-      locale={locale}
-      id={index === 0 ? "projetos" : undefined}
-      last={index === projects.length - 1}
-    />
-  ))}
+  <ProjectsChapter locale={locale} />
   <StackChapter locale={locale} />
   <PathChapter locale={locale} />
   <ContactChapter locale={locale} />

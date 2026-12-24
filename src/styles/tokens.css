@@ -12,15 +12,15 @@
   --accent: var(--ruby);
   --accent-strong: #900c3e;
   --on-accent: #ffffff;
+  /* Facetas dos botões (buttons.css). O texto passa por cima de todas: cada tom tem pelo
+     menos 4,5:1 com --on-accent. */
+  --facet-0: var(--ruby);
+  --facet-1: #a50a40;
+  --facet-2: #ba0b48;
+  --facet-3: #de1559;
+  --facet-4: #7d0630;
+  --facet-gleam: rgb(255 255 255 / 0.3);
   --focus: var(--accent);
-
-  /* Peças da cena 3D (src/scripts/scene). O preto e o branco puros não mostrariam luz nem
-     sombra: as peças usam um tom vizinho. */
-  --piece-ruby: #d00c50;
-  --piece-deep: #7d0a35;
-  --piece-ink: #1b1a1e;
-  --piece-paper: #f4f2f0;
-  --piece-stone: #a9a7ad;
 
   /* Cursor próprio: anel branco com um contorno, para aparecer também no branco. */
   --cursor-edge: #ffffff;
@@ -29,10 +29,11 @@
   --sel-bg: var(--ruby);
   --sel-fg: #ffffff;
 
-  /* Cantos: os mesmos das peças. O capítulo inteiro também é uma peça. */
-  --round-control: 0.75rem;
-  --round-card: 1rem;
-  --round-chapter: clamp(1.75rem, 4vw, 3.5rem);
+  /* Cantos cortados em ângulo, como a lapidação do rubi (utilitário faceted, em global.css). */
+  --round-control: 0.625rem;
+  --round-card: 0.875rem;
+  /* Altura do corte no topo de cada capítulo. */
+  --cut: clamp(1.5rem, 5vw, 5rem);
 
   --duration-fast: 150ms;
   --duration-base: 250ms;
@@ -41,7 +42,7 @@
 
 /* Capítulos de cor própria: redefinem os tokens para tudo o que estiver dentro, então
    texto, linha, foco e botão já saem com o contraste certo. Só variáveis: quem pinta o
-   fundo é .chapter-ground (chapters.css), que fica atrás da cena 3D. */
+   fundo é .chapter-ground (chapters.css), que fica atrás do rubi. */
 @layer base {
   .tone-ink {
     --bg: #000000;
@@ -64,6 +65,12 @@
     --accent: #ffffff;
     --accent-strong: var(--surface-2);
     --on-accent: var(--ruby);
+    --facet-0: #ffffff;
+    --facet-1: #fbe9ef;
+    --facet-2: #fdf2f5;
+    --facet-3: #ffffff;
+    --facet-4: #fbe6ed;
+    --facet-gleam: rgb(208 12 80 / 0.2);
     --sel-bg: #ffffff;
     --sel-fg: #000000;
     color: var(--fg);
@@ -85,7 +92,8 @@
   --color-accent-strong: var(--accent-strong);
   --color-on-accent: var(--on-accent);
   --font-sans:
-    "Rubik Variable", "Rubik Fallback", ui-sans-serif, system-ui, sans-serif;
+    "Geologica Variable", "Geologica Fallback", ui-sans-serif, system-ui,
+    sans-serif;
   --font-code:
     "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius-card: var(--round-card);

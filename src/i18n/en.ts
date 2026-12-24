@@ -52,10 +52,7 @@ const en = {
     present: "present",
     contactText: "Have a role or a project in mind? Write to me.",
     moreAbout: "More about me",
-    // Palavra em 3D do último capítulo: só letras que src/scripts/scene/sculptures/letras.ts
-    // sabe montar.
-    hello: "HI!",
-    // Dica do cursor sobre uma escultura.
+    // Dica do cursor sobre o rubi.
     drag: "Drag me",
   },
   sections: {

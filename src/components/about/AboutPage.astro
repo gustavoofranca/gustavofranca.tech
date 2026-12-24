@@ -4,8 +4,8 @@ import Courses from "@/components/about/Courses.astro";
 import Languages from "@/components/about/Languages.astro";
 import Timeline from "@/components/about/Timeline.astro";
 import ButtonLink from "@/components/ButtonLink.astro";
-import Chapter from "@/components/scene/Chapter.astro";
-import Stage from "@/components/scene/Stage.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
 import StackSection from "@/components/stack/StackSection.astro";
 import Title from "@/components/Title.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -33,11 +33,11 @@ const showCv = hasCv(join(process.cwd(), "public"));
   path={routePath("about", locale)}
   jsonLd={[personJsonLd(locale)]}
 >
-  <Chapter ground="ruby" labelledby="about-title" class="split split-top">
-    <div class="stage-slot">
-      <Stage locale={locale} scene="robo" eager />
+  <Chapter ground="ink" labelledby="about-title" class="beside beside-screen">
+    <div class="beside-gem">
+      <Gem locale={locale} on="ink" pose={[-0.25, 0.42, 0.35]} eager />
     </div>
-    <div class="split-screen">
+    <div class="front">
       <Title id="about-title" as="h1" label={dict.about.title} />
       <div class="mt-8 flex max-w-[38rem] flex-col gap-5 text-[clamp(1.125rem,1.35vw,1.375rem)] leading-normal">
         {about.story.map((paragraph) => (
@@ -53,7 +53,7 @@ const showCv = hasCv(join(process.cwd(), "public"));
       )}
     </div>
   </Chapter>
-  <Chapter ground="paper" class="pb-(--round-chapter)">
+  <Chapter ground="paper" class="front pb-(--cut)">
     <Timeline locale={locale} />
     <div class="section-y grid gap-x-[clamp(2rem,6vw,6rem)] gap-y-[clamp(4rem,9vw,8rem)] sm:grid-cols-2">
       <Languages locale={locale} />

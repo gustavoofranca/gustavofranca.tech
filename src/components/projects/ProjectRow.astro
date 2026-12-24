@@ -33,7 +33,10 @@ const href = routePath("project", locale, projectSlug(project.id));
   data-stack={data.stack.join(" ")}
   class="project-card group relative flex h-full flex-col has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-(--focus)"
 >
-  <div data-cover-frame class="overflow-hidden rounded-(--radius-card) bg-line">
+  <div
+    data-cover-frame
+    class="overflow-hidden faceted [--facet:var(--round-card)] bg-line"
+  >
     <Picture
       src={data.cover}
       alt={data.coverAlt}

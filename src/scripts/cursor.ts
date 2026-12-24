@@ -1,7 +1,7 @@
 import {
   around,
   aroundLink,
-  aroundStage,
+  aroundGem,
   chase,
   cursorKind,
   settled,
@@ -13,6 +13,7 @@ import {
 // permite.
 
 const LINK = "a, button, summary, label, [role=button], [role=option]";
+const BEVEL = CSS.supports("corner-shape", "bevel");
 const clear = (color: string) =>
   /^(transparent|rgba\(.*, 0\)|.*\/ 0\))$/.test(color);
 
@@ -31,7 +32,10 @@ function outline(link: Element, at: { x: number; y: number }): Box | null {
   }
   const style = getComputedStyle(link);
   if (parseFloat(style.borderTopWidth) > 0 || !clear(style.backgroundColor)) {
-    return aroundLink(box, at, parseFloat(style.borderTopLeftRadius) || 0);
+    return aroundLink(box, at, {
+      radius: parseFloat(style.borderTopLeftRadius) || 0,
+      bevel: BEVEL && style.getPropertyValue("corner-shape").includes("bevel"),
+    });
   }
   const range = document.createRange();
   range.selectNodeContents(link);
@@ -70,11 +74,11 @@ export function startCursor(): () => void {
     const link = kind === "link" ? el!.closest(LINK) : null;
     const box = link && outline(link, at);
     if (link && !box) kind = "none";
-    goal = box ?? (kind === "stage" ? aroundStage(at) : around(at));
+    goal = box ?? (kind === "gem" ? aroundGem(at) : around(at));
     if (ring.dataset["kind"] !== kind) {
       ring.dataset["kind"] = kind;
       dot.dataset["kind"] = kind;
-      if (kind === "stage") {
+      if (kind === "gem") {
         label.textContent =
           el!.closest<HTMLElement>("[data-cursor-label]")?.dataset[
             "cursorLabel"
@@ -91,6 +95,7 @@ export function startCursor(): () => void {
     ring.style.width = `${now.width}px`;
     ring.style.height = `${now.height}px`;
     ring.style.borderRadius = `${now.radius}px`;
+    ring.style.setProperty("corner-shape", goal.bevel ? "bevel" : "round");
     ring.style.transform = `translate(${now.x - now.width / 2}px, ${now.y - now.height / 2}px) scale(${scale})`;
   }
 
@@ -158,6 +163,8 @@ export function startCursor(): () => void {
     );
   }
   addEventListener("scroll", recheck, quiet);
+  // O elemento sob o ponteiro terminou de se mexer: o anel encaixa de novo.
+  addEventListener("transitionend", recheck, quiet);
   document.documentElement.addEventListener(
     "pointerleave",
     () => {

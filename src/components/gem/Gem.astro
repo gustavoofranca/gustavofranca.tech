@@ -1,0 +1,64 @@
+---
+import { getImage } from "astro:assets";
+import dark from "@/assets/gem/escuro.webp";
+import light from "@/assets/gem/claro.webp";
+import ruby from "@/assets/gem/rubi.webp";
+import { t, type Locale } from "@/lib/i18n";
+
+// Uma parada do rubi. O motor (src/scripts/gem) lê a caixa e a pose e leva a pedra até ela;
+// a imagem parada vale até lá, com movimento reduzido e sem WebGL. É desenho: nada do que
+// se lê depende dele.
+interface Props {
+  locale: Locale;
+  on: "paper" | "ink" | "ruby";
+  // Inclinação em radianos: tombar, virar e rolar.
+  pose: readonly [number, number, number];
+  // A primeira da página entra já no carregamento.
+  eager?: boolean;
+  // Onde a imagem parada seria repetição, só a parada, sem imagem.
+  still?: boolean;
+  class?: string;
+}
+
+const {
+  locale,
+  on,
+  pose,
+  eager = false,
+  still = true,
+  class: className,
+} = Astro.props;
+
+const src = { paper: light, ink: dark, ruby }[on];
+const widths = [480, 800, 1200];
+const sizes = "(min-width: 900px) 60vw, 130vw";
+const [avif, webp] = await Promise.all(
+  (["avif", "webp"] as const).map((format) =>
+    getImage({ src, format, widths }),
+  ),
+);
+---
+
+<div
+  class:list={["gem-stop", className]}
+  data-gem={pose.join(" ")}
+  data-cursor-label={t(locale).home.drag}
+  aria-hidden="true"
+>
+  {still && (
+    <picture>
+      <source type="image/avif" srcset={avif!.srcSet.attribute} sizes={sizes} />
+      <img
+        class="gem-still"
+        src={webp!.src}
+        srcset={webp!.srcSet.attribute}
+        sizes={sizes}
+        width={src.width}
+        height={src.height}
+        alt=""
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    </picture>
+  )}
+</div>

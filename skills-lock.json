@@ -50,6 +50,15 @@
       "source": "pbakaus/impeccable",
       "sourceType": "github"
     },
+    "optimize-three": {
+      "commit": "58d87e7f330bd6be99c17ae641c2628914ceee8d",
+      "computedHash": "fa2ddc8fa800a70e74e7fbdeb4dae133f87c8fb95edf1de0122011532b5fd7a9",
+      "installMode": "copy",
+      "ref": "58d87e7f330bd6be99c17ae641c2628914ceee8d",
+      "skillPath": "skills/optimize-three/SKILL.md",
+      "source": "maxliebscher/optimize-three",
+      "sourceType": "github"
+    },
     "remove-animations": {
       "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "computedHash": "99fa68631dfe1a1d7356ff8a7614eec8b371dea4145d344a64a54da6e20f455a",

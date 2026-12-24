@@ -3,7 +3,8 @@
 // src/assets/fonts/ e o build não depende desta ferramenta.
 // Parte do arquivo latino variável do Fontsource e corta o que o site não usa:
 // - caracteres: Latim Básico, Latim-1 (acentos do PT) e Pontuação Geral, mais € ™ −;
-// - eixos: cada fonte declara os seus em FONTS (Rubik: wght 400–800; JetBrains Mono:
+// - eixos: cada fonte declara os seus em FONTS (Geologica: wght 400–800,
+//   com os cortes no máximo e fixos; JetBrains Mono:
 //   wght 400–600);
 // - recursos OpenType: só os de forma (ccmp, locl, calt, kern, mark, mkmk); frações e
 //   números tabulares/proporcionais (frac, numr, dnom, tnum, pnum) não são usados.
@@ -34,11 +35,13 @@ const SHAPING = ["ccmp", "locl", "calt", "kern", "mark", "mkmk"];
 const FONTS = [
   {
     // O site inteiro: texto e títulos, pesos de 400 a 800.
-    source: "@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2",
-    license: "@fontsource-variable/rubik/LICENSE",
-    name: "rubik",
-    file: "rubik-latin-wght-400-800.woff2",
-    axes: { wght: { min: 400, max: 800 } },
+    // SHRP é o eixo que corta as pontas das letras em ângulo, como as facetas do rubi.
+    source:
+      "@fontsource-variable/geologica/files/geologica-latin-full-normal.woff2",
+    license: "@fontsource-variable/geologica/LICENSE",
+    name: "geologica",
+    file: "geologica-latin-wght-400-800.woff2",
+    axes: { wght: { min: 400, max: 800 }, SHRP: 100, CRSV: 0, slnt: 0 },
   },
   {
     source:

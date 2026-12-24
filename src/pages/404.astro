@@ -1,7 +1,7 @@
 ---
 import ButtonLink from "@/components/ButtonLink.astro";
-import Chapter from "@/components/scene/Chapter.astro";
-import Stage from "@/components/scene/Stage.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
 import Title from "@/components/Title.astro";
 import Shell from "@/components/Shell.astro";
 import { LOCALES } from "@/i18n/locales";
@@ -37,19 +37,17 @@ const dict = t("pt");
           <Chapter
             ground="ruby"
             labelledby={`not-found-${locale}`}
-            class="split split-top"
+            class="beside beside-screen"
           >
-            <div class="stage-slot">
-              <Stage
+            <div class="beside-gem">
+              <Gem
                 locale={locale}
-                scene="letras"
-                word="404"
-                tone="paper"
-                paint="ink"
+                on="ruby"
+                pose={[-0.25, -0.35, -0.3]}
                 eager
               />
             </div>
-            <div class="split-screen">
+            <div class="front">
               <Title
                 id={`not-found-${locale}`}
                 as="h1"

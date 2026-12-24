@@ -44,7 +44,7 @@ const onlyWide = palette && "max-sm:[html[data-js]_&]:hidden";
     navegação mora na paleta, que o botão de menu abre; sem JS os links aparecem. Nome de
     view transition: na troca de página ela fica parada. */}
 <header class="site-header page-x pointer-events-none fixed inset-x-0 top-3 z-40 [view-transition-name:site-header] [@media(max-height:480px)]:absolute">
-  <div class="pointer-events-auto flex flex-wrap items-center justify-between gap-x-4 rounded-(--radius-card) border border-line bg-bg py-1.5 pr-2 pl-4 md:pl-5">
+  <div class="pointer-events-auto flex flex-wrap items-center justify-between gap-x-4 faceted [--facet:var(--round-card)] border border-line bg-bg py-1.5 pr-2 pl-4 md:pl-5">
     <a
       href={routePath("home", locale)}
       aria-label={dict.a11y.homeLink}
@@ -85,7 +85,7 @@ const onlyWide = palette && "max-sm:[html[data-js]_&]:hidden";
           data-open-palette
           aria-keyshortcuts="Meta+K Control+K"
           class:list={[
-            "inline-flex h-11 min-w-11 items-center justify-center rounded-(--radius-control) bg-fg px-3 text-sm font-medium text-bg transition-colors duration-(--duration-fast) hover-fine:bg-accent",
+            "inline-flex h-11 min-w-11 items-center justify-center faceted bg-fg px-3 text-sm font-medium text-bg transition-colors duration-(--duration-fast) hover-fine:bg-accent",
             needsJs,
           ]}
         >

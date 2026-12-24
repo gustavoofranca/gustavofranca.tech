@@ -1,7 +1,7 @@
 ---
 import ButtonLink from "@/components/ButtonLink.astro";
-import Chapter from "@/components/scene/Chapter.astro";
-import Stage from "@/components/scene/Stage.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
 import Title from "@/components/Title.astro";
 import { getAbout } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
@@ -17,13 +17,13 @@ const dict = t(locale);
 const story = (await getAbout()).story.slice(0, 2);
 ---
 
-<Chapter ground="ruby" labelledby="about-title" class="split">
-  <div class="stage-slot">
-    <Stage locale={locale} scene="robo" />
+<Chapter ground="ink" labelledby="about-title" class="beside beside-screen">
+  <div class="beside-gem">
+    <Gem locale={locale} on="ink" pose={[-0.25, 0.42, 0.35]} />
   </div>
-  <div class="split-screen">
+  <div class="front">
     <Title id="about-title" label={dict.about.title} />
-    <div class="mt-8 flex max-w-[34rem] flex-col gap-5 text-[clamp(1.25rem,1.7vw,1.625rem)] leading-snug">
+    <div class="mt-8 flex max-w-[34rem] flex-col gap-5 text-[clamp(1.25rem,1.75vw,1.75rem)] leading-snug">
       {story.map((paragraph) => (
         <p>{paragraph[locale]}</p>
       ))}

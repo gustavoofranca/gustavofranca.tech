@@ -1,0 +1,219 @@
+---
+import { Picture } from "astro:assets";
+import ButtonLink from "@/components/ButtonLink.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
+import StatusBadge from "@/components/projects/StatusBadge.astro";
+import { getProjects, getStackNames, projectSlug } from "@/lib/content";
+import { getFlags } from "@/lib/env";
+import { t, type Locale } from "@/lib/i18n";
+import { visibleMetrics } from "@/lib/metrics";
+import { routePath } from "@/lib/routes";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const names = await getStackNames(locale);
+const { hideDrafts } = getFlags();
+const projects = (await getProjects(locale)).map(({ id, data }) => {
+  const slug = projectSlug(id);
+  return {
+    ...data,
+    titleId: `projeto-${slug}`,
+    href: routePath("project", locale, slug),
+    live: data.links.app ?? data.links.demo,
+    metrics: visibleMetrics(data.metrics, hideDrafts),
+    tools: data.stack.map((item) => names.get(item) ?? item).join(", "),
+  };
+});
+const featured = projects.filter((project) => project.featured);
+const others = projects.filter((project) => !project.featured);
+// Uma pose por capa: a pedra chega sempre por um lado diferente.
+const POSES = [
+  [-0.4, 0.5, -0.3],
+  [0.35, -0.45, 0.4],
+  [-0.6, 0.2, 0.7],
+] as const;
+---
+
+<Chapter ground="paper" labelledby="projects-title" id="projetos" class="work">
+  <h2 id="projects-title" class="giant work-title">
+    <span data-lens>{dict.sections.allProjects}</span>
+  </h2>
+  {featured.map((project, index) => (
+    <article class="work-row" aria-labelledby={project.titleId}>
+      <div class="work-cover">
+        <a
+          href={project.href}
+          class="cover faceted"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+          <Picture
+            src={project.cover}
+            alt=""
+            formats={["avif", "webp"]}
+            widths={[400, 800, 1200, 1600]}
+            sizes="(min-width: 900px) 60vw, 95vw"
+            loading="lazy"
+            data-lens
+          />
+        </a>
+        <Gem
+          locale={locale}
+          on="paper"
+          pose={POSES[index % POSES.length]!}
+          still={false}
+          class="work-gem"
+        />
+      </div>
+      <div class="front">
+        <StatusBadge status={project.status} locale={locale} />
+        <h3
+          id={project.titleId}
+          class="mt-3 text-[clamp(2rem,3.6vw,3.5rem)] leading-[1] font-bold tracking-[-0.035em] text-balance"
+        >
+          {project.title}
+        </h3>
+        <p class="mt-5 max-w-[32rem] text-[clamp(1.125rem,1.3vw,1.3125rem)] leading-normal">
+          {project.summary}
+        </p>
+        {project.metrics.length > 0 && (
+          <ul role="list" class="mt-6 flex flex-col gap-2">
+            {project.metrics.map((metric) => (
+              <li class="text-base leading-snug">
+                <strong class="text-xl font-bold tracking-tight">
+                  {metric.value}
+                </strong>{" "}
+                {metric.label}
+                {metric.note && (
+                  <span class="text-muted"> ({metric.note})</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p translate="no" class="mt-6 max-w-[32rem] text-base text-muted">
+          {project.tools}
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <ButtonLink href={project.href}>
+            {dict.projects.viewCaseStudy}
+            <span class="sr-only">: {project.title}</span>
+          </ButtonLink>
+          {project.live && (
+            <ButtonLink href={project.live} variant="outline">
+              {project.links.app ? dict.projects.app : dict.projects.demo}
+              <span class="sr-only">: {project.title}</span>
+            </ButtonLink>
+          )}
+        </div>
+      </div>
+    </article>
+  ))}
+
+  <div class="front mt-[clamp(6rem,14vw,12rem)] grid gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-14 md:grid-cols-2">
+    {others.map((project) => (
+      <article aria-labelledby={project.titleId}>
+        <a
+          href={project.href}
+          class="cover faceted"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+          <Picture
+            src={project.cover}
+            alt=""
+            formats={["avif", "webp"]}
+            widths={[400, 800, 1200]}
+            sizes="(min-width: 768px) 46vw, 95vw"
+            loading="lazy"
+          />
+        </a>
+        <h3
+          id={project.titleId}
+          class="mt-6 text-[clamp(1.625rem,2.2vw,2.25rem)] leading-tight font-bold tracking-[-0.03em]"
+        >
+          <a
+            href={project.href}
+            class="underline-offset-[0.18em] hover-fine:underline hover-fine:decoration-accent hover-fine:decoration-2"
+          >
+            {project.title}
+          </a>
+        </h3>
+        <p class="mt-3 max-w-[34rem] text-lg leading-normal">
+          {project.summary}
+        </p>
+        <p translate="no" class="mt-3 text-base text-muted">
+          {project.tools}
+        </p>
+      </article>
+    ))}
+  </div>
+  <div class="front mt-14">
+    <ButtonLink href={routePath("projects", locale)} variant="outline">
+      {dict.home.allProjects}
+    </ButtonLink>
+  </div>
+</Chapter>
+
+<style is:global>
+  .work {
+    padding-top: calc(var(--cut) + clamp(5rem, 12vw, 11rem));
+    padding-bottom: calc(var(--cut) + clamp(5rem, 11vw, 10rem));
+  }
+
+  .work-title {
+    font-size: min(24vw, 60svh);
+  }
+
+  .work-row {
+    display: grid;
+    gap: 5.5rem 0;
+    margin-top: clamp(4rem, 12vw, 11rem);
+  }
+
+  .work-cover {
+    position: relative;
+  }
+
+  /* A pedra pousa na borda de baixo da capa. */
+  .work-gem {
+    position: absolute;
+    right: 5%;
+    bottom: -4.5rem;
+    height: min(38vw, 30svh);
+  }
+
+  @media (min-width: 900px) {
+    .work-row {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2.5rem, 5vw, 6rem);
+      align-items: center;
+    }
+
+    /* Uma capa de cada lado: a pedra atravessa a página em ziguezague, entre os textos. */
+    .work-row:nth-of-type(even) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .work-row:nth-of-type(even) > .work-cover {
+      order: 2;
+    }
+
+    .work-gem {
+      right: auto;
+      bottom: -14%;
+      left: 9%;
+      height: min(24vw, 44svh);
+    }
+
+    .work-row:nth-of-type(even) .work-gem {
+      right: 9%;
+      left: auto;
+    }
+  }
+</style>

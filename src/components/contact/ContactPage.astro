@@ -1,6 +1,6 @@
 ---
-import Chapter from "@/components/scene/Chapter.astro";
-import Stage from "@/components/scene/Stage.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
 import Title from "@/components/Title.astro";
 import DirectLinks from "@/components/contact/DirectLinks.astro";
 import StatusMessages from "@/components/contact/StatusMessages.astro";
@@ -34,18 +34,11 @@ const siteKey = getFlags().contactForm
   : undefined;
 ---
 
-<Chapter ground="ruby" labelledby="contact-title" class="split split-short">
-  <div class="stage-slot">
-    <Stage
-      locale={locale}
-      scene="letras"
-      word={dict.home.hello}
-      tone="paper"
-      paint="ink"
-      eager
-    />
+<Chapter ground="ruby" labelledby="contact-title" class="beside beside-short">
+  <div class="beside-gem">
+    <Gem locale={locale} on="ruby" pose={[-0.25, -0.35, -0.3]} eager />
   </div>
-  <div class="split-screen">
+  <div class="front">
     <Title id="contact-title" as="h1" label={dict.contact.title} />
     <p class="mt-5 max-w-[30rem] text-[clamp(1.25rem,1.7vw,1.625rem)] leading-snug">
       {siteKey ? dict.contact.intro : dict.contact.introNoForm}
@@ -55,7 +48,7 @@ const siteKey = getFlags().contactForm
 
 <Chapter
   ground="paper"
-  class="pt-[calc(var(--round-chapter)+1rem)] pb-[calc(var(--round-chapter)+5rem)]"
+  class="front pt-[calc(var(--cut)+3rem)] pb-[calc(var(--cut)+5rem)]"
 >
   <div
     class:list={[

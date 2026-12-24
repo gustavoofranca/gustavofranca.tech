@@ -4,8 +4,8 @@ import type { CollectionEntry } from "astro:content";
 import NextProject from "@/components/projects/NextProject.astro";
 import ProjectLinks from "@/components/projects/ProjectLinks.astro";
 import StatusBadge from "@/components/projects/StatusBadge.astro";
-import Chapter from "@/components/scene/Chapter.astro";
-import Stage from "@/components/scene/Stage.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
 import Title from "@/components/Title.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import {
@@ -16,7 +16,6 @@ import {
 } from "@/lib/content";
 import { formatMonth, t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
-import { hasSculpture, projectGround } from "@/lib/scene";
 import { projectJsonLd } from "@/lib/seo";
 
 interface Props {
@@ -72,17 +71,8 @@ const meta = [
   ]}
 >
   <article>
-    <Chapter
-      ground={projectGround(slug)}
-      labelledby="case-title"
-      class="split split-top"
-    >
-      {hasSculpture(slug) && (
-        <div class="stage-slot">
-          <Stage locale={locale} scene={slug} eager />
-        </div>
-      )}
-      <div class="split-screen">
+    <Chapter ground="ink" labelledby="case-title" class="case-top">
+      <div class="front">
         <Title id="case-title" as="h1" label={data.title} />
         <p class="mt-6 max-w-[36rem] text-[clamp(1.1875rem,1.45vw,1.4375rem)] leading-normal">
           {data.summary}
@@ -109,33 +99,41 @@ const meta = [
           <p class="mt-3 text-base text-muted">{data.roleNote}</p>
         )}
       </div>
+      {/* Destino da transição do cartão (ADR 0005). A moldura reserva 16:10 (CLS). */}
+      <div class="case-cover">
+        {!data.coverIsArt && (
+          <div
+            data-testid="case-cover"
+            class="cover faceted [view-transition-name:project-cover]"
+          >
+            <Picture
+              src={data.cover}
+              alt={data.coverAlt}
+              formats={["avif", "webp"]}
+              widths={[400, 800, 1200, 1600]}
+              sizes="(min-width: 900px) 58vw, 95vw"
+              loading="eager"
+              data-lens
+            />
+          </div>
+        )}
+        <Gem
+          locale={locale}
+          on="ink"
+          pose={[-0.4, 0.5, -0.3]}
+          still={false}
+          class="case-gem"
+        />
+      </div>
     </Chapter>
 
     <Chapter
       ground="paper"
-      class="pt-[calc(var(--round-chapter)+1.5rem)] pb-[calc(var(--round-chapter)+4rem)]"
+      class="front pt-[calc(var(--cut)+2rem)] pb-[calc(var(--cut)+5rem)]"
     >
-      {/* Destino da transição do cartão (ADR 0005). A moldura reserva 16:10 (CLS). */}
-      {!data.coverIsArt && (
-        <div
-          data-testid="case-cover"
-          class="mx-auto aspect-16/10 max-h-[min(82svh,860px)] max-w-full overflow-hidden rounded-(--radius-card) bg-line [view-transition-name:project-cover]"
-        >
-          <Picture
-            src={data.cover}
-            alt={data.coverAlt}
-            formats={["avif", "webp"]}
-            widths={[400, 800, 1200, 1600]}
-            sizes="(min-width: 1400px) 1376px, 95vw"
-            loading="lazy"
-            class="h-full w-full object-cover object-top"
-          />
-        </div>
-      )}
-
       <p
         translate="no"
-        class="mt-8 max-w-[70ch] text-lg text-muted"
+        class="max-w-[70ch] text-lg text-muted"
         data-testid="case-stack"
       >
         <span class="sr-only">{dict.projects.stackList}: </span>
