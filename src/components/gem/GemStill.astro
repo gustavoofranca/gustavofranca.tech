@@ -10,7 +10,9 @@ interface Props {
 
 const { src, eager = false } = Astro.props;
 const widths = [480, 800, 1200];
-const sizes = "(min-width: 900px) 60vw, 130vw";
+// No celular ela passa um pouco da largura da tela, mas são só luz e sombra que passam: a
+// de 800 basta, e a menos no caminho do LCP.
+const sizes = "(min-width: 900px) 60vw, 100vw";
 const [avif, webp] = await Promise.all(
   (["avif", "webp"] as const).map((format) =>
     getImage({ src, format, widths }),

@@ -59,6 +59,8 @@ const FONTS = [
     name: "jetbrains-mono",
     file: "jetbrains-mono-latin-wght-400-600.woff2",
     axes: { wght: { min: 400, max: 600 } },
+    // Sem calt: as ligaduras de código (=> vira seta) pesavam metade do arquivo.
+    features: ["ccmp", "locl", "mark", "mkmk"],
   },
 ];
 
@@ -72,7 +74,7 @@ for (const font of FONTS) {
   const source = readFileSync(sourcePath);
   const subset = await subsetFont(source, TEXT, {
     targetFormat: font.format ?? "woff2",
-    keepFeatures: SHAPING,
+    keepFeatures: font.features ?? SHAPING,
     variationAxes: font.axes,
   });
   const file = font.file;
