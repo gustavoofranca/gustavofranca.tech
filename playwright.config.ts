@@ -28,6 +28,7 @@ export default defineConfig({
       CONTACT_TO: "contato@gustavofranca.tech",
       TURNSTILE_SECRET: "1x0000000000000000000000000000000AA",
       PUBLIC_TURNSTILE_SITEKEY: "1x00000000000000000000AA",
+      PUBLIC_WHATSAPP: "5500000000000",
     },
   },
   projects: [

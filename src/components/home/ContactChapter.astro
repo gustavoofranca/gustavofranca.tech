@@ -1,6 +1,7 @@
 ---
 import ButtonLink from "@/components/ButtonLink.astro";
 import Chapter from "@/components/Chapter.astro";
+import WhatsAppButton from "@/components/contact/WhatsAppButton.astro";
 import Gem from "@/components/gem/Gem.astro";
 import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
@@ -39,6 +40,7 @@ const words = dict.contact.title.split(" ");
         <ButtonLink href={routePath("contact", locale)}>
           {dict.hero.talkToMe}
         </ButtonLink>
+        <WhatsAppButton locale={locale} class="gem-button" data-cut="crystal" />
         <ButtonLink
           href={GITHUB_URL}
           rel="noopener noreferrer"

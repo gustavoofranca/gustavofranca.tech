@@ -1,6 +1,6 @@
 ---
 import type { Locale } from "@/i18n/locales";
-import { encodePhone } from "@/lib/contact/whatsapp";
+import WhatsAppButton from "@/components/contact/WhatsAppButton.astro";
 import { getPublicEnv } from "@/lib/env";
 import { t } from "@/lib/i18n";
 import { CONTACT_EMAIL, GITHUB_URL } from "@/lib/site";
@@ -51,13 +51,7 @@ const linkClass =
     </li>
     {whatsapp && (
       <li>
-        <button
-          type="button"
-          data-whatsapp={encodePhone(whatsapp)}
-          class:list={[buttonClass, needsJs]}
-        >
-          {dict.contact.whatsapp}
-        </button>
+        <WhatsAppButton locale={locale} class={buttonClass} />
       </li>
     )}
   </ul>
@@ -71,8 +65,6 @@ const linkClass =
 </aside>
 
 <script>
-  import { decodePhone, whatsappUrl } from "@/lib/contact/whatsapp";
-
   const feedback = document.querySelector<HTMLElement>("[data-copy-feedback]");
 
   document
@@ -84,14 +76,5 @@ const linkClass =
         () => (feedback.textContent = feedback.dataset["copied"] ?? ""),
         () => (feedback.textContent = feedback.dataset["failed"] ?? ""),
       );
-    });
-
-  // O número só vira link no clique; no HTML ele está codificado (seguranca.md).
-  document
-    .querySelector<HTMLButtonElement>("[data-whatsapp]")
-    ?.addEventListener("click", (event) => {
-      const encoded = (event.currentTarget as HTMLElement).dataset["whatsapp"];
-      const digits = encoded ? decodePhone(encoded) : null;
-      if (digits) window.open(whatsappUrl(digits), "_blank", "noopener");
     });
 </script>
