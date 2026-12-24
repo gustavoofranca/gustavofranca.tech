@@ -345,7 +345,7 @@ html:has(dialog[open]) :is(.cursor-ring, .cursor-dot) {
 /* Corpo dos estudos de caso (MDX). Só tokens: nada de cor literal aqui. */
 @layer components {
   .prose {
-    @apply text-base leading-7 text-fg;
+    @apply text-lg leading-[1.65] text-fg;
 
     /* Texto corrido fica em ~70 caracteres; imagens e diagramas usam a largura toda. */
     > :where(p, ul, ol, h2, h3, blockquote, pre) {
@@ -357,7 +357,7 @@ html:has(dialog[open]) :is(.cursor-ring, .cursor-dot) {
     }
 
     h3 {
-      @apply mt-8 mb-2 text-lg font-semibold;
+      @apply mt-8 mb-2 text-xl leading-snug font-semibold;
     }
 
     p {
@@ -423,6 +423,62 @@ html:has(dialog[open]) :is(.cursor-ring, .cursor-dot) {
 
       img {
         @apply w-[960px] max-w-none bg-bg;
+      }
+    }
+
+    /* Em tela larga o título fica na margem e o texto ao lado: dá para achar a parte que
+       interessa só descendo a coluna da esquerda. */
+    @media (min-width: 68.75rem) {
+      &:has(> h2) {
+        --gap: 5rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        column-gap: clamp(2rem, 4vw, 5rem);
+
+        > * {
+          grid-column: 2;
+          margin-block: 0 1.25rem;
+        }
+
+        > h3 {
+          margin-block: 1.5rem 0.5rem;
+        }
+
+        /* Duas linhas da grade: título alto não empurra o segundo parágrafo. */
+        > h2 {
+          grid-column: 1;
+          grid-row: span 2;
+          margin-block: var(--gap) 0;
+        }
+
+        > h2 + * {
+          margin-top: calc(var(--gap) + 0.375rem);
+        }
+
+        > h2:first-child {
+          margin-top: 0;
+        }
+
+        > h2:first-child + * {
+          margin-top: 0.375rem;
+        }
+
+        > p:has(> img, > .diagram-scroll) {
+          margin-block: 1.75rem;
+        }
+
+        > p:has(> .diagram-scroll, > img:not([src*="mobile"])) {
+          grid-column: 1 / -1;
+        }
+
+        /* Diagrama logo depois do título: vai para a linha de baixo, inteiro. */
+        > h2:has(+ p > .diagram-scroll) {
+          grid-row: auto;
+        }
+
+        > h2 + p:has(> .diagram-scroll) {
+          margin-top: 1.75rem;
+        }
       }
     }
   }
