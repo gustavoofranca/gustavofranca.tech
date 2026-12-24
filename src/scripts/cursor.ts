@@ -134,7 +134,9 @@ export function startCursor(): () => void {
       if (event.pointerType === "touch") return;
       at.x = event.clientX;
       at.y = event.clientY;
-      dot.style.transform = `translate(${at.x}px, ${at.y}px)`;
+      // `translate` e não `transform`: a propriedade `scale` (global.css) se aplica por fora
+      // do `transform` e encolheria também a posição, levando o ponto para longe.
+      dot.style.translate = `${at.x}px ${at.y}px`;
       const entering = !shown;
       shown = true;
       aim(event.target instanceof Element ? event.target : null);
