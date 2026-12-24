@@ -60,7 +60,7 @@ const siteKey = getFlags().contactForm
       <div class="max-w-3xl">
         <StatusMessages locale={locale} />
         <ContactForm
-          client:visible
+          client:afterload
           locale={locale}
           siteKey={siteKey}
           action="/api/contato"

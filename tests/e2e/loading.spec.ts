@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // O load pode vir antes da primeira pintura. O React e a experiência só podem disputar a rede
 // e o processador depois que a página já apareceu (ADR 0003).
-for (const path of ["/", "/projetos/lumina"]) {
+for (const path of ["/", "/projetos/lumina", "/projetos", "/contato"]) {
   test(`${path}: o JavaScript pesado só baixa depois da primeira pintura`, async ({
     page,
   }) => {

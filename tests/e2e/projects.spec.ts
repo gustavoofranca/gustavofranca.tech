@@ -10,7 +10,7 @@ const CASE_PATHS = [
   "/en/projects/prime-edu",
 ] as const;
 
-// A ilha só responde depois de hidratar (client:visible): o atributo ssr some.
+// A ilha só responde depois de hidratar (client:afterload): o atributo ssr some.
 async function waitForFilter(page: Page) {
   await page.getByTestId("project-card").first().scrollIntoViewIfNeeded();
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);

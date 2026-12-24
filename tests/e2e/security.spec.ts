@@ -151,7 +151,7 @@ test.describe("content security policy", () => {
     for (const path of paths) {
       const violations = await watchViolations(page);
       await page.goto(path);
-      // Todas as ilhas hidratadas (client:idle e client:visible inclusive).
+      // Todas as ilhas hidratadas (client:afterload inclusive).
       await page.mouse.wheel(0, 2000);
       await expect(page.locator("astro-island[ssr]"), path).toHaveCount(0);
       if (CONTACT_PATHS.includes(path)) {

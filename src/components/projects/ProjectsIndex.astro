@@ -49,7 +49,7 @@ const lead = projects.length % 2 === 1;
     {/* Sem JS o filtro não funciona: some junto com os outros controles de JS. */}
     <div class="[html:not([data-js])_&]:hidden">
       <ProjectFilter
-        client:visible
+        client:afterload
         items={items}
         kinds={kinds}
         stacks={stacks}
