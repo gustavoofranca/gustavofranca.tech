@@ -36,3 +36,4 @@ Princípios gerais. As regras específicas de cada área estão nos outros arqui
 - Rode os comandos (`check`, `lint`, `test`, `build`) e leia a saída; não presuma.
 - Mudança visual: veja no navegador, no build de produção.
 - Diga exatamente o que foi verificado e o que não foi.
+- Antes de afirmar um resultado, um número ou o motivo dele, leia o código de saída e a linha que prova, sem `grep` nem `head` no caminho. Se só viu o resumo, diga que não conferiu.
