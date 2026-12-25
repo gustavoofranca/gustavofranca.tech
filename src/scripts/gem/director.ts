@@ -95,6 +95,7 @@ export async function startGem(
     null;
   // O boneco da história: chega depois, quando ela está perto.
   let cast: Cast | null = null;
+  let invited = false;
 
   function wake() {
     lastInput = performance.now();
@@ -109,7 +110,11 @@ export async function startGem(
   gem.rough.then(wake, () => undefined);
 
   // Traz o boneco quando a história está a algumas telas. Sem ele, ela segue com a caixa.
-  function invite(section: Element) {
+  // De celular deitado a história é uma lista: o convite espera a tela virar.
+  function invite() {
+    const section = act()?.section;
+    if (!section || invited) return;
+    invited = true;
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
@@ -141,6 +146,7 @@ export async function startGem(
     page.measure(size.width, size.height, small ? 1 : 0.75);
     gem!.words(page.outlines);
     stale = true;
+    invite();
     wake();
   }
 
@@ -461,7 +467,5 @@ export async function startGem(
   // O primeiro quadro sai antes de a imagem parada sumir: a troca não pisca.
   cancelAnimationFrame(frame);
   tick(performance.now());
-  const story = act()?.section;
-  if (story) invite(story);
   return stop;
 }
