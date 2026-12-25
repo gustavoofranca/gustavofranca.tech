@@ -1,0 +1,28 @@
+# Só o Caddy alcança este serviço, pela rede do Lumina: a porta não é publicada no host,
+# e por isso o X-Forwarded-For é confiável (src/lib/contact/request.ts).
+name: portfolio
+
+services:
+  # Nome único na rede do Caddy: o Lumina já usa "api".
+  portfolio-form:
+    image: portfolio-form:${SHA:?defina SHA}
+    build: .
+    env_file:
+      - /opt/portfolio/config.env
+      - /opt/portfolio/segredos/SMTP_PASS.env
+      - /opt/portfolio/segredos/TURNSTILE_SECRET.env
+    networks: [caddy]
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+networks:
+  caddy:
+    external: true
+    name: lumina_default

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Publica o site estático no VPS (deploy/README.md).
-#   DEPLOY_HOST=usuario@host DEPLOY_KEY=~/.ssh/chave bash scripts/deploy-static.sh
+# Publica o site no VPS (deploy/README.md).
+#   DEPLOY_HOST=usuario@host DEPLOY_KEY=~/.ssh/chave bash scripts/deploy.sh
+# Com PUBLIC_CONTACT_FORM=true (e PUBLIC_TURNSTILE_SITEKEY) sobe também o servidor do
+# formulário. Sem isso, o site vai sem formulário.
 set -euo pipefail
 
 : "${DEPLOY_HOST:?defina DEPLOY_HOST (usuario@host)}"
@@ -16,7 +18,8 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 fi
 sha=$(git rev-parse --short HEAD)
 
-export PUBLIC_CONTACT_FORM=false PUBLIC_HIDE_DRAFTS=true CONTENT_STRICT=true
+export PUBLIC_CONTACT_FORM="${PUBLIC_CONTACT_FORM:-false}"
+export PUBLIC_HIDE_DRAFTS=true CONTENT_STRICT=true
 rm -rf dist
 npm run build
 test -f dist/client/index.html || { echo "dist/client não foi gerado." >&2; exit 1; }
@@ -25,6 +28,29 @@ npm run audit:dist
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 tar -C dist/client -czf "$tmp/site.tar.gz" .
+
+# O servidor sobe antes das páginas: formulário no ar sem ninguém para receber perderia a
+# mensagem. --wait falha se o contêiner não ficar saudável, e aí as páginas não mudam.
+if [ "$PUBLIC_CONTACT_FORM" = true ]; then
+  tar -czf "$tmp/form.tar.gz" package.json package-lock.json dist \
+    -C deploy/form Dockerfile compose.yml
+  scp -i "$DEPLOY_KEY" "$tmp/form.tar.gz" "$DEPLOY_HOST:/tmp/portfolio-form-$sha.tar.gz"
+  ssh -i "$DEPLOY_KEY" "$DEPLOY_HOST" bash -s -- "$sha" <<'REMOTE'
+set -euo pipefail
+export SHA=$1
+archive=/tmp/portfolio-form-$SHA.tar.gz
+mkdir -p /opt/portfolio
+cd /opt/portfolio
+rm -rf app.novo
+mkdir app.novo
+tar -xzf "$archive" -C app.novo
+rm -f "$archive"
+rm -rf app
+mv app.novo app
+cd app
+docker compose up -d --build --wait
+REMOTE
+fi
 
 scp -i "$DEPLOY_KEY" "$tmp/site.tar.gz" "$DEPLOY_HOST:/tmp/gustavofranca-$sha.tar.gz"
 
