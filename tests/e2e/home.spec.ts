@@ -27,15 +27,10 @@ for (const { path, locale } of HOMES) {
         name: pt ? "Ver projetos" : "View projects",
       }),
     ).toHaveAttribute("href", "#projetos");
-    // Sem o PDF do CV em public/, o segundo botão leva ao contato.
+    // Com o PDF do CV em public/, o segundo botão baixa o currículo.
     await expect(
-      hero(page).getByRole("link", {
-        name: pt ? "Falar comigo" : "Get in touch",
-      }),
-    ).toHaveAttribute("href", pt ? "/contato" : "/en/contact");
-    await expect(
-      page.getByRole("link", { name: /baixar cv|download cv/i }),
-    ).toHaveCount(0);
+      hero(page).getByRole("link", { name: pt ? "Baixar CV" : "Download CV" }),
+    ).toHaveAttribute("href", "/cv-gustavo-franca.pdf");
   });
 
   test(`home ${path}: capítulos na ordem, cada um no seu chão`, async ({
