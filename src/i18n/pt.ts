@@ -5,20 +5,22 @@ const pt = {
   meta: {
     siteName: "Gustavo França",
     jobTitle: "Desenvolvedor full-stack",
+    // Depois do nome, no título da home: é o que aparece no resultado da busca.
+    homeTitle: "Desenvolvedor full-stack em Guarapuava, PR",
     homeDescription:
-      "Portfólio de Gustavo França, desenvolvedor full-stack: projetos, estudos de caso e contato.",
+      "Desenvolvedor full-stack em Guarapuava, Paraná. Sites, sistemas web e IA aplicada, com projetos no ar e estudos de caso.",
     projectsDescription:
       "Projetos de Gustavo França com estudo de caso: contexto, arquitetura, desafios e resultado.",
     aboutDescription:
-      "Quem é Gustavo França: formação, trajetória, idiomas e a stack que usa, com os projetos que provam cada tecnologia.",
+      "Quem é Gustavo França, desenvolvedor full-stack em Guarapuava, PR: formação, trajetória, idiomas e a stack que usa nos projetos.",
     nowDescription:
       "O que Gustavo França está estudando, construindo e lendo neste momento.",
     contactDescriptionNoForm:
-      "Fale com Gustavo França, desenvolvedor full-stack: e-mail e GitHub.",
+      "Fale com Gustavo França, desenvolvedor full-stack em Guarapuava, PR: e-mail e GitHub.",
     privacyDescriptionNoForm:
       "Como o site de Gustavo França trata os seus dados: não há formulário, e o site não grava cookies.",
     contactDescription:
-      "Fale com Gustavo França, desenvolvedor full-stack: formulário de contato, e-mail e GitHub.",
+      "Fale com Gustavo França, desenvolvedor full-stack em Guarapuava, PR: formulário de contato, e-mail e GitHub.",
     privacyDescription:
       "Como o site de Gustavo França trata os seus dados: o formulário envia e não guarda nada, e o site não grava cookies.",
     // Texto alternativo da imagem Open Graph. {title} é o título completo da página.
@@ -41,7 +43,8 @@ const pt = {
     en: "English",
   },
   hero: {
-    available: "disponível para oportunidades",
+    // Cabe em uma linha no celular: com duas, a frase de cima sobe para o rubi.
+    available: "Guarapuava, PR. Aberto a oportunidades.",
     // "full-stack" não quebra no hífen: o Hero o embrulha em nowrap.
     role: "Desenvolvedor full-stack: web, APIs, mobile e IA.",
     seeProjects: "Ver projetos",
@@ -291,6 +294,7 @@ const pt = {
   },
   footer: {
     now: "Agora",
+    place: "Guarapuava, PR.",
     rights: "Todos os direitos reservados.",
     privacy: "Privacidade",
     builtWith: "Feito com Astro e React.",

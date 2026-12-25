@@ -43,7 +43,8 @@ Nenhuma tarefa está pronta sem rodar e ver passar: `npm run check`, `npm run li
 ## SEO e compartilhamento
 - `<title>` e `description` próprios por página e idioma; URL canônica; `hreflang` PT/EN/x-default.
 - `sitemap.xml` (`@astrojs/sitemap`) e `robots.txt`.
-- JSON-LD `Person` na home/sobre e `CreativeWork` nos estudos de caso.
+- JSON-LD `Person` na home, `ProfilePage` no Sobre e `CreativeWork` nos estudos de caso.
+- Busca local: a cidade fica no título da home, nas descrições (uma vez em cada), na abertura e no rodapé. Sem lista de cidades nem página por cidade: o Google trata como [spam](https://developers.google.com/search/docs/essentials/spam-policies).
 - Imagem Open Graph gerada por página; conferir a prévia do link antes de publicar.
 
 ## Revisão

@@ -41,7 +41,7 @@ const role = dict.hero.role.split(/(full-stack)/i);
         index % 2 === 1 ? <span class="whitespace-nowrap">{part}</span> : part,
       )}
     </p>
-    <div class="mt-6 flex flex-wrap gap-3">
+    <div class="mt-6 flex flex-wrap gap-2 sm:gap-3">
       <ButtonLink href="#projetos">{dict.hero.seeProjects}</ButtonLink>
       {showCv ? (
         <ButtonLink href={CV_HREF} download variant="outline">
@@ -53,9 +53,7 @@ const role = dict.hero.role.split(/(full-stack)/i);
         </ButtonLink>
       )}
     </div>
-    <p class="mt-5 text-base text-muted first-letter:uppercase">
-      {dict.hero.available}
-    </p>
+    <p class="mt-5 text-base text-muted">{dict.hero.available}</p>
   </div>
 </Chapter>
 
@@ -83,7 +81,8 @@ const role = dict.hero.role.split(/(full-stack)/i);
     position: absolute;
     top: calc(var(--header-space) + 21svh);
     left: 50%;
-    height: min(42svh, 98vw);
+    /* Acaba antes da frase, que é preta e some em cima do vermelho. */
+    height: min(37svh, 86vw);
     translate: -50% 0;
   }
 

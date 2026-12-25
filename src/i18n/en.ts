@@ -4,20 +4,21 @@ const en = {
   meta: {
     siteName: "Gustavo França",
     jobTitle: "Full-stack Developer",
+    homeTitle: "Full-stack Developer in Guarapuava, Brazil",
     homeDescription:
-      "Portfolio of Gustavo França, full-stack developer: projects, case studies and contact.",
+      "Full-stack developer in Guarapuava, Paraná, Brazil. Websites, web systems and applied AI, with live projects and case studies.",
     projectsDescription:
       "Projects by Gustavo França with case studies: context, architecture, challenges and results.",
     aboutDescription:
-      "Who Gustavo França is: education, background, languages and the stack he uses, with the projects that back up each technology.",
+      "Gustavo França, full-stack developer in Guarapuava, Brazil: education, background, languages and the stack behind the projects.",
     nowDescription:
       "What Gustavo França is studying, building and reading right now.",
     contactDescriptionNoForm:
-      "Get in touch with Gustavo França, full-stack developer: email and GitHub.",
+      "Get in touch with Gustavo França, full-stack developer in Guarapuava, Brazil: email and GitHub.",
     privacyDescriptionNoForm:
       "How Gustavo França's site handles your data: there is no form, and this site sets no cookies.",
     contactDescription:
-      "Get in touch with Gustavo França, full-stack developer: contact form, email and GitHub.",
+      "Get in touch with Gustavo França, full-stack developer in Guarapuava, Brazil: contact form, email and GitHub.",
     privacyDescription:
       "How Gustavo França's site handles your data: the form sends and stores nothing, and this site sets no cookies.",
     ogImageAlt: "Share card: {title}",
@@ -39,7 +40,7 @@ const en = {
     en: "English",
   },
   hero: {
-    available: "open to opportunities",
+    available: "Guarapuava, Brazil. Open to opportunities.",
     role: "Full-stack developer: web, APIs, mobile and AI.",
     seeProjects: "View projects",
     downloadCv: "Download CV",
@@ -275,6 +276,7 @@ const en = {
   },
   footer: {
     now: "Now",
+    place: "Guarapuava, Brazil.",
     rights: "All rights reserved.",
     privacy: "Privacy",
     builtWith: "Built with Astro and React.",

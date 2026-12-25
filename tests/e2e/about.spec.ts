@@ -92,12 +92,17 @@ test("sem o PDF do CV, não há botão de baixar", async ({ page }) => {
   }
 });
 
-test("JSON-LD Person e hreflang entre /sobre e /en/about", async ({ page }) => {
+test("JSON-LD ProfilePage e hreflang entre /sobre e /en/about", async ({
+  page,
+}) => {
   await page.goto("/sobre");
   const ld = await page
     .locator('script[type="application/ld+json"]')
     .textContent();
-  expect(JSON.parse(ld ?? "{}")).toMatchObject({ "@type": "Person" });
+  expect(JSON.parse(ld ?? "{}")).toMatchObject({
+    "@type": "ProfilePage",
+    mainEntity: { "@type": "Person" },
+  });
   await expect(
     page.locator('link[rel="alternate"][hreflang="en"]'),
   ).toHaveAttribute("href", "https://gustavofranca.tech/en/about");

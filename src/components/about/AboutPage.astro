@@ -13,7 +13,7 @@ import { getAbout } from "@/lib/content";
 import { CV_HREF, hasCv } from "@/lib/cv";
 import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
-import { personJsonLd } from "@/lib/seo";
+import { profileJsonLd } from "@/lib/seo";
 
 interface Props {
   locale: Locale;
@@ -31,7 +31,7 @@ const showCv = hasCv(join(process.cwd(), "public"));
   title={dict.about.title}
   description={dict.meta.aboutDescription}
   path={routePath("about", locale)}
-  jsonLd={[personJsonLd(locale)]}
+  jsonLd={[profileJsonLd(locale)]}
 >
   <Chapter ground="ink" labelledby="about-title" class="beside beside-screen">
     <div class="beside-gem">

@@ -134,6 +134,18 @@ test.describe("cabeçalho e acessibilidade básica", () => {
     expect(JSON.parse(ld ?? "{}")).toMatchObject({ "@type": "Person" });
   });
 
+  // A cidade vale na busca se estiver no texto que a pessoa lê, não só nos metadados.
+  for (const [path, place] of [
+    ["/", "Guarapuava, PR"],
+    ["/en/", "Guarapuava, Brazil"],
+  ] as const) {
+    test(`${path} diz a cidade na abertura e no rodapé`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator(".hero")).toContainText(place);
+      await expect(page.locator("body > footer")).toContainText(place);
+    });
+  }
+
   test("o botão ⌘K dispara gf:open-palette", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => {
