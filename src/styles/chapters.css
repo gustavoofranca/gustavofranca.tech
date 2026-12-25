@@ -126,6 +126,24 @@ html.gem-on .gem-still {
   visibility: hidden;
 }
 
+/* O "lazy" do navegador pega imagens a até três telas daqui, e elas disputariam a rede com a
+   da abertura. Esperam ela aparecer (boot.ts); o lugar delas já tem tamanho. É animação, e não
+   regra fixa, para se soltar sozinha se o script não chegar. */
+@media (scripting: enabled) {
+  html:not(.settled)
+    :is(.cover, .gem-stop, .closing-figure)
+    img[loading="lazy"] {
+    animation: hold 4s step-end;
+  }
+}
+
+@keyframes hold {
+  from,
+  to {
+    display: none;
+  }
+}
+
 /* Plaquinha do carregamento: fica embaixo da tela e acompanha quem já saiu rolando. */
 .gem-wait {
   position: fixed;
@@ -196,14 +214,14 @@ html.gem-on .gem-stop:active {
   --facet: clamp(1rem, 2.4vw, 2.25rem);
   display: block;
   overflow: hidden;
+  aspect-ratio: 16 / 10;
   background-color: var(--line);
 }
 
 .cover img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
+  height: 100%;
   object-fit: cover;
   object-position: top;
 }

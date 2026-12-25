@@ -6,6 +6,7 @@
 - **Nota (2026-12-24, versão 3.0, ADR 0009):** duas mudanças, medidas com o Lighthouse local e repetidas de 2 a 5 vezes por página.
   - O React e a experiência esperam a primeira pintura (`src/scripts/afterPaint.ts`), não só o `load`. O `load` da home saía antes de a página aparecer; quando o JS chegava primeiro, o LCP ia de 1,36 s para 2,03 s. Agora fica em 1,36 s. Teste: `tests/e2e/loading.spec.ts`.
   - O preload da fonte de texto vale em toda página, não só na home: `/projetos/lumina` foi de 1,43–1,51 s para 1,36 s e `/sobre`, de 1,36 s para 1,28 s. Em `/contato` o FCP melhorou (1,21 → 1,08 s) e o LCP piorou (1,36 → 1,43 s), ainda dentro do limite. Reduzir a JetBrains Mono (13 → 8 KB) não mudou o LCP.
+  - As imagens de baixo da home esperam a da abertura aparecer (classe `settled`, em `boot.ts`, e a animação `hold`, em `chapters.css`). O `loading="lazy"` do Chrome busca imagens a até três telas de distância: com os projetos logo depois da abertura, três capas e o segundo rubi entravam na fila antes da primeira imagem, e o CI deu 1584 ms (mesmo valor reproduzido aqui atrasando a imagem em 150 ms). Depois: 1,36 s com o atraso e 1,22 s sem ele. `fetchpriority="high"` e `content-visibility` foram testados e não mudaram nada.
 - **Status:** aceita. O LCP das quatro páginas passa desde os subconjuntos de fonte (ver Consequências), com pouca folga na home.
 
 ## Contexto

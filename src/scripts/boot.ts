@@ -21,6 +21,8 @@ function load() {
     .finally(() => (loading = false));
 }
 
+// `settled` libera as imagens de baixo (chapters.css).
+afterPaint(() => document.documentElement.classList.add("settled"));
 afterPaint(load);
 
 reduced.addEventListener("change", () => {
