@@ -303,6 +303,17 @@ test("/privacidade diz que o formulário não guarda nada e que não há cookies
   await expect(main).toContainText("contato@gustavofranca.tech");
 });
 
+test("a privacidade diz por quais serviços a mensagem passa", async ({
+  page,
+}) => {
+  for (const path of ["/privacidade", "/en/privacy"]) {
+    await page.goto(path);
+    const main = page.getByRole("main");
+    await expect(main).toContainText("Brevo");
+    await expect(main).toContainText("ImprovMX");
+  }
+});
+
 test("o rodapé leva à página de privacidade", async ({ page }) => {
   await page.goto("/en/");
   await page.getByRole("link", { name: "Privacy" }).click();

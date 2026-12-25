@@ -216,7 +216,8 @@ const pt = {
       {
         heading: "Formulário de contato",
         paragraphs: [
-          "Quando você envia o formulário, o nome, o e-mail e a mensagem vão direto por e-mail para {email}. O site não guarda nada em banco de dados: envia e esquece.",
+          "Quando você envia o formulário, o nome, o e-mail e a mensagem vão por e-mail para {email}. O site não guarda nada em banco de dados: envia e esquece.",
+          "No caminho, a mensagem passa por dois serviços: o Brevo, que faz o envio, e o ImprovMX, que a encaminha para a minha caixa de entrada. Cada um segue a própria política de privacidade.",
           "A mensagem fica na minha caixa de entrada, como qualquer e-mail que você me mandasse, e uso o seu endereço só para responder.",
         ],
       },

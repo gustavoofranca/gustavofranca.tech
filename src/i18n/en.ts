@@ -197,7 +197,8 @@ const en = {
       {
         heading: "Contact form",
         paragraphs: [
-          "When you send the form, your name, email and message go straight to {email} by email. The site stores nothing in a database: it sends and forgets.",
+          "When you send the form, your name, email and message go by email to {email}. The site stores nothing in a database: it sends and forgets.",
+          "On the way, the message goes through two services: Brevo, which sends it, and ImprovMX, which forwards it to my inbox. Each one follows its own privacy policy.",
           "The message stays in my inbox, like any email you'd send me, and I use your address only to reply.",
         ],
       },
