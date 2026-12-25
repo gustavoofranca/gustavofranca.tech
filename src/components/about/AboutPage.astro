@@ -2,6 +2,7 @@
 import { join } from "node:path";
 import Courses from "@/components/about/Courses.astro";
 import Facts from "@/components/about/Facts.astro";
+import HowIWork from "@/components/about/HowIWork.astro";
 import Languages from "@/components/about/Languages.astro";
 import Timeline from "@/components/about/Timeline.astro";
 import ButtonLink from "@/components/ButtonLink.astro";
@@ -56,6 +57,7 @@ const showCv = hasCv(join(process.cwd(), "public"));
     </div>
   </Chapter>
   <Chapter ground="paper" class="front pb-(--cut)">
+    <HowIWork locale={locale} />
     <Timeline locale={locale} />
     <div class="section-y grid gap-x-[clamp(2rem,6vw,6rem)] gap-y-[clamp(4rem,9vw,8rem)] sm:grid-cols-2">
       <Languages locale={locale} />

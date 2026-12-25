@@ -32,17 +32,26 @@ describe("manifestoFor", () => {
 
 describe("nowFor", () => {
   it.each(["pt", "en"] as const)(
-    "tem data YYYY-MM e 1 a 3 itens (%s)",
+    "tem data YYYY-MM, algum estudo e até 3 itens por lista (%s)",
     (locale) => {
       const now = nowFor(about, locale);
       if (!now) throw new Error("sem o modo de esconder, o bloco sempre vem");
       expect(now.updated).toMatch(/^\d{4}-\d{2}$/);
+      expect(now.studying.length).toBeGreaterThanOrEqual(1);
       for (const list of [now.studying, now.building, now.reading]) {
-        expect(list.length).toBeGreaterThanOrEqual(1);
         expect(list.length).toBeLessThanOrEqual(3);
       }
     },
   );
+
+  it("Construindo e Lendo podem faltar", () => {
+    const { updated, studying } = about.now;
+    const partial = aboutExtrasSchema.parse({
+      ...about,
+      now: { updated, studying },
+    });
+    expect(nowFor(partial, "pt")).toMatchObject({ building: [], reading: [] });
+  });
 });
 
 describe("rascunhos escondidos", () => {

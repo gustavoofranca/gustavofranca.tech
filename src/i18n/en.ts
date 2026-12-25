@@ -12,7 +12,7 @@ const en = {
     aboutDescription:
       "Gustavo França, full-stack developer in Guarapuava, Brazil: education, background, languages and the stack behind the projects.",
     nowDescription:
-      "What Gustavo França is studying, building and reading right now.",
+      "What Gustavo França is studying right now: software architecture, data structures and artificial intelligence.",
     contactDescriptionNoForm:
       "Get in touch with Gustavo França, full-stack developer in Guarapuava, Brazil: email and GitHub.",
     privacyDescriptionNoForm:
@@ -86,6 +86,7 @@ const en = {
     ],
   },
   sections: {
+    howIWork: "How I work",
     timeline: "Timeline",
     allProjects: "Projects",
     languages: "Languages",

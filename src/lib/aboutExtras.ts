@@ -2,7 +2,7 @@ import { z } from "astro/zod";
 import type { Locale } from "@/lib/i18n";
 
 const bilingual = z.object({ pt: z.string(), en: z.string() });
-const nowList = z.array(bilingual).min(1).max(3);
+const nowList = z.array(bilingual).max(3);
 
 // Campos de about.json além da história, dos idiomas e dos cursos. Mora aqui (e não
 // em content.config.ts) para o teste unitário validar sem o runtime do Astro.
@@ -19,9 +19,10 @@ export const aboutExtrasSchema = z.object({
   manifestoTodo: z.string().optional(),
   now: z.object({
     updated: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM."),
-    studying: nowList,
-    building: nowList,
-    reading: nowList,
+    studying: nowList.min(1),
+    // Lista vazia: a página Agora não mostra o bloco.
+    building: nowList.default([]),
+    reading: nowList.default([]),
     todo: z.string().optional(),
   }),
 });

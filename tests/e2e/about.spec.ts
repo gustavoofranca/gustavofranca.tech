@@ -170,3 +170,37 @@ for (const path of ["/sobre", "/en/about"]) {
     ).toEqual([]);
   });
 }
+
+for (const [path, title, steps, line] of [
+  [
+    "/sobre",
+    "Como eu trabalho",
+    [
+      "Entendo sua ideia",
+      "Construo sua ideia",
+      "Confiro se é o que você queria",
+      "Finalizo e entrego",
+    ],
+    "Gosto de construir coisas que funcionam de verdade",
+  ],
+  [
+    "/en/about",
+    "How I work",
+    [
+      "I understand your idea",
+      "I build your idea",
+      "I check it's what you wanted",
+      "I finish and deliver",
+    ],
+    "I like building things that really work",
+  ],
+] as const) {
+  test(`${path}: os quatro passos em ordem e a frase`, async ({ page }) => {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: title });
+    await expect(section.getByRole("heading", { level: 3 })).toHaveText([
+      ...steps,
+    ]);
+    await expect(section).toContainText(line);
+  });
+}

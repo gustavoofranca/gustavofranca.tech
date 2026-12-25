@@ -14,7 +14,7 @@ const pt = {
     aboutDescription:
       "Quem é Gustavo França, desenvolvedor full-stack em Guarapuava, PR: formação, trajetória, idiomas e a stack que usa nos projetos.",
     nowDescription:
-      "O que Gustavo França está estudando, construindo e lendo neste momento.",
+      "O que Gustavo França está estudando neste momento: arquitetura de software, estruturas de dados e inteligência artificial.",
     contactDescriptionNoForm:
       "Fale com Gustavo França, desenvolvedor full-stack em Guarapuava, PR: e-mail e GitHub.",
     privacyDescriptionNoForm:
@@ -91,6 +91,7 @@ const pt = {
     ],
   },
   sections: {
+    howIWork: "Como eu trabalho",
     timeline: "Trajetória",
     allProjects: "Projetos",
     languages: "Idiomas",
