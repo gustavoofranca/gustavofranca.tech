@@ -1,6 +1,5 @@
 ---
 import { ProjectFilter } from "@/components/islands/ProjectFilter";
-import ArchiveList from "@/components/projects/ArchiveList.astro";
 import ProjectRow from "@/components/projects/ProjectRow.astro";
 import { getProjects, getStackNames, projectSlug } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
@@ -82,8 +81,6 @@ const lead = projects.length % 2 === 1;
       ))}
     </ul>
   </section>
-
-  <ArchiveList locale={locale} />
 </div>
 
 <style>

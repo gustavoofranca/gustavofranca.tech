@@ -16,15 +16,10 @@ async function waitForFilter(page: Page) {
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
 }
 
-test("lista com 5 cartões e o arquivo acadêmico", async ({ page }) => {
+test("lista com os 5 cartões", async ({ page }) => {
   await page.goto("/projetos");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projetos");
   await expect(page.getByTestId("project-card")).toHaveCount(5);
-  const archive = page.getByRole("region", { name: "arquivo acadêmico" });
-  await expect(archive.getByRole("listitem")).toHaveCount(11);
-  await expect(
-    archive.getByRole("link", { name: "Desafio-museu" }),
-  ).toHaveAttribute("href", "https://github.com/gustavoofranca/Desafio-museu");
 });
 
 // A capa é o LCP provável do estudo de caso e o destino da transição do cartão: a
@@ -118,9 +113,6 @@ test("lista em inglês tem os mesmos 5 cartões", async ({ page }) => {
   await page.goto("/en/projects");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
   await expect(page.getByTestId("project-card")).toHaveCount(5);
-  await expect(
-    page.getByRole("region", { name: "academic archive" }),
-  ).toBeVisible();
 });
 
 test("o filtro 'Mobile' deixa 1 cartão visível e 'Todos' devolve os 5", async ({
@@ -207,10 +199,10 @@ test("só projetos 'live' mostram o selo de no ar", async ({ page }) => {
   await expect(page.getByText("fora do ar", { exact: true })).toBeVisible();
 });
 
-// Hierarquia dos títulos: h1, h2 da lista, h3 dos projetos, h2 do arquivo (sem pulo).
-for (const [path, lista, arquivo] of [
-  ["/projetos", "Projetos", "Arquivo acadêmico"],
-  ["/en/projects", "Projects", "Academic archive"],
+// Hierarquia dos títulos: h1, h2 da lista, h3 dos projetos (sem pulo).
+for (const [path, lista] of [
+  ["/projetos", "Projetos"],
+  ["/en/projects", "Projects"],
 ] as const) {
   test(`${path}: títulos em ordem, sem pular nível`, async ({ page }) => {
     await page.goto(path);
@@ -228,7 +220,7 @@ for (const [path, lista, arquivo] of [
       { level: 2, text: lista },
     ]);
     expect(headings.filter((h) => h.level === 3)).toHaveLength(5);
-    expect(headings.at(-1)).toEqual({ level: 2, text: arquivo });
+    expect(headings).toHaveLength(7);
     for (let i = 1; i < headings.length; i++) {
       expect(
         (headings[i]?.level ?? 0) - (headings[i - 1]?.level ?? 0),

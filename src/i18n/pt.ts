@@ -93,7 +93,6 @@ const pt = {
   sections: {
     timeline: "Trajetória",
     allProjects: "Projetos",
-    academicArchive: "Arquivo acadêmico",
     languages: "Idiomas",
     links: "Fale direto comigo",
     courses: "Cursos",

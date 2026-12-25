@@ -78,7 +78,7 @@ O rosto do boneco piscando, no octógono rubi. Até 48 px (`public/favicon.ico`)
 
 | Página              | Estrutura                                                                                                                                                                                           |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/projetos`         | Título, filtro, projetos em cartões com a capa, arquivo acadêmico                                                                                                                                   |
+| `/projetos`         | Título, filtro, projetos em cartões com a capa                                                                                                                                                      |
 | Estudo de caso      | Abertura preta com título, links e dados de um lado e a capa do outro; corpo com o título da parte na margem e o texto ao lado (no celular, um embaixo do outro); "Próximo projeto" rubi            |
 | `/sobre`            | Abertura preta com o rubi e a ficha (quem sou, onde moro, trabalho, estudo e foco, `Facts.astro`); trajetória, idiomas, cursos e stack completa com ícones e níveis                                 |
 | `/contato`          | Abertura rubi com a pedra; formulário de linha única, Turnstile claro; e-mail, GitHub e WhatsApp com o símbolo na peça preta de cantos cortados e a seta de link, sem sublinhado (`LinkFace.astro`) |

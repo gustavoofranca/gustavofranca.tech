@@ -88,7 +88,6 @@ const en = {
   sections: {
     timeline: "Timeline",
     allProjects: "Projects",
-    academicArchive: "Academic archive",
     languages: "Languages",
     links: "Reach me directly",
     courses: "Courses",
