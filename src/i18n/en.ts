@@ -40,7 +40,7 @@ const en = {
   },
   hero: {
     available: "open to opportunities",
-    role: "Full-stack developer: web, APIs and mobile.",
+    role: "Full-stack developer: web, APIs, mobile and AI.",
     seeProjects: "View projects",
     downloadCv: "Download CV",
     talkToMe: "Get in touch",

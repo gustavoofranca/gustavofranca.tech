@@ -48,6 +48,7 @@ const PLACE = -0.12;
 const WORK = 0.5;
 const SHOW = -0.1;
 const AWAY = 1.25;
+const HELLO = -0.22;
 
 const UP: Vec3 = [0, 1, 0];
 const yaw = (angle: number) => around(UP, angle);
@@ -84,6 +85,35 @@ export function strikesAt(seconds: number): number {
   return done - 1 + (seconds - HITS[done - 1]!) / 0.71;
 }
 
+// O aceno do fim da página, em segundos: a mão já chega no alto, vai e volta, e desce.
+export const WAVE = 3.2;
+const LOWER: Span = [2.4, WAVE];
+const RAISED: Span = [0, 0.45];
+const SWINGS = 3;
+// Instante de "cheer" com o cotovelo na altura do ombro e a palma aberta.
+const PALM_UP = 3.2;
+
+// Quanto a mão está erguida e para que lado balança, a tantos segundos do começo do aceno.
+// `fresh` é o da chegada: a mão já está no alto, como na imagem parada.
+export function waveAt(
+  seconds: number,
+  fresh: boolean,
+): { lift: number; swing: number } {
+  if (seconds >= WAVE) return { lift: 0, swing: 0 };
+  const lift =
+    (fresh ? 1 : eased(seconds, RAISED)) * (1 - eased(seconds, LOWER));
+  const beat = part(seconds, [RAISED[1] * 0.6, LOWER[0]]);
+  return { lift, swing: Math.sin(beat * SWINGS * Math.PI * 2) * lift };
+}
+
+export interface Greeting {
+  clock: number;
+  look: Play["look"];
+  // Segundos desde o começo do aceno.
+  wave: number;
+  fresh: boolean;
+}
+
 export interface Play {
   time: number;
   // Relógio do respirar, em segundos, que para quando ninguém mexe.
@@ -118,12 +148,91 @@ export class Actor {
   private readonly pose;
   private readonly spare;
   private head: [number, number] = [0, 0];
+  private world: readonly Joint[] = [];
+  // Da clavícula esquerda à ponta dos dedos.
+  private readonly arm: ReadonlySet<number>;
 
   constructor(private readonly data: FigureData) {
     this.bones = new Float32Array((data.bones.length + PARTS.length) * 12);
     this.ids = Object.fromEntries(data.bones.map((bone, i) => [bone.name, i]));
     this.pose = newPose(data.bones);
     this.spare = newPose(data.bones);
+    const arm = new Set([this.ids["L_Clavicle"]!]);
+    // O pai vem sempre antes do filho.
+    data.bones.forEach(({ parent }, i) => arm.has(parent) && arm.add(i));
+    this.arm = arm;
+  }
+
+  // A cabeça e os olhos seguem o ponteiro, e o peito respira. `free` é o quanto ele pode
+  // olhar para fora do trabalho; `raise`, o quanto olha para cima.
+  private gaze(
+    look: Play["look"],
+    free: number,
+    raise: number,
+    side: Vec3,
+    clock: number,
+    dt: number,
+  ): Map<number, Quat> {
+    const { ids } = this;
+    const goal: [number, number] = look
+      ? [
+          clamp(look[0], -1, 1) * 0.55 * free,
+          clamp(look[1], -1, 1) * 0.3 * free,
+        ]
+      : [0, 0];
+    const chase = 1 - Math.exp(-dt * 6);
+    this.head = [
+      mix(this.head[0], goal[0], chase),
+      mix(this.head[1], goal[1], chase),
+    ];
+    const breath = Math.sin(clock * 1.7) * 0.008;
+    const nod = (angle: number) => around(side, angle);
+    const eyes = times(yaw(this.head[0] * 0.35), nod(-this.head[1] * 0.3));
+    return new Map<number, Quat>([
+      [ids["Spine01"]!, nod(breath)],
+      [
+        ids["NeckTwist01"]!,
+        times(yaw(this.head[0] * 0.35), nod(-this.head[1] * 0.35)),
+      ],
+      [
+        ids["Head"]!,
+        times(yaw(this.head[0] * 0.65), nod(-this.head[1] * 0.65 - raise)),
+      ],
+      [ids["L_Eye"]!, eyes],
+      [ids["R_Eye"]!, eyes],
+    ]);
+  }
+
+  // No fim da página: de frente para quem chegou, acenando com a mão de fora.
+  greet({ clock, look, wave, fresh }: Greeting, dt: number) {
+    const { data, ids, pose } = this;
+    PARTS.forEach((name) => this.hide(name));
+    // Só o começo de "idle", indo e voltando: depois dele o corpo dá um passo para o lado.
+    const rest = 3 - Math.cos(clock * 0.5) * 3;
+    sample(data.bones, data.clips["idle"]!, rest, pose);
+    const { lift, swing } = waveAt(wave, fresh);
+    if (lift > 0) {
+      sample(data.bones, data.clips["cheer"]!, PALM_UP, this.spare);
+      blend(pose, this.spare, lift, this.arm);
+    }
+    const root: Joint = { turn: yaw(HELLO), at: [0, 0, 0] };
+    const side = turn(root.turn, [1, 0, 0]);
+    const extra = this.gaze(look, 1, 0, side, clock, dt);
+    const front = turn(root.turn, [0, 0, 1]);
+    extra.set(ids["L_Forearm"]!, around(front, lift * 0.2 + swing * 0.3));
+    extra.set(ids["L_Hand"]!, around(front, swing * 0.16));
+    this.world = solve(data.bones, pose, ids["Hip"]!, root, extra, this.bones);
+  }
+
+  // Onde os pés tocam o chão, na última pose; sobra lugar para dois suportes.
+  feet(): Float32Array {
+    const marks = new Float32Array(16);
+    ["L_Foot", "R_Foot"].forEach((name, i) => {
+      const [x, y, z] = this.world[this.ids[name]!]!.at;
+      const down = clamp(1 - (y - 0.05) * 12, 0.3, 1);
+      marks.set([x, z, 0.05 * down, 0.075], i * 4);
+    });
+    return marks;
   }
 
   private put(name: Part, { turn: q, at }: Joint, size = 1) {
@@ -225,38 +334,10 @@ export class Actor {
     // A cabeça segue o ponteiro, menos quando o trabalho pede os olhos dele.
     const free =
       (1 - working * 0.8) * (1 - turning * 0.8) * (1 - lifting * 0.6);
-    const goal: [number, number] = look
-      ? [
-          clamp(look[0], -1, 1) * 0.55 * free,
-          clamp(look[1], -1, 1) * 0.3 * free,
-        ]
-      : [0, 0];
-    const chase = 1 - Math.exp(-dt * 6);
-    this.head = [
-      mix(this.head[0], goal[0], chase),
-      mix(this.head[1], goal[1], chase),
-    ];
-    const breath = Math.sin(clock * 1.7) * 0.008;
     const side = turn(root.turn, [1, 0, 0]);
-    const nod = (angle: number) => around(side, angle);
-    const eyes = times(yaw(this.head[0] * 0.35), nod(-this.head[1] * 0.3));
-    const extra = new Map<number, Quat>([
-      [ids["Spine01"]!, nod(breath)],
-      [
-        ids["NeckTwist01"]!,
-        times(yaw(this.head[0] * 0.35), nod(-this.head[1] * 0.35)),
-      ],
-      [
-        ids["Head"]!,
-        times(
-          yaw(this.head[0] * 0.65),
-          nod(-this.head[1] * 0.65 - lifting * 0.22),
-        ),
-      ],
-      [ids["L_Eye"]!, eyes],
-      [ids["R_Eye"]!, eyes],
-    ]);
-    const world = solve(data.bones, pose, ids["Hip"]!, root, extra, this.bones);
+    const extra = this.gaze(look, free, lifting * 0.22, side, clock, dt);
+    this.world = solve(data.bones, pose, ids["Hip"]!, root, extra, this.bones);
+    const { world } = this;
     const at = (name: string) => world[ids[name]!]!.at;
 
     // O que está nas mãos: no meio delas, um pouco à frente.
@@ -286,14 +367,9 @@ export class Actor {
     const gem = this.placeGem(now, story, held, front, standB, boxed, clock);
     this.placeHammer(now, world, standB, near(2));
 
-    const feet = new Float32Array(16);
-    const mark = (slot: number, one: Vec3, w: number, d: number) =>
-      feet.set([one[0], one[2], w, d], slot * 4);
-    const step = (one: Vec3) => clamp(1 - (one[1] - 0.05) * 12, 0.3, 1);
-    mark(0, at("L_Foot"), 0.05 * step(at("L_Foot")), 0.075);
-    mark(1, at("R_Foot"), 0.05 * step(at("R_Foot")), 0.075);
-    if (near(1)) mark(2, standA.at, 0.12, 0.1);
-    if (near(2)) mark(3, standB.at, 0.16, 0.1);
+    const feet = this.feet();
+    if (near(1)) feet.set([standA.at[0], standA.at[2], 0.12, 0.1], 8);
+    if (near(2)) feet.set([standB.at[0], standB.at[2], 0.16, 0.1], 12);
 
     // De longe enquanto a caixa cai, para o pulo caber no quadro, com os pés no lugar.
     const far = mix(0.86, 1, eased(now, [0.15, 1.05]));

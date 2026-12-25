@@ -5,9 +5,11 @@ import { CUES, STORY_LENGTH } from "@/lib/storyline";
 import {
   Actor,
   HITS,
+  WAVE,
   chipped,
   strikesAt,
   track,
+  waveAt,
   type Scene,
 } from "@/scripts/gem/figure/actor";
 import { unpack } from "@/scripts/gem/figure/load";
@@ -241,5 +243,57 @@ describe("o boneco na história", () => {
     const before = at(walkA[0] + 0.5).spot("standA")!;
     const after = at(walkA[1]).spot("standA")!;
     expect(before[0]).toBeGreaterThan(after[0]);
+  });
+});
+
+describe("aceno no fim da página", () => {
+  const id = (name: string) => data.bones.findIndex((b) => b.name === name);
+  // A altura de um ponto do corpo: a matriz do osso aplicada ao lugar dele parado.
+  const height = (actor: Actor, name: string) => {
+    const { inverse } = data.bones[id(name)]!;
+    // Onde o osso está na malha: a volta de `inverse`, que é rotação e lugar.
+    const at = [0, 1, 2].map(
+      (c) =>
+        -(
+          inverse[c]! * inverse[3]! +
+          inverse[4 + c]! * inverse[7]! +
+          inverse[8 + c]! * inverse[11]!
+        ),
+    );
+    const row = actor.bones.subarray(id(name) * 12 + 4, id(name) * 12 + 8);
+    return row[0]! * at[0]! + row[1]! * at[1]! + row[2]! * at[2]! + row[3]!;
+  };
+  const greet = (wave: number, fresh = true) => {
+    const actor = new Actor(data);
+    actor.greet({ clock: 0, look: null, wave, fresh }, 1);
+    return actor;
+  };
+
+  it("chega com a mão no alto, balança e a abaixa antes de 5 s", () => {
+    expect(waveAt(0, true)).toEqual({ lift: 1, swing: 0 });
+    expect(waveAt(0, false).lift).toBe(0);
+    const swings = Array.from(
+      { length: 60 },
+      (_, i) => waveAt((i / 60) * WAVE, true).swing,
+    );
+    expect(Math.max(...swings)).toBeGreaterThan(0.9);
+    expect(Math.min(...swings)).toBeLessThan(-0.9);
+    expect(waveAt(WAVE, true)).toEqual({ lift: 0, swing: 0 });
+    // WCAG 2.2.2: nada se mexe sozinho por mais de 5 s.
+    expect(WAVE).toBeLessThan(5);
+  });
+
+  it("ergue só a mão esquerda, acima do queixo, e depois descansa", () => {
+    const up = greet(0);
+    expect(height(up, "L_Hand")).toBeGreaterThan(0.75);
+    expect(height(up, "R_Hand")).toBeLessThan(0.55);
+    expect(height(greet(WAVE), "L_Hand")).toBeLessThan(0.55);
+  });
+
+  it("não traz nada da história junto", () => {
+    const { bones } = greet(0);
+    expect(bones.subarray(data.bones.length * 12).every((n) => n === 0)).toBe(
+      true,
+    );
   });
 });

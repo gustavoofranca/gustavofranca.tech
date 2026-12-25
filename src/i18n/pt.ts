@@ -43,7 +43,7 @@ const pt = {
   hero: {
     available: "disponível para oportunidades",
     // "full-stack" não quebra no hífen: o Hero o embrulha em nowrap.
-    role: "Desenvolvedor full-stack: web, APIs e mobile.",
+    role: "Desenvolvedor full-stack: web, APIs, mobile e IA.",
     seeProjects: "Ver projetos",
     downloadCv: "Baixar CV",
     talkToMe: "Falar comigo",

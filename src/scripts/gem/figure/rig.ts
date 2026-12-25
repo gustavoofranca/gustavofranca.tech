@@ -56,11 +56,17 @@ export function sample(
   return into;
 }
 
-// Leva `pose` em direção a `other`, `k` do caminho.
-export function blend(pose: Pose, other: Pose, k: number): Pose {
+// Leva `pose` em direção a `other`, `k` do caminho; com `only`, só estes ossos.
+export function blend(
+  pose: Pose,
+  other: Pose,
+  k: number,
+  only?: ReadonlySet<number>,
+): Pose {
   if (k <= 0) return pose;
   const { turns } = pose;
   for (let i = 0; i < turns.length; i += 4) {
+    if (only && !only.has(i / 4)) continue;
     let dot = 0;
     for (let n = 0; n < 4; n += 1) dot += turns[i + n]! * other.turns[i + n]!;
     const side = dot < 0 ? -k : k;
@@ -73,6 +79,7 @@ export function blend(pose: Pose, other: Pose, k: number): Pose {
     size = Math.sqrt(size) || 1;
     for (let n = 0; n < 4; n += 1) turns[i + n]! /= size;
   }
+  if (only) return pose;
   for (let n = 0; n < 3; n += 1) {
     pose.hip[n]! += (other.hip[n]! - pose.hip[n]!) * k;
   }

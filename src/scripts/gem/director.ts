@@ -22,12 +22,16 @@ const IDLE_SWAY = 0.09;
 const REST_SAMPLES = 24;
 // Com que pressa a pedra persegue a rolagem de uma parada à outra (por segundo).
 const GLIDE = 4;
+// A sombra onde há texto pequeno embaixo.
+const SOFT = 0.3;
 
 interface Stop {
   element: HTMLElement;
   turn: readonly [number, number, number];
   // A pedra não vem voando da parada anterior: some lá e aparece aqui.
   apart: boolean;
+  // Força da sombra dela na página.
+  shade: number;
 }
 
 const luminance = ([r, g, b]: Rgb) => 0.21 * r + 0.72 * g + 0.07 * b;
@@ -46,6 +50,7 @@ export async function startGem(
       element,
       turn: [x, y, z],
       apart: element.dataset["gemApart"] !== undefined,
+      shade: element.dataset["gemSoft"] === undefined ? 1 : SOFT,
     };
   });
   const main = document.querySelector("main");
@@ -95,7 +100,6 @@ export async function startGem(
     null;
   // O boneco da história: chega depois, quando ela está perto.
   let cast: Cast | null = null;
-  let invited = false;
 
   function wake() {
     lastInput = performance.now();
@@ -109,31 +113,36 @@ export async function startGem(
   // A casca da pedra bruta chega depois: quem já está na história precisa de um quadro novo.
   gem.rough.then(wake, () => undefined);
 
-  // Traz o boneco quando a história está a algumas telas. Sem ele, ela segue com a caixa.
-  // De celular deitado a história é uma lista: o convite espera a tela virar.
+  // Traz o boneco quando um lugar dele está a algumas telas: a história ou o aceno do fim.
+  // Sem ele, ficam a caixa e a imagem parada. De celular deitado a história é uma lista: o
+  // lugar dela só entra na conta quando a tela vira.
+  let called = false;
+  const near = new IntersectionObserver(
+    (places) => {
+      if (called || !places.some((place) => place.isIntersecting)) return;
+      called = true;
+      near.disconnect();
+      import("./figure/cast")
+        .then(({ startCast }) => startCast(gem.gl, { small }))
+        .then((made) => {
+          if (abort.signal.aborted) return;
+          cast = made;
+          cast.resize(size.width / size.height);
+          setCast(true);
+          wake();
+        })
+        .catch(() => undefined);
+    },
+    { rootMargin: "300% 0px" },
+  );
   function invite() {
-    const section = act()?.section;
-    if (!section || invited) return;
-    invited = true;
-    const near = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        near.disconnect();
-        import("./figure/cast")
-          .then(({ startCast }) => startCast(gem!.gl, { small }))
-          .then((made) => {
-            if (abort.signal.aborted) return;
-            cast = made;
-            cast.resize(size.width / size.height);
-            setCast(true);
-            wake();
-          })
-          .catch(() => undefined);
-      },
-      { rootMargin: "300% 0px" },
-    );
-    near.observe(section);
-    abort.signal.addEventListener("abort", () => near.disconnect());
+    if (called) return;
+    for (const place of [
+      act()?.section,
+      document.querySelector("[data-figure]"),
+    ]) {
+      if (place) near.observe(place);
+    }
   }
 
   function resize() {
@@ -313,7 +322,11 @@ export async function startGem(
       deep: clamp((ground[0] - ground[1]) * 1.6),
       shadow:
         mix(0.32, 0.6, night) *
-        mix(held(stopA)?.shade ?? 1, held(stopB)?.shade ?? 1, travel),
+        mix(
+          held(stopA)?.shade ?? stopA.shade,
+          held(stopB)?.shade ?? stopB.shade,
+          travel,
+        ),
       caustic: mix(1.5, 7, night * night) * (1 + spark * 2.5),
       glow: mix(0.03, 0.13, night) * (1 + spark * 3),
       fade: leg.fade * show,
@@ -333,7 +346,7 @@ export async function startGem(
       if (showing) {
         const around = page.groundAt(...showing.center, size.height * 0.3);
         backdrop = showing.paint(
-          shot.light,
+          shot,
           around,
           1 - clamp(luminance(around) * 1.02),
           spark,
@@ -348,6 +361,7 @@ export async function startGem(
 
     const moving =
       along !== target ||
+      showing?.busy === true ||
       drag !== null ||
       flash > 0.01 ||
       Math.abs(spin.x) + Math.abs(spin.y) > 0.004 ||
@@ -439,6 +453,8 @@ export async function startGem(
     }
   }
 
+  // Toque no boneco: ele acena de novo.
+  addEventListener("pointerdown", wake, quiet);
   // Capa que termina de carregar aparece dentro da pedra.
   document.addEventListener("load", repaint, { ...quiet, capture: true });
   document.fonts.addEventListener("loadingdone", resize, quiet);
@@ -457,6 +473,7 @@ export async function startGem(
     if (cast) setCast(false);
     abort.abort();
     observer.disconnect();
+    near.disconnect();
     cancelAnimationFrame(frame);
     // Trava: nenhum evento atrasado religa o laço.
     frame = -1;

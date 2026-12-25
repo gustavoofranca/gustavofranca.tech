@@ -19,6 +19,8 @@ interface Props {
   still?: boolean;
   // A pedra não vem voando da parada anterior: some lá e aparece aqui.
   apart?: boolean;
+  // Há texto pequeno onde a sombra dela cai: sombra fraca.
+  soft?: boolean;
   class?: string;
 }
 
@@ -29,6 +31,7 @@ const {
   eager = false,
   still = true,
   apart = false,
+  soft = false,
   class: className,
 } = Astro.props;
 
@@ -39,6 +42,7 @@ const src = { paper: light, ink: dark, ruby }[on];
   class:list={["gem-stop", className]}
   data-gem={pose.join(" ")}
   data-gem-apart={apart ? "" : undefined}
+  data-gem-soft={soft ? "" : undefined}
   data-cursor-label={t(locale).home.drag}
   data-wait={t(locale).home.loadingGem}
   aria-hidden="true"

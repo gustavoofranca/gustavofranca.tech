@@ -19,19 +19,19 @@ interface Props {
 const { locale } = Astro.props;
 const { story } = t(locale);
 const SCENES = [
-  { ground: "paper", still: null },
+  { ground: "surface", still: null },
   // A bruta sai da caixa: fica na camada da frente.
   { ground: "ruby", still: null },
-  { ground: "surface", still: cutting },
+  { ground: "paper", still: cutting },
   { ground: "ink", still: ready },
 ] as const;
 const scenes = SCENES.map((scene, i) => ({ ...scene, ...story.steps[i]! }));
 ---
 
 <section
-  class="chapter tone-paper story"
+  class="chapter tone-surface story"
   aria-labelledby="story-title"
-  data-chapter="paper"
+  data-chapter="surface"
   data-story
 >
   <div class="chapter-ground" data-ground aria-hidden="true"></div>

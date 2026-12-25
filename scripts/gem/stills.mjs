@@ -16,7 +16,6 @@ const token = (name) => {
   return color;
 };
 const ruby = token("ruby");
-const surface = token("surface-2");
 const linear = (hex) =>
   [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
 
@@ -65,9 +64,9 @@ const STILLS = {
     pose: [-0.28, 0.34, 0.24],
   },
   corte: {
-    ground: surface,
-    letters: surface,
-    night: 0.05,
+    ground: "#ffffff",
+    letters: "#ffffff",
+    night: 0,
     deep: 0,
     caustic: 1.5,
     glow: 0.03,
@@ -79,7 +78,11 @@ const STILLS = {
 const only = process.argv.slice(2);
 
 mkdirSync(out, { recursive: true });
-const bundle = await rolldown({ input: `${root}scripts/gem/stills.ts` });
+const bundle = await rolldown({
+  input: `${root}scripts/gem/stills.ts`,
+  // O boneco só entra com a página: aqui ele nem é chamado.
+  external: /figure\/cast/,
+});
 const { output } = await bundle.generate({ format: "iife", name: "stills" });
 const browser = await chromium.launch({
   channel: "chromium",

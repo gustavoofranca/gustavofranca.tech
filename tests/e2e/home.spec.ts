@@ -55,8 +55,8 @@ for (const { path, locale } of HOMES) {
     expect(chapters.map(({ title, name }) => [title, name])).toEqual([
       ["hero-title", "paper"],
       ["about-title", "ink"],
-      ["story-title", "paper"],
       ["projects-title", "paper"],
+      ["story-title", "surface"],
       ["stack-title", "ruby"],
       ["path-title", "surface"],
       ["contact-title", "ink"],
@@ -144,6 +144,26 @@ for (const { path, locale } of HOMES) {
     ).toBe(0);
   });
 }
+
+test("no fim, o boneco parado acena até o 3D ligar", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const hello = page.locator("[data-figure] img");
+  await hello.scrollIntoViewIfNeeded();
+  await expect(hello).toBeVisible();
+  await expect
+    .poll(() => hello.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+});
+
+test("os ícones da aba e do celular existem", async ({ page, request }) => {
+  await page.goto("/");
+  const icons = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((all) => all.map((one) => (one as HTMLLinkElement).href));
+  expect(icons).toHaveLength(3);
+  for (const icon of icons) expect((await request.get(icon)).ok()).toBe(true);
+});
 
 // As letras do nome inteiras dentro da janela, da largura mais estreita à mais larga.
 async function expectNameInside(page: Page, width: number) {

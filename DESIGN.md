@@ -51,11 +51,11 @@ Sete capítulos, nesta ordem. Entre parênteses, o chão.
 
 1. **Topo** (branco): nome completo gigante no `h1`, rubi no meio, cargo, "Ver projetos" e o CV (ou "Falar comigo" enquanto não houver arquivo).
 2. **Sobre mim** (preto): rubi de um lado, texto do outro.
-3. **Da ideia ao projeto** (branco → rubi → claro → preto): a história do rubi, abaixo.
-4. **Projetos** (branco): uma linha grande por projeto, com a capa dele e sem rubi: a pedra sai com a história e volta em Stack.
+3. **Projetos** (branco): uma linha grande por projeto, com a capa dele e sem rubi. Vêm antes da história para quem tem pressa ver o trabalho na terceira tela.
+4. **Da ideia ao projeto** (claro → rubi → branco → preto): a história do rubi, abaixo. No fim a pedra sai das mãos do boneco e desce para Stack.
 5. **Stack** (rubi): cada área com título, uma frase e os nomes em texto. Sem ícones (LCP); o link leva à lista completa do Sobre.
-6. **Trajetória** (claro): as experiências mais recentes.
-7. **Contato** (preto): e-mail, formulário e WhatsApp, com a pedra acesa.
+6. **Trajetória** (claro): as experiências mais recentes e, com o PDF em `public/`, o CV. A pedra fica no título, com sombra fraca, e não passa por cima da lista.
+7. **Contato** (preto): e-mail, formulário e WhatsApp, com a pedra acesa e o boneco ao lado. Ele acena ao chegar (3,2 s) e quando o ponteiro ou o toque passa nele; cabeça e olhos seguem o ponteiro. Até o 3D ligar, e com movimento reduzido, é uma imagem dele acenando.
 
 ### História do rubi
 
@@ -69,6 +69,10 @@ A página desce e os quadros andam para o lado (`StoryChapter.astro`, `story.css
 | E ela brilha        | Fundo preto: a pedra pronta cresce, gira e acende                        |
 
 Quem conduz é o boneco do Gustavo, à direita, com os pés no rodapé e cerca de 80% da altura da tela (52% no celular): pega a caixa, tira a pedra, lapida e ergue o rubi. A caixa é clara com letra rubi, para aparecer nos quatro fundos. Se o arquivo dele não carregar, ficam a caixa em CSS e a pedra. Sem script ou com movimento reduzido, a seção é uma lista de quatro passos com imagens paradas.
+
+## Ícone
+
+O rosto do boneco piscando, no octógono rubi. Até 48 px (`public/favicon.ico`) o corte é mais fechado e o arco do olho, mais grosso; acima disso, `icon-192.png` e `apple-touch-icon.png` (quadrado cheio, o celular arredonda).
 
 ## Outras páginas
 

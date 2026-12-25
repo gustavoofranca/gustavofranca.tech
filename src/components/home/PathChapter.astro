@@ -1,8 +1,10 @@
 ---
+import { join } from "node:path";
 import ButtonLink from "@/components/ButtonLink.astro";
 import Period from "@/components/Period.astro";
 import Chapter from "@/components/Chapter.astro";
 import Gem from "@/components/gem/Gem.astro";
+import { CV_HREF, hasCv } from "@/lib/cv";
 import { getExperience } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
@@ -14,6 +16,7 @@ interface Props {
 const { locale } = Astro.props;
 const dict = t(locale);
 const entries = await getExperience();
+const showCv = hasCv(join(process.cwd(), "public"));
 ---
 
 <Chapter ground="surface" labelledby="path-title" class="path">
@@ -25,6 +28,7 @@ const entries = await getExperience();
     on="paper"
     pose={[0.3, 0.55, -0.5]}
     still={false}
+    soft
     class="path-gem"
   />
   <ol role="list" class="front mt-[clamp(6rem,13vw,11rem)]">
@@ -40,10 +44,15 @@ const entries = await getExperience();
       </li>
     ))}
   </ol>
-  <div class="front mt-10">
+  <div class="front mt-10 flex flex-wrap gap-3">
     <ButtonLink href={routePath("about", locale)} variant="outline">
       {dict.home.fullTimeline}
     </ButtonLink>
+    {showCv && (
+      <ButtonLink href={CV_HREF} download variant="outline">
+        {dict.hero.downloadCv}
+      </ButtonLink>
+    )}
   </div>
 </Chapter>
 
@@ -60,8 +69,8 @@ const entries = await getExperience();
 
   .path-gem {
     position: absolute;
-    top: calc(var(--cut) + clamp(6rem, 10vw, 9rem) + 2vw);
-    right: 14%;
-    height: min(30vw, 48svh);
+    top: calc(var(--cut) + clamp(5rem, 9vw, 8rem));
+    right: 13%;
+    height: min(27vw, 44svh);
   }
 </style>
