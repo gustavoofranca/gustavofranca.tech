@@ -25,6 +25,7 @@ export default defineConfig({
       SMTP_PORT: "465",
       SMTP_USER: "contato@gustavofranca.tech",
       SMTP_PASS: "e2e-nao-e-segredo",
+      MAIL_FROM: "noreply@gustavofranca.tech",
       CONTACT_TO: "contato@gustavofranca.tech",
       TURNSTILE_SECRET: "1x0000000000000000000000000000000AA",
       PUBLIC_TURNSTILE_SITEKEY: "1x00000000000000000000AA",

@@ -6,6 +6,7 @@ const complete = {
   SMTP_PORT: "465",
   SMTP_USER: "contato@gustavofranca.tech",
   SMTP_PASS: "troque-me",
+  MAIL_FROM: "noreply@gustavofranca.tech",
   CONTACT_TO: "contato@gustavofranca.tech",
   TURNSTILE_SECRET: "1x0000000000000000000000000000000AA",
   MAIL_TRANSPORT: "json",
@@ -29,6 +30,13 @@ describe("parseEnv", () => {
     expect(() =>
       parseEnv({ ...complete, SMTP_PASS: "", TURNSTILE_SECRET: undefined }),
     ).toThrow(/SMTP_PASS, TURNSTILE_SECRET/);
+  });
+
+  // O usuário do SMTP não serve de remetente: no Brevo ele é xxxx@smtp-brevo.com.
+  it("exige o remetente do domínio (MAIL_FROM)", () => {
+    expect(() => parseEnv({ ...complete, MAIL_FROM: undefined })).toThrow(
+      /MAIL_FROM/,
+    );
   });
 
   it("a mensagem de erro nunca mostra valores", () => {

@@ -22,7 +22,7 @@ cp .env.example .env   # valores falsos; não comite o .env
 npm run dev            # http://localhost:4321
 ```
 
-O build exige `PUBLIC_TURNSTILE_SITEKEY` (a chave de teste do Cloudflare, `1x00000000000000000000AA`, serve para desenvolvimento). Os segredos (`SMTP_*`, `TURNSTILE_SECRET`) só são lidos na primeira requisição a `/api/contato`.
+O build exige `PUBLIC_TURNSTILE_SITEKEY` (a chave de teste do Cloudflare, `1x00000000000000000000AA`, serve para desenvolvimento). Os segredos (`SMTP_*`, `TURNSTILE_SECRET`) e o remetente (`MAIL_FROM`) só são lidos na primeira requisição a `/api/contato`.
 
 O pre-commit (lefthook) exige o [gitleaks](https://github.com/gitleaks/gitleaks) instalado. Ative com `npx lefthook install`.
 
