@@ -37,7 +37,10 @@ const showNow = (await getNow(locale)) !== undefined;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {/* Nos pequenos (16 a 48 px) o rosto é mais fechado e a piscada, mais grossa. */}
+    <link rel="icon" sizes="16x16 32x32 48x48" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {/* Toda página usa esta fonte. Sem isto o texto só a pede depois do CSS, e o LCP dos
         estudos de caso passa do limite (ADR 0003). */}
     <link
