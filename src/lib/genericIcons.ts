@@ -1,4 +1,5 @@
-// Ícones genéricos para itens de stack sem marca (prática, não produto). Traçados
+// Ícones genéricos: itens de stack sem marca (prática, não produto) e símbolos de
+// interface (Icon.astro). Traçados
 // copiados do lucide-static 1.65.0 (viewBox 24×24, linha de 2 px, sem preenchimento).
 //
 // ISC License
@@ -82,6 +83,11 @@ export const GENERIC_ICONS: Readonly<Record<string, readonly string[]>> = {
     "M18 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
     "M2 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
   ],
+  mail: [
+    "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7",
+    "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z",
+  ],
+  "arrow-up-right": ["M7 7h10v10", "M7 17 17 7"],
   "list-checks": [
     "M13 5h8",
     "M13 12h8",
@@ -94,7 +100,3 @@ export const GENERIC_ICONS: Readonly<Record<string, readonly string[]>> = {
     "m9 12 2 2 4-4",
   ],
 };
-
-// Ícone de interface, desenhado inline (não vai para o sprite da stack): a seta do link
-// "Ver stack completa". O caractere → não existe nas fontes do site.
-export const ARROW_RIGHT: readonly string[] = ["M5 12h14", "m12 5 7 7-7 7"];

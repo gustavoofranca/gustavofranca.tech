@@ -1,17 +1,15 @@
 ---
 import { encodePhone } from "@/lib/contact/whatsapp";
 import { getPublicEnv } from "@/lib/env";
-import { t, type Locale } from "@/lib/i18n";
 
 // Só existe com PUBLIC_WHATSAPP no build. O número fica codificado no HTML e vira link no
-// clique (seguranca.md); sem JS o botão não teria o que fazer e some.
+// clique (seguranca.md); sem JS o botão não teria o que fazer e some. O miolo vem de quem usa.
 interface Props {
-  locale: Locale;
   class: string;
   "data-glass"?: "clear";
 }
 
-const { locale, class: className, ...rest } = Astro.props;
+const { class: className, ...rest } = Astro.props;
 const phone = getPublicEnv().PUBLIC_WHATSAPP;
 ---
 
@@ -22,7 +20,7 @@ const phone = getPublicEnv().PUBLIC_WHATSAPP;
     class:list={[className, "[html:not([data-js])_&]:hidden!"]}
     {...rest}
   >
-    <span class="glass-label">{t(locale).contact.whatsapp}</span>
+    <slot />
   </button>
 )}
 

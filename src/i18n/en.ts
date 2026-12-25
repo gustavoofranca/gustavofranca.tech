@@ -90,7 +90,7 @@ const en = {
     allProjects: "Projects",
     academicArchive: "Academic archive",
     languages: "Languages",
-    links: "Direct links",
+    links: "Reach me directly",
     courses: "Courses",
   },
   stack: {
@@ -151,8 +151,9 @@ const en = {
   },
   contact: {
     title: "Let's talk",
-    introNoForm: "Write to me by email.",
-    intro: "Write to me and I'll reply by email.",
+    introNoForm: "Have a role, a project or a question? Write to me by email.",
+    intro:
+      "Have a role, a project or a question? Write here and I'll reply by email.",
     form: {
       label: "Contact form",
       name: "Name",
@@ -184,7 +185,7 @@ const en = {
     },
     copyEmail: "Copy email",
     emailCopied: "Email copied",
-    copyFailed: "Couldn't copy. The email is right next to this button.",
+    copyFailed: "Couldn't copy. Select the email above.",
     github: "GitHub",
     whatsapp: "Chat on WhatsApp",
   },

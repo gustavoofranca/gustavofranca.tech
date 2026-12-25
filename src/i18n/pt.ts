@@ -95,7 +95,7 @@ const pt = {
     allProjects: "Projetos",
     academicArchive: "Arquivo acadêmico",
     languages: "Idiomas",
-    links: "Links diretos",
+    links: "Fale direto comigo",
     courses: "Cursos",
   },
   stack: {
@@ -167,8 +167,10 @@ const pt = {
   },
   contact: {
     title: "Vamos conversar",
-    introNoForm: "Me escreva por e-mail.",
-    intro: "Escreva e eu respondo por e-mail.",
+    introNoForm:
+      "Tem uma vaga, um projeto ou uma dúvida? Me escreva por e-mail.",
+    intro:
+      "Tem uma vaga, um projeto ou uma dúvida? Escreva aqui e eu respondo por e-mail.",
     form: {
       label: "Formulário de contato",
       name: "Nome",
@@ -201,7 +203,7 @@ const pt = {
     },
     copyEmail: "Copiar e-mail",
     emailCopied: "E-mail copiado",
-    copyFailed: "Não consegui copiar. O e-mail está aqui ao lado.",
+    copyFailed: "Não consegui copiar. Selecione o e-mail acima.",
     github: "GitHub",
     whatsapp: "Conversar no WhatsApp",
   },

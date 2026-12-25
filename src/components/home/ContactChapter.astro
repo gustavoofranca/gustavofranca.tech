@@ -5,6 +5,7 @@ import ButtonLink from "@/components/ButtonLink.astro";
 import Chapter from "@/components/Chapter.astro";
 import WhatsAppButton from "@/components/contact/WhatsAppButton.astro";
 import Gem from "@/components/gem/Gem.astro";
+import Icon from "@/components/Icon.astro";
 import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
 import { CONTACT_EMAIL, GITHUB_URL } from "@/lib/site";
@@ -55,24 +56,30 @@ const words = dict.contact.title.split(" ");
         <ButtonLink href={routePath("contact", locale)}>
           {dict.hero.talkToMe}
         </ButtonLink>
-        <WhatsAppButton
-          locale={locale}
-          class="glass-button"
-          data-glass="clear"
-        />
+        <WhatsAppButton class="glass-button" data-glass="clear">
+          <span class="glass-label">
+            <Icon slug="whatsapp" />
+            {dict.contact.whatsapp}
+          </span>
+        </WhatsAppButton>
         <ButtonLink
           href={GITHUB_URL}
           rel="noopener noreferrer"
           variant="outline"
         >
+          <Icon slug="github" />
           {dict.contact.github}
         </ButtonLink>
       </div>
       <a
         href={`mailto:${CONTACT_EMAIL}`}
         translate="no"
-        class="mt-5 inline-flex min-h-11 items-center text-lg font-medium underline decoration-2 underline-offset-4 hover-fine:decoration-accent"
+        class="group mt-5 inline-flex min-h-11 items-center gap-2.5 text-lg font-medium"
       >
+        <Icon
+          slug="lucide:mail"
+          class="size-5 transition-[translate] duration-(--duration-fast) motion-safe:group-hover-fine:-translate-y-0.5"
+        />
         {CONTACT_EMAIL}
       </a>
     </div>

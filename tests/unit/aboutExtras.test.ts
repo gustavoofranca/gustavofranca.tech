@@ -61,6 +61,7 @@ describe("rascunhos escondidos", () => {
 
   it("bloco sem TODO aparece mesmo com o modo ligado", () => {
     const done = aboutExtrasSchema.parse({
+      facts: about.facts,
       principles: about.principles,
       manifesto: about.manifesto,
       now: { ...about.now, todo: undefined },

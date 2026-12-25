@@ -309,3 +309,36 @@ test("o rodapé leva à página de privacidade", async ({ page }) => {
   await expect(page).toHaveURL(/\/en\/privacy$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy");
 });
+
+for (const [path, whatsapp] of [
+  ["/", "Conversar no WhatsApp"],
+  ["/contato", "Conversar no WhatsApp"],
+  ["/en/contact", "Chat on WhatsApp"],
+] as const) {
+  test(`${path}: e-mail, GitHub e WhatsApp têm símbolo e não têm sublinhado`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const main = page.getByRole("main");
+    for (const link of [
+      main.getByRole("link", { name: "contato@gustavofranca.tech" }),
+      main.getByRole("link", { name: "GitHub", exact: true }),
+      main.getByRole("button", { name: whatsapp, exact: true }),
+    ]) {
+      await expect(link.locator("svg").first()).toBeVisible();
+      await expect(link).toHaveCSS("text-decoration-line", "none");
+    }
+  });
+}
+
+test("copiar e-mail confirma ao lado do botão", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/contato");
+  await page.getByRole("button", { name: "Copiar e-mail" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "E-mail copiado" }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "contato@gustavofranca.tech",
+  );
+});

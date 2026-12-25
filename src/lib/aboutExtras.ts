@@ -9,6 +9,8 @@ const nowList = z.array(bilingual).min(1).max(3);
 // Os campos `*Todo` carregam o "TODO(gustavo): ..." do rascunho: o texto real fica
 // limpo e o content-todos.mjs ainda acha a pendência.
 export const aboutExtrasSchema = z.object({
+  // A ficha do topo do Sobre: quem sou, onde moro etc., à vista.
+  facts: z.array(z.object({ label: bilingual, value: bilingual })).min(1),
   principles: z
     .array(z.object({ title: bilingual, body: bilingual }))
     .length(4),

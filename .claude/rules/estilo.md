@@ -49,7 +49,7 @@ A direção visual está decidida: **versão 3.0** (branco, preto e rubi, um rub
 ## Componentes e padrões visuais
 - Estado de foco visível em tudo que é clicável (`focus-visible`, com o token `focus`).
 - Lista sem marcador (o preflight do Tailwind tira o `list-style` de toda `<ul>`/`<ol>`) leva `role="list"`: sem ele o VoiceOver/Safari deixa de anunciar a lista. O ESLint aceita esse papel em `ul`/`ol` (`eslint.config.js`).
-- Ícones: `lucide` para interface, `simple-icons` para marcas de tecnologia. Sem emoji como ícone. Ícone de stack só na stack completa (Sobre/About; na home, não, por causa do LCP) e vem do sprite externo gerado no build (`TechIcon.astro` com `<use>`, `<symbol>` em `currentColor`, nunca traçado no HTML nem `style=""`); prática sem marca usa `lucide:<nome>` de `src/lib/genericIcons.ts`.
+- Ícones: `lucide` para interface, `simple-icons` para marcas de tecnologia. Sem emoji como ícone. Ícone de stack só na stack completa (Sobre/About; na home, não, por causa do LCP) e vem do sprite externo gerado no build (`TechIcon.astro` com `<use>`, `<symbol>` em `currentColor`, nunca traçado no HTML nem `style=""`); prática sem marca usa `lucide:<nome>` de `src/lib/genericIcons.ts`. Símbolo de interface (contato) é `Icon.astro`, desenhado na página, sempre na cor do texto.
 - Nível na stack: três barras (cheia sólida, vazia só contorno; funciona em `forced-colors`) com texto oculto e legenda visível; cor nunca sozinha.
 - Imagens via `<Image>`/`<Picture>` do `astro:assets`, com `alt` descritivo, largura/altura definidas e AVIF/WebP.
 

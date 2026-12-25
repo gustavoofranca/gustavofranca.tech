@@ -26,6 +26,41 @@ test("/en/about mostra os mesmos fatos em inglês", async ({ page }) => {
   await expect(main).not.toContainText("incubadora");
 });
 
+// Quem sou e onde moro ficam à vista, sem procurar no meio do texto.
+for (const [path, facts] of [
+  [
+    "/sobre",
+    [
+      ["Quem sou", "Gustavo França"],
+      ["Onde moro", "Guarapuava, Paraná"],
+      ["Trabalho", "K13 Web"],
+      ["Estudo", "Engenharia de Software"],
+    ],
+  ],
+  [
+    "/en/about",
+    [
+      ["Who I am", "Gustavo França"],
+      ["Based in", "Guarapuava, Paraná, Brazil"],
+      ["Work", "K13 Web"],
+      ["Studies", "Software Engineering"],
+    ],
+  ],
+] as const) {
+  test(`${path}: a ficha traz quem sou e onde moro antes do texto`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const rows = page.getByTestId("about-facts").locator("div");
+    for (const [label, value] of facts) {
+      const row = rows.filter({
+        has: page.getByRole("term").filter({ hasText: label }),
+      });
+      await expect(row.getByRole("definition")).toContainText(value);
+    }
+  });
+}
+
 for (const path of ["/sobre", "/en/about"]) {
   test(`${path}: a linha do tempo vem do início mais recente para o mais antigo`, async ({
     page,
