@@ -132,6 +132,11 @@ html.gem-on .story-scene:nth-child(4) .story-still {
   z-index: 2;
 }
 
+/* Onde o boneco fica de pé: a base e a altura dele. Só o script lê. */
+.story-mark {
+  display: none;
+}
+
 .box {
   --deep: calc(var(--box) / 2);
   --tall: calc(var(--box) * 0.42);
@@ -280,8 +285,10 @@ html.gem-on .story-scene:nth-child(4) .story-still {
     --at-y: 69svh;
     --gem-h: min(37svh, 92vw);
     --box: min(25svh, 54vw);
+    --figure-h: 52svh;
+    --figure-x: 57%;
     /* Uma tela para o palco e meia para cada passo de storyline.ts. */
-    height: calc(var(--cut) + 100lvh + 8.4 * 50svh);
+    height: calc(var(--cut) + 100lvh + 10.4 * 50svh);
     grid-template-rows: minmax(0, 1fr);
     /* O palco começa embaixo do corte: o quadro vizinho não cobre o canto. */
     padding-top: var(--cut);
@@ -377,6 +384,19 @@ html.gem-on .story-scene:nth-child(4) .story-still {
       left: var(--at-x);
       margin: 0;
     }
+
+    .story-mark {
+      display: block;
+      position: absolute;
+      top: calc(98svh - var(--figure-h));
+      left: var(--figure-x);
+      height: var(--figure-h);
+      visibility: hidden;
+    }
+  }
+
+  html.figure-on:not(.no-story) .story .story-box {
+    visibility: hidden;
   }
 
   /* Quem a mostra é o script, quando a caixa abre. */
@@ -394,6 +414,8 @@ html.gem-on .story-scene:nth-child(4) .story-still {
       --at-y: 52svh;
       --gem-h: min(60svh, 42vw);
       --box: min(38svh, 25vw);
+      --figure-h: min(80svh, 58vw);
+      --figure-x: 75%;
 
       .story-text {
         padding-top: calc(var(--header-h) + 5svh);

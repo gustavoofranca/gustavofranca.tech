@@ -1,8 +1,10 @@
+import { act, setCast } from "./act";
 import { OUTLINE } from "./cut";
+import type { Cast } from "./figure/cast";
 import { clamp, follow, mix, turned } from "./math";
 import { Pace, STEPS, isModest } from "./pace";
 import { PageView } from "./page";
-import { createGem, type GemFrame, type Rgb } from "./renderer";
+import { createGem, type Backdrop, type GemFrame, type Rgb } from "./renderer";
 import { flights, glide, NEAR, NEAR_SMALL, route } from "./route";
 import { stoneAt } from "./stone";
 
@@ -89,7 +91,10 @@ export async function startGem(
   let frame = 0;
   let lastScroll = 0;
   // Dormindo, soma amostras do mesmo quadro até a imagem ficar lisa.
-  let rest: { shot: GemFrame; count: number } | null = null;
+  let rest: { shot: GemFrame; cast: Backdrop | null; count: number } | null =
+    null;
+  // O boneco da história: chega depois, quando ela está perto.
+  let cast: Cast | null = null;
 
   function wake() {
     lastInput = performance.now();
@@ -103,12 +108,36 @@ export async function startGem(
   // A casca da pedra bruta chega depois: quem já está na história precisa de um quadro novo.
   gem.rough.then(wake, () => undefined);
 
+  // Traz o boneco quando a história está a algumas telas. Sem ele, ela segue com a caixa.
+  function invite(section: Element) {
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        near.disconnect();
+        import("./figure/cast")
+          .then(({ startCast }) => startCast(gem!.gl, { small }))
+          .then((made) => {
+            if (abort.signal.aborted) return;
+            cast = made;
+            cast.resize(size.width / size.height);
+            setCast(true);
+            wake();
+          })
+          .catch(() => undefined);
+      },
+      { rootMargin: "300% 0px" },
+    );
+    near.observe(section);
+    abort.signal.addEventListener("abort", () => near.disconnect());
+  }
+
   function resize() {
     // O celular muda a altura da janela ao esconder a barra: o canvas usa a maior (100lvh).
     size.width = canvas.clientWidth;
     size.height = canvas.clientHeight;
     density = devicePixelRatio;
     gem!.resize(size.width, size.height, ratio());
+    cast?.resize(size.width / size.height);
     page.measure(size.width, size.height, small ? 1 : 0.75);
     gem!.words(page.outlines);
     stale = true;
@@ -134,10 +163,10 @@ export async function startGem(
     const box = element.getBoundingClientRect();
     const unit = 2 / size.height;
     return {
-      top: box.top,
       middle: box.top + box.height / 2,
       x: (box.left + box.width / 2 - size.width / 2) * unit,
       y: (size.height / 2 - box.top - box.height / 2) * unit,
+      z: 0,
       size:
         Math.min(
           box.width / (2 * OUTLINE.width),
@@ -150,7 +179,7 @@ export async function startGem(
     frame = 0;
     if (!rest) return tick(now);
     if (rest.count > REST_SAMPLES) return;
-    gem!.draw({ ...rest.shot, still: rest.count }, page.marks());
+    gem!.draw({ ...rest.shot, still: rest.count }, page.marks(), rest.cast);
     rest.count += 1;
     frame = requestAnimationFrame(settle);
   }
@@ -167,6 +196,7 @@ export async function startGem(
     const dt = lastFrame ? clamp((now - lastFrame) / 1000, 0, 0.05) : 0.016;
     if (lastFrame && pace.frame(now - lastFrame)) {
       gem!.resize(size.width, size.height, ratio());
+      cast?.resize(size.width / size.height);
     }
     lastFrame = now;
 
@@ -174,7 +204,20 @@ export async function startGem(
     energy = mix(energy, awake ? 1 : 0, follow(dt, awake ? 3 : 1.5));
     time += dt * energy;
 
-    const places = stops.map(placeOf);
+    const showing = cast?.play({
+      width: size.width,
+      height: size.height,
+      dt,
+      clock: time,
+      pointer,
+    });
+    const held = (stop: Stop) =>
+      stop.element === showing?.stop ? showing.gem : null;
+    const places = stops.map((stop) => {
+      const mine = held(stop);
+      if (!mine) return placeOf(stop);
+      return { ...mine, middle: (1 - mine.y) * 0.5 * size.height };
+    });
     const middles = places.map((place) => place.middle / size.height - 0.5);
     const flies = flights(middles, small ? NEAR_SMALL : NEAR, apart);
     const leg = route(middles, flies);
@@ -189,10 +232,11 @@ export async function startGem(
     const stoneA = stoneAt(stopA.element);
     const stoneB = stoneAt(stopB.element);
     // Ângulo da pedra num eixo: a pose das duas paradas mais o giro que cada uma pede.
+    // Nas mãos do boneco, a pose é a que ele dá.
     const turnOn = (axis: 0 | 1 | 2) =>
       mix(
-        stopA.turn[axis] + stoneA.turn[axis],
-        stopB.turn[axis] + stoneB.turn[axis],
+        held(stopA)?.turn[axis] ?? stopA.turn[axis] + stoneA.turn[axis],
+        held(stopB)?.turn[axis] ?? stopB.turn[axis] + stoneB.turn[axis],
         travel,
       );
     const show = mix(stoneA.show, stoneB.show, travel);
@@ -240,9 +284,13 @@ export async function startGem(
     const shot: GemFrame = {
       x,
       y,
-      z: air * 0.35,
+      z: mix(from.z, to.z, travel) + air * 0.35,
       size: mix(from.size, to.size, travel),
-      cut: mix(stoneA.cut, stoneB.cut, travel),
+      cut: mix(
+        held(stopA)?.cut ?? stoneA.cut,
+        held(stopB)?.cut ?? stoneB.cut,
+        travel,
+      ),
       // No voo ela rola meia volta sem virar de costas: a lapidação é igual dos dois lados.
       turn: turned(
         turnOn(0) + Math.sin(time * 0.7) * sway - air * 0.35 + spin.x,
@@ -257,14 +305,18 @@ export async function startGem(
       night,
       // Vermelho sem verde: é o chão rubi.
       deep: clamp((ground[0] - ground[1]) * 1.6),
-      shadow: mix(0.32, 0.6, night),
+      shadow:
+        mix(0.32, 0.6, night) *
+        mix(held(stopA)?.shade ?? 1, held(stopB)?.shade ?? 1, travel),
       caustic: mix(1.5, 7, night * night) * (1 + spark * 2.5),
       glow: mix(0.03, 0.13, night) * (1 + spark * 3),
       fade: leg.fade * show,
     };
 
     // Fora da tela, com folga para a luz que ela espalha.
-    const visible = Math.abs(y) < 1 + shot.size * 2.2 && shot.fade > 0;
+    const visible =
+      (Math.abs(y) < 1 + shot.size * 2.2 && shot.fade > 0) || !!showing;
+    let backdrop: Backdrop | null = null;
     // O primeiro quadro sai sempre, mesmo longe do rubi: é ele que esquenta a placa.
     if (visible || !warm) {
       if (stale) {
@@ -272,7 +324,16 @@ export async function startGem(
         gem!.page(page.canvas);
         stale = false;
       }
-      gem!.draw(visible ? shot : { ...shot, fade: 0 }, page.marks());
+      if (showing) {
+        const around = page.groundAt(...showing.center, size.height * 0.3);
+        backdrop = showing.paint(
+          shot.light,
+          around,
+          1 - clamp(luminance(around) * 1.02),
+          spark,
+        );
+      }
+      gem!.draw(visible ? shot : { ...shot, fade: 0 }, page.marks(), backdrop);
       warm = painted = true;
     } else if (painted) {
       gem!.clear();
@@ -290,7 +351,7 @@ export async function startGem(
     } else {
       lastFrame = 0;
       if (visible) {
-        rest = { shot, count: 1 };
+        rest = { shot, cast: backdrop, count: 1 };
         frame = requestAnimationFrame(settle);
       }
     }
@@ -387,6 +448,7 @@ export async function startGem(
   observer.observe(document.body);
 
   function stop() {
+    if (cast) setCast(false);
     abort.abort();
     observer.disconnect();
     cancelAnimationFrame(frame);
@@ -399,5 +461,7 @@ export async function startGem(
   // O primeiro quadro sai antes de a imagem parada sumir: a troca não pisca.
   cancelAnimationFrame(frame);
   tick(performance.now());
+  const story = act()?.section;
+  if (story) invite(story);
   return stop;
 }

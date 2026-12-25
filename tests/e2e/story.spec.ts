@@ -35,7 +35,7 @@ for (const path of ["/", "/en/"]) {
   }) => {
     await page.goto(path);
     await expect(steps(page)).toHaveCount(4);
-    for (const [step, time] of [0.5, 3, 5.5, 8].entries()) {
+    for (const [step, time] of [0.5, 3, 6.5, 10].entries()) {
       await goTo(page, time);
       await expect.poll(() => inView(page)).toEqual([step]);
       // O palco não alarga a página.
@@ -60,7 +60,7 @@ test("a caixa sai de cena com o quadro dela e volta na subida", async ({
   await expect(box).toBeHidden();
   await goTo(page, 0.5);
   await expect(box).toBeVisible();
-  await goTo(page, 5.5);
+  await goTo(page, 6.5);
   await expect(box).toBeHidden();
   await goTo(page, 0.5);
   await expect(box).toBeVisible();

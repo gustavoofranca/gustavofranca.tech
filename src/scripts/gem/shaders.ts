@@ -462,6 +462,16 @@ uniform float uShadow;
 uniform float uCaustic;
 uniform float uGlow;
 uniform float uFade;
+// O boneco, já pintado: a cor, a profundidade e a sombra dele no chão. Ele só existe entre
+// as duas alturas de uClip (o palco da história) e acima do capítulo de baixo.
+uniform sampler2D uBody;
+uniform highp sampler2D uDeep;
+uniform sampler2D uFloor;
+uniform vec2 uClip;
+// O topo do capítulo de baixo, em ângulo como o clip-path de .chapter-ground: a altura do
+// meio dele e quanto as pontas descem.
+uniform vec2 uEdge;
+uniform float uAway;     // distância do olho ao meio da pedra
 in vec2 vUv;
 out vec4 color;
 
@@ -470,7 +480,19 @@ vec3 film(vec3 x) {
   return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.);
 }
 void main() {
-  vec4 gem = texture(uGem, vUv);
+  vec4 gem = texture(uGem, vUv) * uFade;
+  float corner = clamp(min(vUv.x, 1. - vUv.x) / .16, 0., 1.);
+  float over = vUv.y - (uEdge.x - uEdge.y * (1. - corner));
+  float stage = step(uClip.x, vUv.y) * step(vUv.y, uClip.y) *
+    clamp(over / fwidth(vUv.y) + .5, 0., 1.);
+  vec4 body = texture(uBody, vUv) * stage;
+  // A sombra do chão sai granulada, das poucas amostras: aqui ela é alisada.
+  float under = 0.;
+  vec2 grain = 2.6 / vec2(textureSize(uFloor, 0));
+  for (int i = 0; i < 9; i++) {
+    under += texture(uFloor, vUv + grain * vec2(i % 3 - 1, i / 3 - 1)).r;
+  }
+  under *= stage / 9.;
   vec4 shade = texture(uShade, vUv);
   vec3 glow = texture(uBloom, vUv).rgb * uGlow;
   vec3 light = shade.rgb * uCaustic * uPaper;
@@ -482,10 +504,15 @@ void main() {
   floor_ = floor_ * mix(1., dim, uDay) + tint * stain;
   vec3 stone = pow(film(gem.rgb / max(gem.a, 1e-4)), vec3(1. / 2.2));
   vec3 halo = pow(1. - exp(-glow), vec3(1. / 2.2)) * .9;
-  vec3 rgb = mix(floor_, stone, gem.a) + halo * (1. - .6 * gem.a);
   // A sombra do rubi é avermelhada: parte da luz passa por ele.
-  rgb += vec3(.55, .01, .14) * dim * .55 * uPaper * (1. - gem.a);
-  color = vec4(rgb, max(1. - (1. - dim) * (1. - stain), gem.a)) * uFade;
+  floor_ += vec3(.55, .01, .14) * dim * .55 * uPaper;
+  vec4 page = vec4(floor_, 1. - (1. - dim) * (1. - stain)) * uFade;
+  page = vec4(page.rgb * (1. - under), 1. - (1. - page.a) * (1. - under));
+  page = body + page * (1. - body.a);
+  // Do que está mais perto do olho que o meio da pedra, ela fica atrás.
+  float away = 36. / (11. - 7. * (texture(uDeep, vUv).r * 2. - 1.));
+  float solid = gem.a * (1. - body.a * step(away, uAway));
+  color = vec4(mix(page.rgb, stone, solid) + halo * uFade * (1. - .6 * gem.a), max(page.a, solid));
 }`;
 
 // O contorno de uma palavra gigante, só onde a pedra a cobre: dá para ler através dela.
@@ -500,10 +527,13 @@ void main() {
 export const LINE_FS = `${HEAD}
 uniform sampler2D uWord;
 uniform sampler2D uGem;
+uniform sampler2D uBody;
 uniform float uFade;
 in vec2 vWord;
 out vec4 color;
 void main() {
-  float over = texture(uGem, gl_FragCoord.xy / vec2(textureSize(uGem, 0))).a;
+  vec2 at = gl_FragCoord.xy / vec2(textureSize(uGem, 0));
+  // Atrás do boneco não há palavra para contornar.
+  float over = texture(uGem, at).a * (1. - texture(uBody, at).a);
   color = vec4(texture(uWord, vWord).r * over * uFade);
 }`;

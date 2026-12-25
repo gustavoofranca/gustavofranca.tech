@@ -55,6 +55,17 @@ export interface Mark {
   height: number;
 }
 
+// O boneco da história, pintado antes dela no mesmo WebGL (figure/renderer.ts).
+export interface Backdrop {
+  color: WebGLTexture;
+  depth: WebGLTexture;
+  floor: WebGLTexture;
+  // Embaixo e em cima do palco, em frações da janela contadas de baixo.
+  clip: readonly [low: number, high: number];
+  // Topo do capítulo de baixo: a altura do meio e quanto as pontas em ângulo descem.
+  edge: readonly [height: number, drop: number];
+}
+
 export interface GemOptions {
   outline: Outline;
   bounces: number;
@@ -63,8 +74,8 @@ export interface GemOptions {
   progress?: (part: number) => void;
 }
 
-const EYE = 5;
-const BACK = 0.9;
+export const EYE = 5;
+export const BACK = 0.9;
 const ABSORB: Rgb = [0.24, 3.6, 1.85];
 const FIRE = 0.035;
 const SPREAD = 1.28;
@@ -86,13 +97,18 @@ export interface GemRenderer {
   rough: Promise<void>;
   // Nome da placa de vídeo, quando o navegador conta.
   card: string;
+  gl: WebGL2RenderingContext;
   resize(width: number, height: number, ratio: number): void;
   page(source: TexImageSource): void;
   // Contornos das palavras gigantes, em branco sobre preto.
   words(sources: readonly HTMLCanvasElement[]): void;
   // Apaga o que ficou no canvas, sem desenhar nada.
   clear(): void;
-  draw(frame: GemFrame, marks?: readonly Mark[]): void;
+  draw(
+    frame: GemFrame,
+    marks?: readonly Mark[],
+    backdrop?: Backdrop | null,
+  ): void;
 }
 
 // Sequência que espalha bem as amostras (R2), de 0 a 1 em cada eixo.
@@ -185,6 +201,11 @@ export async function createGem(
     gl.UNSIGNED_BYTE,
     new Uint8Array([255, 255, 255, 255]),
   );
+  // No lugar do boneco quando ele não está: um ponto vazio.
+  const nothing = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, nothing);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
+  plain(gl);
 
   function target(width: number, height: number): Target {
     const texture = gl.createTexture();
@@ -274,6 +295,7 @@ export async function createGem(
 
   return {
     card,
+    gl,
     rough,
 
     resize(width, height, ratio) {
@@ -339,134 +361,151 @@ export async function createGem(
       gl.clear(gl.COLOR_BUFFER_BIT);
     },
 
-    draw(frame, marks = []) {
-      carve(frame.cut);
+    draw(frame, marks = [], backdrop = null) {
       gl.clearColor(0, 0, 0, 0);
-      const still = last ? (frame.still ?? 0) : 0;
-      // As manchas de luz juntam alguns quadros, menos quanto mais a pedra anda.
-      const moved = last
-        ? Math.abs(frame.x - last.x) +
-          Math.abs(frame.y - last.y) +
-          Math.abs(frame.size - last.size) +
-          Math.abs(frame.cut - last.cut)
-        : 1;
-      const fresh = still ? 1 / (still + 1) : Math.min(1, 0.16 + moved * 30);
-      last = frame;
-      count += 1;
-      const shift = spread(count);
-
-      into(stone);
-      if (!still) gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.SCISSOR_TEST);
-      frameStone(frame, stone);
-      const solid = (frame.cut < 1 && rock) || gem;
-      place(solid, frame);
-      read(solid, "uPage", 0, pageTexture);
-      gl.uniform3fv(solid.at("uGround"), frame.ground);
-      gl.uniform1f(solid.at("uNight"), frame.night);
-      gl.uniform1f(solid.at("uDeep"), frame.deep);
-      gl.uniform2f(
-        solid.at("uJitter"),
-        still ? (shift[0] * 2 - 1) / stone.width : 0,
-        still ? (shift[1] * 2 - 1) / stone.height : 0,
-      );
-      if (still) {
-        gl.enable(gl.BLEND);
-        gl.blendColor(0, 0, 0, fresh);
-        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
-      }
-      cover();
-      gl.disable(gl.BLEND);
-      gl.disable(gl.SCISSOR_TEST);
-
-      into(ground);
-      gl.enable(gl.BLEND);
-      gl.blendColor(0, 0, 0, fresh);
-      // Apaga um pouco do que havia: só o fator de destino conta aqui.
-      gl.blendFunc(gl.ZERO, gl.ONE_MINUS_CONSTANT_ALPHA);
-      down.use();
-      read(down, "uFrom", 0, pageTexture);
-      cover();
-      place(photon, frame);
-      gl.uniform2fv(photon.at("uShift"), shift);
-      gl.uniform1f(photon.at("uSpread"), SPREAD);
-      gl.uniform1f(photon.at("uSide"), side);
-      gl.uniform2f(photon.at("uPixels"), ground.width, ground.height);
-      gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE);
-      gl.drawArrays(gl.POINTS, 0, side * side * 9);
-      gl.disable(gl.BLEND);
-
-      // Metade para um quarto: some a emenda entre as manchas. A sombra vai no alfa.
-      into(soft);
-      down.use();
-      gl.uniform1f(down.at("uCut"), 0);
-      read(down, "uFrom", 0, ground.texture);
-      cover();
-      gl.colorMask(false, false, false, true);
-      place(shade, frame);
-      cover();
-      gl.colorMask(true, true, true, true);
-
-      down.use();
-      halves.forEach((half, i) => {
-        into(half);
-        read(
-          down,
-          "uFrom",
-          0,
-          i === 0 ? stone.texture : halves[i - 1]!.texture,
-        );
-        gl.uniform1f(down.at("uCut"), i === 0 ? 1.1 : 0);
-        cover();
-      });
-      up.use();
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE);
-      for (let i = halves.length - 1; i > 0; i -= 1) {
-        into(halves[i - 1]!);
-        read(up, "uFrom", 0, halves[i]!.texture);
-        cover();
-      }
-      gl.disable(gl.BLEND);
-
-      into(null);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      finish.use();
-      read(finish, "uGem", 0, stone.texture);
-      read(finish, "uShade", 1, soft.texture);
-      read(finish, "uBloom", 2, halves[0]!.texture);
-      const paper = frame.ground.map((c) => Math.max(c, 0.09)) as [
-        number,
-        number,
-        number,
-      ];
-      gl.uniform3fv(finish.at("uPaper"), paper);
-      gl.uniform1f(finish.at("uShadow"), frame.shadow);
-      gl.uniform1f(finish.at("uCaustic"), frame.caustic);
-      gl.uniform1f(finish.at("uGlow"), frame.glow);
-      gl.uniform1f(finish.at("uDay"), 1 - frame.night);
-      gl.uniform1f(finish.at("uFade"), frame.fade);
-      cover();
-
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      line.use();
-      gl.uniform1f(line.at("uFade"), frame.fade);
-      for (const mark of marks) {
-        const texture = outlines[mark.word];
-        if (!texture) continue;
-        read(line, "uWord", 0, texture);
-        read(line, "uGem", 1, stone.texture);
-        gl.uniform4f(
-          line.at("uBox"),
-          mark.left * 2 - 1,
-          1 - (mark.top + mark.height) * 2,
-          mark.width * 2,
-          mark.height * 2,
-        );
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
-      gl.disable(gl.BLEND);
+      // Só o boneco à vista: a pedra não custa nada.
+      if (backdrop && frame.fade === 0) last = null;
+      else stoneLight(frame);
+      compose(frame, marks, backdrop);
     },
   };
+
+  // A pedra, a luz que ela joga em volta e o brilho, cada um na textura dele.
+  function stoneLight(frame: GemFrame) {
+    carve(frame.cut);
+    const still = last ? (frame.still ?? 0) : 0;
+    // As manchas de luz juntam alguns quadros, menos quanto mais a pedra anda.
+    const moved = last
+      ? Math.abs(frame.x - last.x) +
+        Math.abs(frame.y - last.y) +
+        Math.abs(frame.size - last.size) +
+        Math.abs(frame.cut - last.cut)
+      : 1;
+    const fresh = still ? 1 / (still + 1) : Math.min(1, 0.16 + moved * 30);
+    last = frame;
+    count += 1;
+    const shift = spread(count);
+
+    into(stone);
+    if (!still) gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.SCISSOR_TEST);
+    frameStone(frame, stone);
+    const solid = (frame.cut < 1 && rock) || gem;
+    place(solid, frame);
+    read(solid, "uPage", 0, pageTexture);
+    gl.uniform3fv(solid.at("uGround"), frame.ground);
+    gl.uniform1f(solid.at("uNight"), frame.night);
+    gl.uniform1f(solid.at("uDeep"), frame.deep);
+    gl.uniform2f(
+      solid.at("uJitter"),
+      still ? (shift[0] * 2 - 1) / stone.width : 0,
+      still ? (shift[1] * 2 - 1) / stone.height : 0,
+    );
+    if (still) {
+      gl.enable(gl.BLEND);
+      gl.blendColor(0, 0, 0, fresh);
+      gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+    }
+    cover();
+    gl.disable(gl.BLEND);
+    gl.disable(gl.SCISSOR_TEST);
+
+    into(ground);
+    gl.enable(gl.BLEND);
+    gl.blendColor(0, 0, 0, fresh);
+    // Apaga um pouco do que havia: só o fator de destino conta aqui.
+    gl.blendFunc(gl.ZERO, gl.ONE_MINUS_CONSTANT_ALPHA);
+    down.use();
+    read(down, "uFrom", 0, pageTexture);
+    cover();
+    place(photon, frame);
+    gl.uniform2fv(photon.at("uShift"), shift);
+    gl.uniform1f(photon.at("uSpread"), SPREAD);
+    gl.uniform1f(photon.at("uSide"), side);
+    gl.uniform2f(photon.at("uPixels"), ground.width, ground.height);
+    gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE);
+    gl.drawArrays(gl.POINTS, 0, side * side * 9);
+    gl.disable(gl.BLEND);
+
+    // Metade para um quarto: some a emenda entre as manchas. A sombra vai no alfa.
+    into(soft);
+    down.use();
+    gl.uniform1f(down.at("uCut"), 0);
+    read(down, "uFrom", 0, ground.texture);
+    cover();
+    gl.colorMask(false, false, false, true);
+    place(shade, frame);
+    cover();
+    gl.colorMask(true, true, true, true);
+
+    down.use();
+    halves.forEach((half, i) => {
+      into(half);
+      read(down, "uFrom", 0, i === 0 ? stone.texture : halves[i - 1]!.texture);
+      gl.uniform1f(down.at("uCut"), i === 0 ? 1.1 : 0);
+      cover();
+    });
+    up.use();
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    for (let i = halves.length - 1; i > 0; i -= 1) {
+      into(halves[i - 1]!);
+      read(up, "uFrom", 0, halves[i]!.texture);
+      cover();
+    }
+    gl.disable(gl.BLEND);
+  }
+
+  // Junta tudo por cima da página.
+  function compose(
+    frame: GemFrame,
+    marks: readonly Mark[],
+    backdrop: Backdrop | null,
+  ) {
+    into(null);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    finish.use();
+    read(finish, "uBody", 4, backdrop?.color ?? nothing);
+    read(finish, "uDeep", 5, backdrop?.depth ?? nothing);
+    read(finish, "uFloor", 6, backdrop?.floor ?? nothing);
+    gl.uniform2fv(finish.at("uClip"), backdrop?.clip ?? [0, 1]);
+    gl.uniform2fv(finish.at("uEdge"), backdrop?.edge ?? [-1, 0]);
+    gl.uniform1f(finish.at("uAway"), EYE - frame.z);
+    read(finish, "uGem", 0, stone.texture);
+    read(finish, "uShade", 1, soft.texture);
+    read(finish, "uBloom", 2, halves[0]!.texture);
+    const paper = frame.ground.map((c) => Math.max(c, 0.09)) as [
+      number,
+      number,
+      number,
+    ];
+    gl.uniform3fv(finish.at("uPaper"), paper);
+    gl.uniform1f(finish.at("uShadow"), frame.shadow);
+    gl.uniform1f(finish.at("uCaustic"), frame.caustic);
+    gl.uniform1f(finish.at("uGlow"), frame.glow);
+    gl.uniform1f(finish.at("uDay"), 1 - frame.night);
+    gl.uniform1f(finish.at("uFade"), frame.fade);
+    cover();
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    line.use();
+    gl.uniform1f(line.at("uFade"), frame.fade);
+    for (const mark of marks) {
+      const texture = outlines[mark.word];
+      if (!texture) continue;
+      read(line, "uWord", 0, texture);
+      read(line, "uGem", 1, stone.texture);
+      read(line, "uBody", 4, backdrop?.color ?? nothing);
+      gl.uniform4f(
+        line.at("uBox"),
+        mark.left * 2 - 1,
+        1 - (mark.top + mark.height) * 2,
+        mark.width * 2,
+        mark.height * 2,
+      );
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.disable(gl.BLEND);
+  }
 }

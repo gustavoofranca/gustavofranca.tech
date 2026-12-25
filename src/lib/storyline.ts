@@ -15,25 +15,44 @@ export interface StoryMoment {
   finale: number;
 }
 
-export const STORY_LENGTH = 8.4;
+export const STORY_LENGTH = 10.4;
 
-const part = (now: number, from: number, to: number) =>
+// Quando cada coisa acontece, do começo ao fim. O boneco segue as mesmas marcas.
+export const CUES = {
+  drop: [-0.6, 0],
+  walks: [
+    [1.2, 2.3],
+    [4.4, 5.5],
+    [8.2, 9.2],
+  ],
+  lid: [2.8, 3.4],
+  rise: [3.4, 4.1],
+  cut: [6.1, 7.9],
+  finale: [9.1, 10],
+} as const;
+
+export type Span = readonly [from: number, to: number];
+
+export const part = (now: number, [from, to]: Span) =>
   Math.max(0, Math.min(1, (now - from) / (to - from)));
 
 // Arranca e para sem tranco.
-const eased = (k: number) => k * k * (3 - 2 * k);
+export const eased = (now: number, span: Span) => {
+  const k = part(now, span);
+  return k * k * (3 - 2 * k);
+};
 
 export function storyAt(time: number): StoryMoment {
   const now = Math.min(time, STORY_LENGTH);
-  const over = (from: number, to: number) => eased(part(now, from, to));
   return {
-    panel: over(1, 2) + over(3.4, 4.4) + over(6.7, 7.6),
-    drop: over(-0.7, 0),
-    lid: over(1.9, 2.7),
-    show: part(now, 2.2, 2.3),
-    rise: over(2.3, 3.2),
+    panel: CUES.walks.reduce((sum, walk) => sum + eased(now, walk), 0),
+    drop: eased(now, CUES.drop),
+    lid: eased(now, CUES.lid),
+    // A pedra aparece com a caixa quase aberta, um instante antes de subir.
+    show: part(now, [CUES.rise[0] - 0.1, CUES.rise[0]]),
+    rise: eased(now, CUES.rise),
     // Um corte atrás do outro, no passo de quem rola.
-    cut: part(now, 4.4, 6.7),
-    finale: over(7.3, 8.3),
+    cut: part(now, CUES.cut),
+    finale: eased(now, CUES.finale),
   };
 }

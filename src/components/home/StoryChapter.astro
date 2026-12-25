@@ -10,7 +10,8 @@ import { t, type Locale } from "@/lib/i18n";
 // A ideia do cliente como um rubi: chega na caixa, sai bruta, é lapidada e fica pronta. A
 // rolagem anda para o lado (src/scripts/story.ts); sem ela são quatro faixas, uma embaixo
 // da outra. Duas camadas, porque o rubi passa entre elas: atrás, chão, texto e o fundo da
-// caixa; na frente, a boca da caixa.
+// caixa; na frente, a boca da caixa. Quando o boneco 3D chega (src/scripts/gem/figure), ele
+// entra no lugar marcado por .story-mark e a caixa passa a ser a dele.
 interface Props {
   locale: Locale;
 }
@@ -61,6 +62,7 @@ const scenes = SCENES.map((scene, i) => ({ ...scene, ...story.steps[i]! }));
         </li>
       ))}
     </ol>
+    <div class="story-mark" data-story-mark aria-hidden="true"></div>
     <StoryBox half="back" />
   </div>
   <div class="story-layer story-front">

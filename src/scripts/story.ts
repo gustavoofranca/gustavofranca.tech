@@ -1,3 +1,4 @@
+import { figureOn, onCast, setAct } from "./gem/act";
 import { mix } from "./gem/math";
 import { setStone } from "./gem/stone";
 import { STORY_LENGTH, storyAt } from "@/lib/storyline";
@@ -39,6 +40,7 @@ export function startStory(): () => void {
   const [raw] = all("raw");
   const gem = section.querySelector<HTMLElement>("[data-gem]")!;
   const stage = tracks[0]!.parentElement!;
+  const [mark] = all("mark");
 
   let live = false;
   let size = { width: 0, height: 0, box: 0, start: 0, travel: 1 };
@@ -53,6 +55,7 @@ export function startStory(): () => void {
     if (raw) raw.style.transform = raw.style.opacity = "";
     gem.style.pointerEvents = "";
     setStone(gem, null);
+    setAct(null);
     shown = NaN;
   }
 
@@ -81,6 +84,14 @@ export function startStory(): () => void {
     if (near === shown) return;
     shown = near;
     const now = storyAt(near);
+    setAct({
+      time: near,
+      section: section!,
+      cut: size.start,
+      stage,
+      gem,
+      mark: mark!,
+    });
     const { width, height, box } = size;
 
     for (const track of tracks) {
@@ -114,7 +125,10 @@ export function startStory(): () => void {
     const grown = mix(ROUGH, 1, now.cut) * mix(1, GROWN, now.finale);
     const risen = mix(INSIDE, ABOVE, now.rise);
     const above = sink + box * mix(DEEP, HIGH, now.rise);
-    gem.style.transform = `translate3d(0, ${above * (1 - stay)}px, 0) scale(${mix(risen, grown, stay)})`;
+    // Com o boneco, quem segura a pedra é ele (figure/cast.ts).
+    if (!figureOn()) {
+      gem.style.transform = `translate3d(0, ${above * (1 - stay)}px, 0) scale(${mix(risen, grown, stay)})`;
+    }
     if (raw) {
       raw.style.opacity = String(now.show);
       raw.style.transform = `translate3d(${-gone * width}px, ${above}px, 0) scale(${risen})`;
@@ -139,9 +153,11 @@ export function startStory(): () => void {
   const options = { signal: abort.signal, passive: true };
   addEventListener("scroll", render, options);
   addEventListener("resize", measure, options);
+  onCast(measure);
   measure();
   return () => {
     abort.abort();
+    onCast(null);
     live = false;
     clear();
   };

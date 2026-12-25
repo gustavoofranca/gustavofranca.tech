@@ -68,7 +68,7 @@ A página desce e os quadros andam para o lado (`StoryChapter.astro`, `story.css
 | Aí eu lapido        | Cada pedaço de rolagem tira um plano da casca; a pedra vira a cada corte |
 | E ela brilha        | Fundo preto: a pedra pronta cresce, gira e acende                        |
 
-A metade direita da tela fica livre para um personagem, ainda por decidir. Sem script ou com movimento reduzido, a seção é uma lista de quatro passos com imagens paradas.
+Quem conduz é o boneco do Gustavo, à direita, com os pés no rodapé e cerca de 80% da altura da tela (52% no celular): pega a caixa, tira a pedra, lapida e ergue o rubi. A caixa é clara com letra rubi, para aparecer nos quatro fundos. Se o arquivo dele não carregar, ficam a caixa em CSS e a pedra. Sem script ou com movimento reduzido, a seção é uma lista de quatro passos com imagens paradas.
 
 ## Outras páginas
 
