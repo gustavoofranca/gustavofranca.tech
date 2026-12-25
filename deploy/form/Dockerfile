@@ -2,7 +2,7 @@
 
 # Servidor do formulário (/api/contato), com o dist/ já gerado por scripts/deploy.sh: o VPS
 # tem 1 vCPU e não precisa rodar o build do Astro. A imagem com build é o Dockerfile da raiz.
-FROM node:24-alpine@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 WORKDIR /app
 # Os motivos de cada variável estão no Dockerfile da raiz.
 ENV NODE_ENV=production \
