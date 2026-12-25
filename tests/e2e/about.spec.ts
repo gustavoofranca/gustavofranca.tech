@@ -117,14 +117,17 @@ test('o Sobre mostra a mesma stack da home, sem "usado em" na lista', async ({
   for (const name of names) await expect(stack).toContainText(name);
 });
 
-test("sem o PDF do CV, não há botão de baixar", async ({ page }) => {
-  // O caso "com CV" fica no teste unit de hasCv: o e2e roda contra o build pronto.
+test("o botão de baixar o CV leva a um PDF que existe", async ({ page }) => {
+  // O caso "sem CV" fica no teste unit de hasCv: o e2e roda contra o build pronto.
   for (const path of ["/sobre", "/en/about"]) {
     await page.goto(path);
-    await expect(
-      page.getByRole("link", { name: /Baixar CV|Download CV/ }),
-    ).toHaveCount(0);
+    const link = page.getByRole("link", { name: /Baixar CV|Download CV/ });
+    await expect(link).toHaveAttribute("download", "");
+    await expect(link).toHaveAttribute("href", "/cv-gustavo-franca.pdf");
   }
+  const pdf = await page.request.get("/cv-gustavo-franca.pdf");
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toContain("application/pdf");
 });
 
 test("JSON-LD ProfilePage e hreflang entre /sobre e /en/about", async ({
