@@ -16,6 +16,17 @@ describe("resolveTechIcon", () => {
     expect(icon?.paths.length).toBeGreaterThan(0);
   });
 
+  it("tem os símbolos dos links de contato", () => {
+    for (const slug of [
+      "lucide:mail",
+      "lucide:arrow-up-right",
+      "github",
+      "whatsapp",
+    ]) {
+      expect(resolveTechIcon(slug)?.paths.length, slug).toBeGreaterThan(0);
+    }
+  });
+
   it("devolve undefined para slug que não existe", () => {
     expect(resolveTechIcon("nao-existe")).toBeUndefined();
     expect(resolveTechIcon("lucide:nao-existe")).toBeUndefined();

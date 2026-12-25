@@ -1,121 +1,99 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectExpectedLabel } from "./helpers/period";
 import { projectsOf } from "./helpers/projects";
 
-for (const [path, cta, locale] of [
-  ["/", "Ver projetos", "pt"],
-  ["/en/", "View projects", "en"],
-] as const) {
-  test(`home ${path}`, async ({ page }) => {
+// O navegador do teste desenha WebGL por software: nele o rubi é sempre a imagem parada,
+// como em quem não tem placa de vídeo. O 3D em si é conferido à mão, com placa de verdade.
+
+const HOMES = [
+  { path: "/", locale: "pt" },
+  { path: "/en/", locale: "en" },
+] as const;
+
+const hero = (page: Page) => page.locator("[data-chapter]").first();
+
+for (const { path, locale } of HOMES) {
+  const pt = locale === "pt";
+
+  test(`home ${path}: um h1 com o nome e dois botões`, async ({ page }) => {
     await page.goto(path);
+    await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Gustavo França",
+      /^\s*Gustavo\s+França\s*$/,
     );
-    await expect(page.getByRole("link", { name: cta })).toBeVisible();
-    await expect(page.getByRole("link", { name: cta }).first()).toHaveAttribute(
-      "href",
-      "#projetos",
-    );
-    // Todos os projetos do conteúdo, não só os destaques.
-    await expect(page.locator("[data-carousel-item]")).toHaveCount(
-      projectsOf(locale).length,
-    );
+    await expect(
+      hero(page).getByRole("link", {
+        name: pt ? "Ver projetos" : "View projects",
+      }),
+    ).toHaveAttribute("href", "#projetos");
+    // Sem o PDF do CV em public/, o segundo botão leva ao contato.
+    await expect(
+      hero(page).getByRole("link", {
+        name: pt ? "Falar comigo" : "Get in touch",
+      }),
+    ).toHaveAttribute("href", pt ? "/contato" : "/en/contact");
+    await expect(
+      page.getByRole("link", { name: /baixar cv|download cv/i }),
+    ).toHaveCount(0);
   });
-}
 
-// "Por dentro do Lumina": a lista diz tudo em HTML, a cena 3D é só decoração.
-for (const [path, title, link, href] of [
-  [
-    "/",
-    "por dentro do Lumina",
-    "Ver o estudo de caso do Lumina",
-    "/projetos/lumina",
-  ],
-  [
-    "/en/",
-    "inside Lumina",
-    "Read the Lumina case study",
-    "/en/projects/lumina",
-  ],
-] as const) {
-  test(`home ${path}: camadas do Lumina`, async ({ page }) => {
-    await page.goto(path);
-    const section = page.getByRole("region", { name: title });
-    await expect(section.getByRole("listitem")).toHaveText([
-      /^React/,
-      /^Caddy/,
-      /^Flask/,
-      /^PostgreSQL/,
-    ]);
-    await expect(section.getByRole("link", { name: link })).toHaveAttribute(
-      "href",
-      href,
-    );
-    await expect(page.getByTestId("layers-scene")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
-    await expect(page.getByTestId("layer")).toHaveText([
-      "React",
-      "Caddy",
-      "Flask",
-      "PostgreSQL",
-    ]);
-  });
-}
-
-// Resto da home (visual branco): Lumina em bloco preto de ponta a ponta, contato em bloco
-// rubi, e nenhum título com o "//" do visual antigo.
-for (const [path, lumina, talk, locale] of [
-  ["/", "por dentro do Lumina", "Falar comigo", "pt"],
-  ["/en/", "inside Lumina", "Get in touch", "en"],
-] as const) {
-  test(`home ${path}: Lumina preto, contato rubi e títulos sem //`, async ({
+  test(`home ${path}: capítulos na ordem, cada um no seu chão`, async ({
     page,
   }) => {
     await page.goto(path);
-    const width = await page.evaluate(
-      () => document.documentElement.clientWidth,
+    const chapters = await page.locator("[data-chapter]").evaluateAll((all) =>
+      all.map((chapter) => {
+        const ground = chapter.querySelector("[data-ground]")!;
+        return {
+          title: chapter.getAttribute("aria-labelledby"),
+          name: chapter.getAttribute("data-chapter"),
+          color: getComputedStyle(ground).backgroundColor,
+        };
+      }),
     );
-
-    const section = page.getByRole("region", { name: lumina });
-    await expect(section).toHaveCSS("background-color", "rgb(0, 0, 0)");
-    const box = (await section.boundingBox())!;
-    expect(box.x).toBe(0);
-    expect(box.width).toBe(width);
-
-    const contact = page.getByRole("region", {
-      name: locale === "pt" ? "Vamos conversar" : "Let's talk",
-    });
-    await expect(contact).toHaveCSS("background-color", "rgb(208, 12, 80)");
-    await expect(contact.getByRole("link", { name: talk })).toHaveAttribute(
-      "href",
-      locale === "pt" ? "/contato" : "/en/contact",
-    );
-    await expect(contact.locator("a[href^='mailto:']")).toHaveCount(1);
-    // "França" gigante: desenho, fora da árvore de acessibilidade.
-    await expect(
-      contact.locator("[aria-hidden=true]", { hasText: "França" }),
-    ).toHaveCount(1);
-
-    const headings = await page
-      .locator("main :is(h1, h2, h3)")
-      .evaluateAll((els) =>
-        els
-          .filter((el) => el.checkVisibility())
-          .map((el) => (el.textContent ?? "").trim()),
-      );
-    expect(headings.filter((text) => text.startsWith("//"))).toEqual([]);
+    expect(chapters.map(({ title, name }) => [title, name])).toEqual([
+      ["hero-title", "paper"],
+      ["about-title", "ink"],
+      ["projects-title", "paper"],
+      ["story-title", "surface"],
+      ["stack-title", "ruby"],
+      ["path-title", "surface"],
+      ["contact-title", "ink"],
+    ]);
+    const colorOf = (name: string) =>
+      chapters.find((chapter) => chapter.name === name)!.color;
+    expect(colorOf("paper")).toBe("rgb(255, 255, 255)");
+    expect(colorOf("ink")).toBe("rgb(0, 0, 0)");
+    expect(colorOf("ruby")).toBe("rgb(208, 12, 80)");
+    // Todo capítulo é uma região com nome para o leitor de tela.
+    for (const { title } of chapters) {
+      await expect(page.locator(`#${title}`)).toHaveText(/\S/);
+    }
   });
-}
 
-// A mini linha do tempo da home usa o mesmo período do Sobre: formatura no futuro
-// não pode aparecer como data fechada.
-for (const [path, label] of [
-  ["/", "(previsão)"],
-  ["/en/", "(expected)"],
-] as const) {
+  test(`home ${path}: todos os projetos do conteúdo, na ordem`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const section = page.locator("#projetos");
+    const projects = projectsOf(locale);
+    await expect(section.getByRole("article")).toHaveCount(projects.length);
+    for (const { slug, title } of projects) {
+      const article = section.getByRole("article", { name: title });
+      await expect(article).toHaveCount(1);
+      const base = pt ? "/projetos" : "/en/projects";
+      await expect(
+        article.locator(`a[href="${base}/${slug}"]`).last(),
+      ).toBeVisible();
+    }
+    await expect(
+      section.getByRole("link", {
+        name: pt ? "Todos os projetos" : "All projects",
+      }),
+    ).toHaveAttribute("href", pt ? "/projetos" : "/en/projects");
+  });
+
   test(`home ${path}: término futuro da graduação é marcado como previsão`, async ({
     page,
   }) => {
@@ -124,152 +102,162 @@ for (const [path, label] of [
       page
         .locator("main li")
         .filter({ hasText: "Centro Universitário Campo Real" }),
-      label,
+      pt ? "(previsão)" : "(expected)",
     );
   });
-}
 
-// Sem public/cv-gustavo-franca.pdf no repositório, o botão não pode aparecer
-// (o caso "com CV" fica no teste unit de hasCv: o e2e roda contra o build pronto).
-test("sem o PDF do CV, não há botão de baixar", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("link", { name: "Baixar CV" })).toHaveCount(0);
-});
-
-test.describe("em 360 px", () => {
-  test.use({ viewport: { width: 360, height: 800 } });
-
-  for (const path of ["/", "/en/"]) {
-    test(`${path} não tem rolagem horizontal`, async ({ page }) => {
-      await page.goto(path);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
-    });
-  }
-});
-
-// Movimento reduzido: o axe mede o estado final. O site tem um tema só.
-for (const path of ["/", "/en/"]) {
-  test(`axe sem violações sérias em ${path}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(path);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    const serious = violations.filter(
-      (v) => v.impact === "serious" || v.impact === "critical",
-    );
-    expect(
-      serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`),
-    ).toEqual([]);
-  });
-}
-
-// Topo: o nome gigante é desenho; o h1 diz o nome inteiro uma vez, e o texto visível
-// aparece sem JavaScript.
-for (const [path, name, first, second] of [
-  ["/", "Gustavo França", "Ver projetos", "Falar comigo"],
-  ["/en/", "Gustavo França", "View projects", "Get in touch"],
-] as const) {
-  test(`topo ${path}: um h1, dois botões e o nome visível`, async ({
+  test(`home ${path}: um e-mail só, no contato, e nada de rascunho à vista`, async ({
     page,
   }) => {
     await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-    const hero = page.getByTestId("hero");
-    await expect(hero.getByRole("link", { name: first })).toBeVisible();
-    await expect(hero.getByRole("link", { name: second })).toBeVisible();
-    // Só o h1 carrega o nome na árvore de acessibilidade: as letras são aria-hidden.
-    const tree = await page.getByTestId("hero").ariaSnapshot();
-    expect(tree).toContain('heading "Gustavo França"');
-    expect(tree.match(/Gustavo(?! França)/g)).toBeNull();
+    const mail = page.locator('main a[href^="mailto:"]');
+    await expect(mail).toHaveCount(1);
+    await expect(
+      page.locator('[aria-labelledby="contact-title"] a[href^="mailto:"]'),
+    ).toHaveCount(1);
+    await expect(page.locator("main")).not.toContainText("TODO(gustavo)");
+    for (const heading of await page.getByRole("heading").allTextContents()) {
+      expect(heading).not.toContain("//");
+    }
   });
+
+  test(`home ${path}: axe sem violações sérias`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(
+      violations
+        .filter(({ impact }) => impact === "serious" || impact === "critical")
+        .map(({ id, nodes }) => [id, nodes.map(({ target }) => target)]),
+    ).toEqual([]);
+  });
+
+  test(`home ${path}: sem rolagem horizontal em 360 px`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(path);
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(0);
+  });
+}
+
+test("no fim, o boneco parado acena até o 3D ligar", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const hello = page.locator("[data-figure] img");
+  await hello.scrollIntoViewIfNeeded();
+  await expect(hello).toBeVisible();
+  await expect
+    .poll(() => hello.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+});
+
+test("os ícones da aba e do celular existem", async ({ page, request }) => {
+  await page.goto("/");
+  const icons = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((all) => all.map((one) => (one as HTMLLinkElement).href));
+  expect(icons).toHaveLength(3);
+  for (const icon of icons) expect((await request.get(icon)).ok()).toBe(true);
+});
+
+// As letras do nome inteiras dentro da janela, da largura mais estreita à mais larga.
+async function expectNameInside(page: Page, width: number) {
+  const words = page.locator("#hero-title > span");
+  await expect(words).toHaveText(["Gustavo", "França"]);
+  for (const word of await words.all()) {
+    const box = (await word.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.height).toBeGreaterThan(0);
+  }
+}
+
+for (const width of [360, 768, 1280, 1920]) {
+  test(`o nome cabe inteiro em ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await expectNameInside(page, width);
+  });
+}
+
+async function expectStillGem(page: Page) {
+  const still = hero(page).locator(".gem-still");
+  await expect(still).toBeVisible();
+  await expect
+    .poll(() => still.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(still).toHaveCSS("opacity", "1");
+  await expect(page.locator(".gem-canvas")).toHaveCount(0);
 }
 
 test.describe("sem JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("o nome gigante já está desenhado, inteiro e dentro da tela", async ({
+  test("o nome, o rubi parado e os projetos já estão na página", async ({
     page,
   }) => {
     await page.goto("/");
-    const letters = page.locator("[data-hero-name] > span");
-    await expect(letters).toHaveCount(7);
-    await expect(letters.first()).toBeVisible();
-    const box = await page.locator("[data-hero-name]").boundingBox();
-    const first = await letters.first().boundingBox();
-    const last = await letters.last().boundingBox();
-    expect(first!.x).toBeGreaterThanOrEqual(0);
-    expect(last!.x + last!.width).toBeLessThanOrEqual(box!.x + box!.width);
+    await expect(page.locator("#hero-title")).toBeVisible();
+    await expect(hero(page).locator(".gem-still")).toBeVisible();
+    await expect(page.locator("#projetos article")).toHaveCount(
+      projectsOf("pt").length,
+    );
   });
 });
 
-// O nome cabe em qualquer largura, em qualquer posição do bloco, sem cortar o G.
-for (const width of [360, 768, 1280, 1920]) {
-  test(`o nome não estoura nem é cortado em ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    const hero = page.getByTestId("hero");
-    const heroBox = (await hero.boundingBox())!;
-    const letters = page.locator("[data-hero-name] > span");
-    const first = (await letters.first().boundingBox())!;
-    const last = (await letters.last().boundingBox())!;
-    expect(first.x).toBeGreaterThanOrEqual(heroBox.x);
-    expect(last.x + last.width).toBeLessThanOrEqual(heroBox.x + heroBox.width);
-    // Altura do topo inteira: a letra de cima não passa do topo da caixa.
-    expect(first.y).toBeGreaterThanOrEqual(heroBox.y);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+test("com movimento reduzido, o rubi é a imagem parada e o motor nem baixa", async ({
+  page,
+}) => {
+  const engine: string[] = [];
+  page.on("request", (request) => {
+    if (/\/director\./.test(request.url())) engine.push(request.url());
   });
-}
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expectStillGem(page);
+  expect(engine).toEqual([]);
+});
 
-// "Como eu trabalho" e a frase-manifesto (rascunhos do about.json).
-for (const [path, title, manifestoTitle] of [
-  ["/", "Como eu trabalho", "Manifesto"],
-  ["/en/", "How I work", "Manifesto"],
-] as const) {
-  test(`home ${path}: Como eu trabalho tem quatro princípios`, async ({
-    page,
-  }) => {
-    await page.goto(path);
-    const section = page.getByRole("region", { name: title });
-    await expect(
-      section.getByRole("heading", { level: 2, name: title }),
-    ).toBeVisible();
-    await expect(section.getByTestId("principle")).toHaveCount(4);
-  });
+test("sem placa de vídeo, o rubi volta à imagem parada e a página não trava", async ({
+  page,
+}) => {
+  const engine = page.waitForResponse(/\/director\./);
+  await page.goto("/");
+  await engine;
+  await expect(page.locator("html")).not.toHaveClass(/gem-(loading|on)/);
+  await expectStillGem(page);
+  await expect(page.locator(".gem-wait")).toHaveCount(0);
+  // Travada, a página respondia a 2 quadros por segundo.
+  const frames = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const start = performance.now();
+        let count = 0;
+        const tick = () => {
+          count += 1;
+          if (performance.now() - start < 1000) requestAnimationFrame(tick);
+          else resolve(count);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  expect(frames).toBeGreaterThan(10);
+});
 
-  test(`home ${path}: o manifesto aparece uma vez para o leitor de tela`, async ({
-    page,
-  }) => {
-    await page.goto(path);
-    const section = page.getByRole("region", { name: manifestoTitle });
-    await expect(
-      section.getByRole("heading", { level: 2, name: manifestoTitle }),
-    ).toHaveCount(1);
-    const phrase = section.getByTestId("manifesto");
-    // innerText sem tirar nada: a frase aparece uma única vez (cópia e Ctrl+F).
-    const text = (await phrase.innerText()).replace(/\s+/g, " ").trim();
-    const words = await phrase.locator(".manifesto-word").count();
-    expect(words).toBeGreaterThan(3);
-    expect(text.split(" ").length).toBe(words);
+test("se o motor do rubi não baixa, a imagem parada fica no lugar", async ({
+  page,
+}) => {
+  await page.route(/\/director\./, (route) => route.abort());
+  const failed = page.waitForEvent("requestfailed", {
+    predicate: (request) => /\/director\./.test(request.url()),
   });
-}
-
-for (const path of ["/", "/en"]) {
-  test(`${path}: a faixa de números do Lumina mostra 3 itens`, async ({
-    page,
-  }) => {
-    await page.goto(path);
-    const items = page.getByTestId("lumina-metric");
-    await expect(items).toHaveCount(3);
-    await expect(page.getByTestId("lumina-metrics").locator("dd")).toHaveCount(
-      3,
-    );
-    await expect(page.locator("main")).not.toContainText("TODO(gustavo)");
-  });
-}
+  await page.goto("/");
+  await failed;
+  await expect(page.locator("html")).not.toHaveClass(/gem-(loading|on)/);
+  await expectStillGem(page);
+});

@@ -1,0 +1,431 @@
+/* A história do rubi (StoryChapter.astro). Primeiro a versão parada: quatro faixas, uma por
+   etapa. No fim do arquivo, a versão que anda de lado com a rolagem. */
+
+.story {
+  --stage: clamp(17rem, 84vw, 21rem);
+  /* A pedra e a caixa ficam aqui, contado do canto da cena. */
+  --at-x: 50%;
+  --at-y: calc(100% - var(--stage) / 2 - var(--cut));
+  --gem-h: 14rem;
+  --box: 11rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.story-layer,
+.story-track {
+  display: contents;
+}
+
+.story-layer > *,
+.story-track > * {
+  grid-column: 1;
+}
+
+.story-scene,
+.story-text {
+  position: relative;
+}
+
+:is(.story-scene, .story-text):nth-child(1),
+.story-box {
+  grid-row: 1;
+}
+
+:is(.story-scene, .story-text):nth-child(2),
+.story-raw {
+  grid-row: 2;
+}
+
+:is(.story-scene, .story-text):nth-child(3) {
+  grid-row: 3;
+}
+
+:is(.story-scene, .story-text):nth-child(4),
+.story-gem {
+  grid-row: 4;
+}
+
+.story-ground {
+  position: absolute;
+  inset: 0;
+  top: calc(-1 * var(--cut));
+  z-index: -1;
+  background-color: var(--bg);
+  clip-path: polygon(
+    0 var(--cut),
+    16% 0,
+    84% 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%
+  );
+}
+
+.story-text {
+  padding-top: calc(var(--cut) + 4rem);
+  padding-bottom: calc(var(--stage) + var(--cut));
+}
+
+.story-text h3 {
+  max-width: 11ch;
+  font-size: clamp(2.75rem, 7vw, 6.75rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.story-text p {
+  max-width: 27ch;
+  margin-top: 1.25rem;
+  font-size: clamp(1.25rem, 1.75vw, 1.75rem);
+  line-height: 1.375;
+  text-wrap: pretty;
+}
+
+.story-word {
+  display: none;
+}
+
+/* A ideia já é da cor do rubi. */
+.story-scene:first-child .story-word {
+  color: var(--ruby);
+}
+
+.story-still {
+  position: absolute;
+  top: var(--at-y);
+  left: var(--at-x);
+  height: var(--gem-h);
+  aspect-ratio: 0.8 / 1.06;
+  translate: -50% -50%;
+}
+
+/* Estas não moram numa faixa: quem as posiciona é a linha da grade. */
+.story-gem,
+.story-raw {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  height: var(--gem-h);
+  aspect-ratio: 0.8 / 1.06;
+  margin-bottom: calc(var(--stage) / 2 + var(--cut) - var(--gem-h) / 2);
+}
+
+html.gem-on .story-scene:nth-child(4) .story-still {
+  visibility: hidden;
+}
+
+.story-box {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  width: 0;
+  height: 0;
+  margin-bottom: calc(var(--stage) / 2 + var(--cut));
+  perspective: 90rem;
+  pointer-events: none;
+}
+
+.story-box-front {
+  z-index: 2;
+}
+
+/* Onde o boneco fica de pé: a base e a altura dele. Só o script lê. */
+.story-mark {
+  display: none;
+}
+
+.box {
+  --deep: calc(var(--box) / 2);
+  --tall: calc(var(--box) * 0.42);
+  position: absolute;
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(-33deg);
+}
+
+.box > * {
+  position: absolute;
+  left: calc(-1 * var(--deep));
+  width: var(--box);
+}
+
+.box-wall {
+  top: calc(-1 * var(--tall));
+  height: calc(var(--tall) * 2);
+}
+
+.box-wall[data-side="front"] {
+  display: flex;
+  align-items: end;
+  padding: 0 0 7% 8%;
+  background-color: var(--box-front);
+  color: var(--box-text);
+  font-size: calc(var(--box) * 0.17);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  transform: translateZ(var(--deep));
+}
+
+.box-wall[data-side="right"] {
+  background-color: var(--box-side);
+  transform: rotateY(90deg) translateZ(var(--deep));
+}
+
+.box-wall[data-side="back"] {
+  background-color: var(--box-in-dim);
+  transform: translateZ(calc(-1 * var(--deep)));
+}
+
+.box-wall[data-side="left"] {
+  background-color: var(--box-in);
+  transform: rotateY(-90deg) translateZ(var(--deep));
+}
+
+.box-floor,
+.box-shade {
+  top: calc(-1 * var(--deep));
+  height: var(--box);
+  transform: translateY(var(--tall)) rotateX(90deg);
+}
+
+.box-floor {
+  background-color: var(--box-in-dark);
+}
+
+/* A sombra cai para o lado oposto ao da luz, dura como a do rubi. */
+.box-shade {
+  background-color: var(--box-shade);
+  clip-path: polygon(8% 0, 100% 0, 100% 78%, 72% 100%, 0 100%, 0 14%);
+  transform: translateY(var(--tall)) rotateX(90deg) translate(62%, 26%)
+    scale(1.25, 1.05);
+}
+
+.box-flap {
+  top: 0;
+  height: var(--deep);
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+/* Fechada. Aberta, quem gira é o script. */
+.box-flap[data-side="front"] {
+  transform: translate3d(0, calc(-1 * var(--tall)), var(--deep)) rotateX(-90deg);
+}
+
+.box-flap[data-side="right"] {
+  transform: rotateY(90deg) translate3d(0, calc(-1 * var(--tall)), var(--deep))
+    rotateX(-90deg);
+}
+
+.box-flap[data-side="back"] {
+  transform: rotateY(180deg) translate3d(0, calc(-1 * var(--tall)), var(--deep))
+    rotateX(-90deg);
+}
+
+.box-flap[data-side="left"] {
+  transform: rotateY(-90deg) translate3d(0, calc(-1 * var(--tall)), var(--deep))
+    rotateX(-90deg);
+}
+
+.box-flap::before,
+.box-flap::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  backface-visibility: hidden;
+}
+
+.box-flap::before {
+  background-color: var(--box-in);
+}
+
+.box-flap::after {
+  background-color: var(--box-top);
+  transform: rotateY(180deg);
+}
+
+@media (min-width: 900px) {
+  .story {
+    --at-x: 70%;
+    --at-y: 50%;
+    --gem-h: 22rem;
+    --box: 17rem;
+  }
+
+  .story-text {
+    min-height: 40rem;
+    padding-top: calc(var(--cut) + 6rem);
+    padding-bottom: calc(var(--cut) + 6rem);
+  }
+
+  .story-gem,
+  .story-raw {
+    align-self: center;
+    justify-self: start;
+    margin-block: 0;
+    margin-left: calc(var(--at-x) - var(--gem-h) * 0.377);
+  }
+
+  .story-box {
+    align-self: center;
+    justify-self: start;
+    margin-block: 0;
+    margin-left: var(--at-x);
+  }
+}
+
+/* Com rolagem: as camadas ficam presas na janela e os quadros passam para o lado. Janela
+   baixa demais para o texto e a pedra continua com as faixas. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+  html:not(.no-story) .story {
+    --at-x: 50%;
+    --at-y: 69svh;
+    --gem-h: min(37svh, 92vw);
+    --box: min(25svh, 54vw);
+    --figure-h: 52svh;
+    --figure-x: 57%;
+    /* Uma tela para o palco e meia para cada passo de storyline.ts. */
+    height: calc(var(--cut) + 100lvh + 10.4 * 50svh);
+    grid-template-rows: minmax(0, 1fr);
+    /* O palco começa embaixo do corte: o quadro vizinho não cobre o canto. */
+    padding-top: var(--cut);
+    /* O texto está abaixo do fundo da seção: sem isto ela ficaria com o ponteiro. */
+    pointer-events: none;
+
+    .story-layer {
+      display: block;
+      position: sticky;
+      top: 0;
+      grid-area: 1 / 1;
+      height: 100lvh;
+      overflow-x: clip;
+    }
+
+    /* Atrás do rubi, e atrás também do corte do capítulo seguinte. */
+    .story-back {
+      z-index: -1;
+    }
+
+    .story-front {
+      z-index: 2;
+    }
+
+    .story-track {
+      display: grid;
+      position: absolute;
+      inset: 0;
+      grid-auto-columns: 100%;
+      grid-auto-flow: column;
+    }
+
+    :is(.story-scene, .story-text) {
+      grid-area: auto;
+    }
+
+    .story-scene {
+      isolation: isolate;
+    }
+
+    .story-ground {
+      top: 0;
+      left: calc(-1 * var(--cut));
+      clip-path: polygon(
+        var(--cut) 0,
+        100% 0,
+        100% 100%,
+        var(--cut) 100%,
+        0 84%,
+        0 16%
+      );
+    }
+
+    .story-text {
+      min-height: 0;
+      padding-top: calc(var(--header-h) + 1.5svh);
+      /* O quadro seguinte aparece uma lasca à direita: o texto não encosta nela. */
+      padding-right: calc(var(--cut) + 0.75rem);
+      padding-bottom: 0;
+    }
+
+    .story-text > * {
+      pointer-events: auto;
+      width: fit-content;
+    }
+
+    .story-word {
+      display: block;
+      position: absolute;
+      bottom: calc(100lvh - 100svh + 1.5svh);
+      left: 3vw;
+      z-index: 0;
+      font-size: min(35vw, 30svh);
+      white-space: nowrap;
+    }
+
+    .story-gem,
+    .story-raw {
+      position: absolute;
+      top: var(--at-y);
+      left: var(--at-x);
+      margin: 0;
+      translate: -50% -50%;
+    }
+
+    .story-gem {
+      pointer-events: auto;
+    }
+
+    .story-box {
+      position: absolute;
+      top: var(--at-y);
+      left: var(--at-x);
+      margin: 0;
+    }
+
+    .story-mark {
+      display: block;
+      position: absolute;
+      top: calc(98svh - var(--figure-h));
+      left: var(--figure-x);
+      height: var(--figure-h);
+      visibility: hidden;
+    }
+  }
+
+  html.figure-on:not(.no-story) .story .story-box {
+    visibility: hidden;
+  }
+
+  /* Quem a mostra é o script, quando a caixa abre. */
+  html:not(.no-story) .story .story-raw {
+    opacity: 0;
+  }
+
+  html.gem-on:not(.no-story) .story :is(.story-still, .story-raw) {
+    visibility: hidden;
+  }
+
+  @media (min-width: 900px) {
+    html:not(.no-story) .story {
+      --at-x: 69%;
+      --at-y: 52svh;
+      --gem-h: min(60svh, 42vw);
+      --box: min(38svh, 25vw);
+      --figure-h: min(80svh, 58vw);
+      --figure-x: 75%;
+
+      .story-text {
+        padding-top: calc(var(--header-h) + 5svh);
+      }
+
+      .story-word {
+        bottom: calc(100lvh - 100svh + 2svh);
+        left: 2.4vw;
+        font-size: min(29vw, 50svh);
+      }
+    }
+  }
+}

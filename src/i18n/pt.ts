@@ -5,20 +5,22 @@ const pt = {
   meta: {
     siteName: "Gustavo França",
     jobTitle: "Desenvolvedor full-stack",
+    // Depois do nome, no título da home: é o que aparece no resultado da busca.
+    homeTitle: "Desenvolvedor full-stack em Guarapuava, PR",
     homeDescription:
-      "Portfólio de Gustavo França, desenvolvedor full-stack: projetos, estudos de caso e contato.",
+      "Desenvolvedor full-stack em Guarapuava, Paraná. Sites, sistemas web e IA aplicada, com projetos no ar e estudos de caso.",
     projectsDescription:
       "Projetos de Gustavo França com estudo de caso: contexto, arquitetura, desafios e resultado.",
     aboutDescription:
-      "Quem é Gustavo França: formação, trajetória, idiomas e a stack que usa, com os projetos que provam cada tecnologia.",
+      "Quem é Gustavo França, desenvolvedor full-stack em Guarapuava, PR: formação, trajetória, idiomas e a stack que usa nos projetos.",
     nowDescription:
-      "O que Gustavo França está estudando, construindo e lendo neste momento.",
+      "O que Gustavo França está estudando neste momento: arquitetura de software, estruturas de dados e inteligência artificial.",
     contactDescriptionNoForm:
-      "Fale com Gustavo França, desenvolvedor full-stack: e-mail e GitHub.",
+      "Fale com Gustavo França, desenvolvedor full-stack em Guarapuava, PR: e-mail e GitHub.",
     privacyDescriptionNoForm:
       "Como o site de Gustavo França trata os seus dados: não há formulário, e o site não grava cookies.",
     contactDescription:
-      "Fale com Gustavo França, desenvolvedor full-stack: formulário de contato, e-mail e GitHub.",
+      "Fale com Gustavo França, desenvolvedor full-stack em Guarapuava, PR: formulário de contato, e-mail e GitHub.",
     privacyDescription:
       "Como o site de Gustavo França trata os seus dados: o formulário envia e não guarda nada, e o site não grava cookies.",
     // Texto alternativo da imagem Open Graph. {title} é o título completo da página.
@@ -41,9 +43,10 @@ const pt = {
     en: "English",
   },
   hero: {
-    available: "disponível para oportunidades",
+    // Cabe em uma linha no celular: com duas, a frase de cima sobe para o rubi.
+    available: "Guarapuava, PR. Aberto a oportunidades.",
     // "full-stack" não quebra no hífen: o Hero o embrulha em nowrap.
-    role: "Desenvolvedor full-stack: web, APIs e mobile.",
+    role: "Desenvolvedor full-stack: web, APIs, mobile e IA.",
     seeProjects: "Ver projetos",
     downloadCv: "Baixar CV",
     talkToMe: "Falar comigo",
@@ -54,33 +57,45 @@ const pt = {
     fullTimeline: "Trajetória completa",
     present: "atual",
     contactText: "Tem uma vaga ou um projeto em mente? Me escreva.",
-    layers: {
-      react: "A interface que a agência usa.",
-      caddy: "HTTPS automático e cabeçalhos de segurança, no meu VPS.",
-      flask: "A API e um worker só para os jobs.",
-      postgresql: "Banco gerenciado no Supabase.",
-      caseStudy: "Ver o estudo de caso do Lumina",
-    },
+    moreAbout: "Mais sobre mim",
+    // Dica do cursor sobre o rubi.
+    drag: "Arraste",
+    // Embaixo do rubi, só se o 3D demorar a ficar pronto.
+    loadingGem: "Lapidando o rubi…",
   },
-  carousel: {
-    title: "Projetos",
-    viewProject: "Ver projeto",
-    viewAll: "Ver todos os projetos",
-    skip: "Pular projetos",
-    previous: "Projeto anterior",
-    next: "Próximo projeto",
-    // {n} e {total} são trocados no navegador.
-    counter: "{n} de {total}",
+  // A história do rubi na home: a ideia chega bruta e sai lapidada.
+  story: {
+    title: "Da ideia ao projeto",
+    box: "sua ideia",
+    steps: [
+      {
+        word: "ideia",
+        title: "Você teve uma ideia.",
+        text: "Ela ainda está fechada: sem tela, sem prazo, sem forma. Mas tem valor, e é daí que eu começo.",
+      },
+      {
+        word: "bruta",
+        title: "Eu recebi.",
+        text: "Abro com você e olho de perto: que problema ela resolve, para quem, e o que pode ficar para depois.",
+      },
+      {
+        word: "corte",
+        title: "Aí eu lapido.",
+        text: "Um corte de cada vez. Você vê cada parte ficar pronta, testa e diz o que mudar.",
+      },
+      {
+        word: "rubi",
+        title: "E ela brilha.",
+        text: "No ar, rápida e fácil de usar. E, quando a ideia crescer, dá para lapidar de novo.",
+      },
+    ],
   },
   sections: {
     howIWork: "Como eu trabalho",
-    manifesto: "Manifesto",
-    insideLumina: "Por dentro do Lumina",
     timeline: "Trajetória",
     allProjects: "Projetos",
-    academicArchive: "Arquivo acadêmico",
     languages: "Idiomas",
-    links: "Links diretos",
+    links: "Fale direto comigo",
     courses: "Cursos",
   },
   stack: {
@@ -106,10 +121,6 @@ const pt = {
     studying: "Estudando",
     building: "Construindo",
     reading: "Lendo",
-  },
-  lumina: {
-    // aria-label da faixa de números do bloco "Por dentro do Lumina".
-    metricsTitle: "Números do Lumina",
   },
   about: {
     title: "Sobre mim",
@@ -156,8 +167,10 @@ const pt = {
   },
   contact: {
     title: "Vamos conversar",
-    introNoForm: "Me escreva por e-mail.",
-    intro: "Escreva e eu respondo por e-mail.",
+    introNoForm:
+      "Tem uma vaga, um projeto ou uma dúvida? Me escreva por e-mail.",
+    intro:
+      "Tem uma vaga, um projeto ou uma dúvida? Escreva aqui e eu respondo por e-mail.",
     form: {
       label: "Formulário de contato",
       name: "Nome",
@@ -167,7 +180,7 @@ const pt = {
       // Campo-isca escondido: só robô preenche.
       honeypot: "Deixe este campo vazio",
       send: "Enviar mensagem",
-      sending: "Enviando...",
+      sending: "Enviando…",
       success: "Mensagem enviada. Respondo em breve.",
       // {email} é trocado pelo e-mail de contato (src/lib/site.ts).
       errors: {
@@ -190,7 +203,7 @@ const pt = {
     },
     copyEmail: "Copiar e-mail",
     emailCopied: "E-mail copiado",
-    copyFailed: "Não consegui copiar. O e-mail está aqui ao lado.",
+    copyFailed: "Não consegui copiar. Selecione o e-mail acima.",
     github: "GitHub",
     whatsapp: "Conversar no WhatsApp",
   },
@@ -203,7 +216,8 @@ const pt = {
       {
         heading: "Formulário de contato",
         paragraphs: [
-          "Quando você envia o formulário, o nome, o e-mail e a mensagem vão direto por e-mail para {email}. O site não guarda nada em banco de dados: envia e esquece.",
+          "Quando você envia o formulário, o nome, o e-mail e a mensagem vão por e-mail para {email}. O site não guarda nada em banco de dados: envia e esquece.",
+          "No caminho, a mensagem passa por dois serviços: o Brevo, que faz o envio, e o ImprovMX, que a encaminha para a minha caixa de entrada. Cada um segue a própria política de privacidade.",
           "A mensagem fica na minha caixa de entrada, como qualquer e-mail que você me mandasse, e uso o seu endereço só para responder.",
         ],
       },
@@ -263,7 +277,7 @@ const pt = {
   },
   palette: {
     open: "Abrir paleta de comandos",
-    placeholder: "Digite um comando ou busque...",
+    placeholder: "Digite um comando ou busque…",
     label: "Paleta de comandos",
     loadError: "Não consegui carregar a paleta.",
     retry: "Tentar de novo",
@@ -283,6 +297,7 @@ const pt = {
   },
   footer: {
     now: "Agora",
+    place: "Guarapuava, PR.",
     rights: "Todos os direitos reservados.",
     privacy: "Privacidade",
     builtWith: "Feito com Astro e React.",

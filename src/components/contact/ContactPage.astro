@@ -1,5 +1,7 @@
 ---
-import SectionTitle from "@/components/home/SectionTitle.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
+import Title from "@/components/Title.astro";
 import DirectLinks from "@/components/contact/DirectLinks.astro";
 import StatusMessages from "@/components/contact/StatusMessages.astro";
 import { ContactForm } from "@/components/islands/ContactForm";
@@ -32,23 +34,33 @@ const siteKey = getFlags().contactForm
   : undefined;
 ---
 
-<div class="page-x pt-[clamp(3rem,7vw,6rem)] pb-[clamp(4rem,9vw,8rem)]">
-  <SectionTitle id="contact-title" as="h1" label={dict.contact.title} />
-  <p class="mt-5 max-w-prose text-xl text-muted">
-    {siteKey ? dict.contact.intro : dict.contact.introNoForm}
-  </p>
+<Chapter ground="ruby" labelledby="contact-title" class="beside beside-short">
+  <div class="beside-gem">
+    <Gem locale={locale} on="ruby" pose={[-0.25, -0.35, -0.3]} eager />
+  </div>
+  <div class="front">
+    <Title id="contact-title" as="h1" label={dict.contact.title} />
+    <p class="mt-5 max-w-[30rem] text-[clamp(1.25rem,1.7vw,1.625rem)] leading-snug">
+      {siteKey ? dict.contact.intro : dict.contact.introNoForm}
+    </p>
+  </div>
+</Chapter>
 
+<Chapter
+  ground="paper"
+  class="front pt-[calc(var(--cut)+3rem)] pb-[calc(var(--cut)+5rem)]"
+>
   <div
     class:list={[
-      "mt-12 grid gap-14 md:mt-16 md:gap-20",
-      siteKey ? "md:grid-cols-[minmax(0,1fr)_18rem]" : "max-w-md",
+      "grid gap-14 lg:gap-20",
+      siteKey ? "md:grid-cols-[minmax(0,1fr)_20rem]" : "max-w-md",
     ]}
   >
     {siteKey && (
       <div class="max-w-3xl">
         <StatusMessages locale={locale} />
         <ContactForm
-          client:visible
+          client:afterload
           locale={locale}
           siteKey={siteKey}
           action="/api/contato"
@@ -70,4 +82,4 @@ const siteKey = getFlags().contactForm
     )}
     <DirectLinks locale={locale} />
   </div>
-</div>
+</Chapter>

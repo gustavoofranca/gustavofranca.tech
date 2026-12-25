@@ -4,20 +4,21 @@ const en = {
   meta: {
     siteName: "Gustavo França",
     jobTitle: "Full-stack Developer",
+    homeTitle: "Full-stack Developer in Guarapuava, Brazil",
     homeDescription:
-      "Portfolio of Gustavo França, full-stack developer: projects, case studies and contact.",
+      "Full-stack developer in Guarapuava, Paraná, Brazil. Websites, web systems and applied AI, with live projects and case studies.",
     projectsDescription:
       "Projects by Gustavo França with case studies: context, architecture, challenges and results.",
     aboutDescription:
-      "Who Gustavo França is: education, background, languages and the stack he uses, with the projects that back up each technology.",
+      "Gustavo França, full-stack developer in Guarapuava, Brazil: education, background, languages and the stack behind the projects.",
     nowDescription:
-      "What Gustavo França is studying, building and reading right now.",
+      "What Gustavo França is studying right now: software architecture, data structures and artificial intelligence.",
     contactDescriptionNoForm:
-      "Get in touch with Gustavo França, full-stack developer: email and GitHub.",
+      "Get in touch with Gustavo França, full-stack developer in Guarapuava, Brazil: email and GitHub.",
     privacyDescriptionNoForm:
       "How Gustavo França's site handles your data: there is no form, and this site sets no cookies.",
     contactDescription:
-      "Get in touch with Gustavo França, full-stack developer: contact form, email and GitHub.",
+      "Get in touch with Gustavo França, full-stack developer in Guarapuava, Brazil: contact form, email and GitHub.",
     privacyDescription:
       "How Gustavo França's site handles your data: the form sends and stores nothing, and this site sets no cookies.",
     ogImageAlt: "Share card: {title}",
@@ -39,8 +40,8 @@ const en = {
     en: "English",
   },
   hero: {
-    available: "open to opportunities",
-    role: "Full-stack developer: web, APIs and mobile.",
+    available: "Guarapuava, Brazil. Open to opportunities.",
+    role: "Full-stack developer: web, APIs, mobile and AI.",
     seeProjects: "View projects",
     downloadCv: "Download CV",
     talkToMe: "Get in touch",
@@ -51,33 +52,45 @@ const en = {
     fullTimeline: "Full timeline",
     present: "present",
     contactText: "Have a role or a project in mind? Write to me.",
-    layers: {
-      react: "The interface the agency uses.",
-      caddy: "Automatic HTTPS and security headers, on my VPS.",
-      flask: "The API and a worker just for jobs.",
-      postgresql: "Managed database on Supabase.",
-      caseStudy: "Read the Lumina case study",
-    },
+    moreAbout: "More about me",
+    // Dica do cursor sobre o rubi.
+    drag: "Drag me",
+    // Embaixo do rubi, só se o 3D demorar a ficar pronto.
+    loadingGem: "Cutting the ruby…",
   },
-  carousel: {
-    title: "Projects",
-    viewProject: "View project",
-    viewAll: "View all projects",
-    skip: "Skip projects",
-    previous: "Previous project",
-    next: "Next project",
-    // {n} and {total} are replaced in the browser.
-    counter: "{n} of {total}",
+  // A história do rubi na home: a ideia chega bruta e sai lapidada.
+  story: {
+    title: "From idea to project",
+    box: "your idea",
+    steps: [
+      {
+        word: "idea",
+        title: "You had an idea.",
+        text: "It's still closed: no screens, no deadline, no shape. But it's worth something, and that's where I start.",
+      },
+      {
+        word: "raw",
+        title: "I got it.",
+        text: "I open it with you and look closely: what problem it solves, for whom, and what can wait.",
+      },
+      {
+        word: "cut",
+        title: "Then I cut it.",
+        text: "One cut at a time. You see each part get done, try it and tell me what to change.",
+      },
+      {
+        word: "ruby",
+        title: "And it shines.",
+        text: "Live, fast and easy to use. And when the idea grows, it can be cut again.",
+      },
+    ],
   },
   sections: {
     howIWork: "How I work",
-    manifesto: "Manifesto",
-    insideLumina: "Inside Lumina",
     timeline: "Timeline",
     allProjects: "Projects",
-    academicArchive: "Academic archive",
     languages: "Languages",
-    links: "Direct links",
+    links: "Reach me directly",
     courses: "Courses",
   },
   stack: {
@@ -98,10 +111,6 @@ const en = {
     studying: "Studying",
     building: "Building",
     reading: "Reading",
-  },
-  lumina: {
-    // aria-label da faixa de números do bloco "Por dentro do Lumina".
-    metricsTitle: "Lumina in numbers",
   },
   about: {
     title: "About me",
@@ -142,8 +151,9 @@ const en = {
   },
   contact: {
     title: "Let's talk",
-    introNoForm: "Write to me by email.",
-    intro: "Write to me and I'll reply by email.",
+    introNoForm: "Have a role, a project or a question? Write to me by email.",
+    intro:
+      "Have a role, a project or a question? Write here and I'll reply by email.",
     form: {
       label: "Contact form",
       name: "Name",
@@ -152,7 +162,7 @@ const en = {
       messageHint: "10 to 4,000 characters.",
       honeypot: "Leave this field empty",
       send: "Send message",
-      sending: "Sending...",
+      sending: "Sending…",
       success: "Message sent. I'll reply soon.",
       errors: {
         nameRequired: "Please enter your name.",
@@ -175,7 +185,7 @@ const en = {
     },
     copyEmail: "Copy email",
     emailCopied: "Email copied",
-    copyFailed: "Couldn't copy. The email is right next to this button.",
+    copyFailed: "Couldn't copy. Select the email above.",
     github: "GitHub",
     whatsapp: "Chat on WhatsApp",
   },
@@ -187,7 +197,8 @@ const en = {
       {
         heading: "Contact form",
         paragraphs: [
-          "When you send the form, your name, email and message go straight to {email} by email. The site stores nothing in a database: it sends and forgets.",
+          "When you send the form, your name, email and message go by email to {email}. The site stores nothing in a database: it sends and forgets.",
+          "On the way, the message goes through two services: Brevo, which sends it, and ImprovMX, which forwards it to my inbox. Each one follows its own privacy policy.",
           "The message stays in my inbox, like any email you'd send me, and I use your address only to reply.",
         ],
       },
@@ -247,7 +258,7 @@ const en = {
   },
   palette: {
     open: "Open command palette",
-    placeholder: "Type a command or search...",
+    placeholder: "Type a command or search…",
     label: "Command palette",
     loadError: "Couldn't load the palette.",
     retry: "Try again",
@@ -267,6 +278,7 @@ const en = {
   },
   footer: {
     now: "Now",
+    place: "Guarapuava, Brazil.",
     rights: "All rights reserved.",
     privacy: "Privacy",
     builtWith: "Built with Astro and React.",

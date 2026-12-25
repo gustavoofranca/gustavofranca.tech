@@ -1,5 +1,5 @@
-/* Única fonte de cores, fontes e durações. Nenhum literal de cor fora deste arquivo
-   (e do espelho em src/lib/og.ts). O site tem um tema só: branco, letra preta, rubi. */
+/* Única fonte de cores, fontes, raios e durações. Nenhum literal de cor fora deste arquivo
+   (e do espelho em src/lib/og.ts). Paleta: branco, preto e rubi. */
 
 :root {
   color-scheme: light;
@@ -7,39 +7,139 @@
   --fg: #000000;
   --muted: #55555c;
   --line: #d9d9de;
-  --accent: #d00c50;
+  --surface-2: #f1f0ee;
+  --ruby: #d00c50;
+  --accent: var(--ruby);
   --accent-strong: #900c3e;
   --on-accent: #ffffff;
+  /* Vidro dos botões (glass.css): corpo, fio de luz, espessura, luz que cai na página e luz
+     do ponteiro. O texto passa por cima do corpo e da luz: os dois somados dão pelo menos
+     4,5:1. */
+  --glass-corner: 0.9375rem;
+  --glass-cut: bevel;
+  --glass-line: rgb(20 8 14 / 0.3);
+  --glass-ruby: linear-gradient(
+    178deg,
+    rgb(172 6 60 / 0.94),
+    rgb(192 9 72 / 0.92)
+  );
+  --glass-ruby-edge: rgb(255 226 236 / 0.95);
+  --glass-ruby-deep: rgb(96 0 34 / 0.85);
+  --glass-ruby-cast: rgb(214 14 84 / 0.55);
+  --glass-ruby-light: rgb(255 92 148 / 0.13);
+  --glass-ruby-exit: rgb(216 20 90 / 0.9);
+  --glass-clear: linear-gradient(
+    178deg,
+    rgb(255 255 255 / 0.4),
+    rgb(236 232 236 / 0.46)
+  );
+  --glass-clear-edge: #ffffff;
+  --glass-clear-deep: rgb(60 30 44 / 0.5);
+  --glass-clear-cast: rgb(40 12 26 / 0.34);
+  --glass-clear-light: rgb(224 20 92 / 0.42);
+  --glass-clear-exit: rgb(255 255 255 / 0.95);
   --focus: var(--accent);
+
+  /* Lente do cursor (glass.css): aparece no branco, no preto e no rubi. */
+  --lens-edge: #ffffff;
+  --lens-rim: rgb(255 255 255 / 0.5);
+  --lens-deep: rgb(0 0 0 / 0.3);
+  --lens-line: rgb(0 0 0 / 0.16);
+  --lens-cast: rgb(0 0 0 / 0.4);
+  --lens-milk: rgb(255 255 255 / 0.8);
+  --lens-text: #000000;
+
+  --sel-bg: var(--ruby);
+  --sel-fg: #ffffff;
+
+  /* Caixa da história do rubi (story.css): papel preto por fora, claro por dentro, um tom
+     chapado por face. */
+  --box-front: #1d1c20;
+  --box-side: #08080a;
+  --box-top: #333238;
+  --box-text: #ffffff;
+  --box-in: #f1f0ee;
+  --box-in-dim: #cfccca;
+  --box-in-dark: #a5a2a1;
+  --box-shade: rgb(0 0 0 / 0.16);
+
+  /* Cantos cortados em ângulo, como a lapidação do rubi (utilitário faceted, em global.css). */
+  --round-control: 0.625rem;
+  --round-card: 0.875rem;
+  /* Altura do corte no topo de cada capítulo. */
+  --cut: clamp(1.5rem, 5vw, 5rem);
 
   --duration-fast: 150ms;
   --duration-base: 250ms;
-  /* Desaceleração das chegadas (hover, luz). */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Blocos de cor própria: redefinem os tokens para tudo o que estiver dentro, então
-   texto, linha e foco já saem com o contraste certo.
-   Em @layer base de propósito: fora de camada, estas regras venceriam qualquer utilitário
-   posto no mesmo elemento (ex.: hover-fine:bg-accent-strong na faixa .on-accent). */
+/* Capítulos de cor própria: redefinem os tokens para tudo o que estiver dentro, então
+   texto, linha, foco e botão já saem com o contraste certo. Só variáveis: quem pinta o
+   fundo é .chapter-ground (chapters.css), que fica atrás do rubi. */
 @layer base {
-  .on-ink {
+  .tone-ink {
     --bg: #000000;
     --fg: #ffffff;
     --muted: #b8b8c0;
     --line: #3a3a40;
     --focus: #ffffff;
-    background-color: var(--bg);
+    --glass-line: rgb(255 255 255 / 0.3);
+    --glass-ruby-deep: rgb(60 0 22 / 0.8);
+    --glass-clear: linear-gradient(
+      178deg,
+      rgb(255 255 255 / 0.1),
+      rgb(20 16 20 / 0.3)
+    );
+    --glass-clear-edge: rgb(255 255 255 / 0.85);
+    --glass-clear-deep: rgb(255 255 255 / 0.3);
+    --glass-clear-cast: rgb(0 0 0 / 0.6);
+    --glass-clear-light: rgb(222 16 88 / 0.75);
+    --glass-clear-exit: rgb(255 255 255 / 0.18);
+    --sel-bg: #ffffff;
+    --sel-fg: #000000;
     color: var(--fg);
   }
 
-  .on-accent {
-    --bg: var(--accent);
+  .tone-ruby {
+    --bg: var(--ruby);
     --fg: #ffffff;
     --muted: #ffffff;
     --line: rgb(255 255 255 / 0.4);
     --focus: #ffffff;
-    background-color: var(--bg);
+    /* Rubi sobre rubi sumiria: aqui o destaque é o branco. */
+    --accent: #ffffff;
+    --accent-strong: var(--surface-2);
+    --on-accent: var(--ruby);
+    --glass-line: rgb(255 255 255 / 0.4);
+    --glass-ruby: linear-gradient(
+      178deg,
+      rgb(255 247 250 / 0.98),
+      rgb(255 252 253 / 0.98)
+    );
+    --glass-ruby-edge: #ffffff;
+    --glass-ruby-deep: rgb(208 12 80 / 0.2);
+    --glass-ruby-cast: rgb(70 0 26 / 0.6);
+    --glass-ruby-light: rgb(208 12 80 / 0.02);
+    --glass-ruby-exit: #ffffff;
+    --glass-clear: linear-gradient(
+      176deg,
+      rgb(150 4 54 / 0.5),
+      rgb(120 2 42 / 0.45) 60%,
+      rgb(150 4 54 / 0.5)
+    );
+    --glass-clear-edge: rgb(255 255 255 / 0.9);
+    --glass-clear-deep: rgb(255 190 212 / 0.35);
+    --glass-clear-cast: rgb(70 0 26 / 0.6);
+    --glass-clear-light: rgb(60 0 22 / 0.4);
+    --glass-clear-exit: rgb(255 120 164 / 0.22);
+    --sel-bg: #ffffff;
+    --sel-fg: #000000;
+    color: var(--fg);
+  }
+
+  .tone-surface {
+    --bg: var(--surface-2);
     color: var(--fg);
   }
 }
@@ -54,12 +154,10 @@
   --color-accent-strong: var(--accent-strong);
   --color-on-accent: var(--on-accent);
   --font-sans:
-    "Archivo Variable", "Archivo Fallback", ui-sans-serif, system-ui, sans-serif;
+    "Geologica Variable", "Geologica Fallback", ui-sans-serif, system-ui,
+    sans-serif;
   --font-code:
     "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  /* Letras do nome (só GustavoFranç, eixo de largura aberto); o resto cai na Archivo. */
-  --font-name:
-    "Archivo Nome", "Archivo Variable", "Archivo Fallback", sans-serif;
-  --radius-card: 0;
-  --radius-control: 0;
+  --radius-card: var(--round-card);
+  --radius-control: var(--round-control);
 }

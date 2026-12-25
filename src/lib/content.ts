@@ -136,15 +136,6 @@ export async function getExperience() {
   );
 }
 
-export async function getArchive() {
-  const [entries, stack] = await Promise.all([
-    getCollection("archive"),
-    getStack(),
-  ]);
-  assertKnownStack(entries, stackIdsOf(stack));
-  return entries.map((e) => e.data).sort((a, b) => b.year - a.year);
-}
-
 // Projetos do idioma que usam uma tecnologia, para a página de stack.
 export async function usedIn(stackId: string, locale: Locale) {
   return (await getProjects(locale))

@@ -67,7 +67,7 @@ describe("isHideableTodo", () => {
     expect(isHideableTodo(about, '  "manifestoTodo": "x",')).toBe(true);
     expect(isHideableTodo(about, '    "todo": "x"')).toBe(true);
     expect(
-      isHideableTodo("src/content/projects/lumina.en.mdx", 'metricsTodo: "x"'),
+      isHideableTodo("src/content/projects/lumina.en.mdx", '    todo: "x"'),
     ).toBe(true);
   });
 
@@ -79,5 +79,9 @@ describe("isHideableTodo", () => {
       false,
     );
     expect(isHideableTodo("src/content/stack.json", '"todo": "x"')).toBe(false);
+    // Só o `todo` de um item de métrica: o de fora da lista apareceria sem filtro.
+    const mdx = "src/content/projects/a.pt.mdx";
+    expect(isHideableTodo(mdx, 'todo: "x"')).toBe(false);
+    expect(isHideableTodo(mdx, 'metricsTodo: "x"')).toBe(false);
   });
 });

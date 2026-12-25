@@ -139,7 +139,7 @@ describe("visibleStackAreas", () => {
   });
 });
 
-// Conteúdo de verdade (decisão do Gustavo em 2026-10-31): 24 tecnologias em 5 áreas.
+// Conteúdo de verdade (decisões do Gustavo em 2026-10-31 e 2026-12-22): 35 tecnologias em 6 áreas.
 // O que saiu da seção continua em stack.json, porque os projetos o usam como etiqueta.
 describe("src/content/stack.json", () => {
   const stack = stackSchema.parse(
@@ -149,10 +149,11 @@ describe("src/content/stack.json", () => {
   const names = (area: (typeof visible)[number]) =>
     area.items.map((i) => stackName(i.name, "pt"));
 
-  it("a seção mostra 5 áreas e 24 tecnologias, na ordem decidida", () => {
+  it("a seção mostra 6 áreas e 35 tecnologias, na ordem decidida", () => {
     expect(visible.map((area) => area.label.pt)).toEqual([
       "Front-end",
       "Back-end",
+      "Inteligência artificial",
       "CMS e web",
       "Dados",
       "Infraestrutura e operações",
@@ -168,6 +169,19 @@ describe("src/content/stack.json", () => {
         "Tailwind CSS",
       ],
       ["Node.js", "NestJS", "Python", "Flask", "PHP", "Laravel", "Java"],
+      [
+        "Agentes de IA",
+        "MCP",
+        "RAG",
+        "Fine-tuning de LLM",
+        "APIs de LLM",
+        "Engenharia de prompt",
+        "Saída estruturada",
+        "Embeddings e busca vetorial",
+        "Avaliação de respostas",
+        "Segurança com IA",
+        "Claude Code",
+      ],
       ["WordPress", "Strapi"],
       ["PostgreSQL", "Supabase", "Firebase"],
       [

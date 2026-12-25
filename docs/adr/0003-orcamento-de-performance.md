@@ -1,7 +1,12 @@
 # 0003. Orçamento de performance: como medir e o que mudou para cumprir
 
 - **Data:** 2026-10-30
+- **Substituído em parte pelo ADR 0008** (2026-12-22): o teto de JS da home passou de 80 KB para 130 KB gzip, contando o chunk de movimento (teto próprio de 55 KB). LCP, CLS e Lighthouse continuam iguais.
 - **Nota (2026-12-21, visual branco, ADR 0007):** as fontes agora são a Archivo em dois arquivos (texto em 400–800, 25,7 KB; nome com eixo de largura, 3,4 KB) e a JetBrains Mono só em código (27,4 KB, fora da home); a home tem teto de 52 KB de fonte. O carrossel em WebGL tem teto próprio de 6 KB gzip, conferido por `npm run budget`. O botão de tema e o `data-theme` não existem mais. Os números e a Inter abaixo são históricos.
+- **Nota (2026-12-24, versão 3.0, ADR 0009):** duas mudanças, medidas com o Lighthouse local e repetidas de 2 a 5 vezes por página.
+  - O React e a experiência esperam a primeira pintura (`src/scripts/afterPaint.ts`), não só o `load`. O `load` da home saía antes de a página aparecer; quando o JS chegava primeiro, o LCP ia de 1,36 s para 2,03 s. Agora fica em 1,36 s. Teste: `tests/e2e/loading.spec.ts`.
+  - O preload da fonte de texto vale em toda página, não só na home: `/projetos/lumina` foi de 1,43–1,51 s para 1,36 s e `/sobre`, de 1,36 s para 1,28 s. Em `/contato` o FCP melhorou (1,21 → 1,08 s) e o LCP piorou (1,36 → 1,43 s), ainda dentro do limite. Reduzir a JetBrains Mono (13 → 8 KB) não mudou o LCP.
+  - As imagens de baixo da home esperam a da abertura aparecer (classe `settled`, em `boot.ts`, e a animação `hold`, em `chapters.css`). O `loading="lazy"` do Chrome busca imagens a até três telas de distância: com os projetos logo depois da abertura, três capas e o segundo rubi entravam na fila antes da primeira imagem, e o CI deu 1584 ms (mesmo valor reproduzido aqui atrasando a imagem em 150 ms). Depois: 1,36 s com o atraso e 1,22 s sem ele. `fetchpriority="high"` e `content-visibility` foram testados e não mudaram nada.
 - **Status:** aceita. O LCP das quatro páginas passa desde os subconjuntos de fonte (ver Consequências), com pouca folga na home.
 
 ## Contexto
@@ -25,7 +30,7 @@ De verdade:
 
 - **Lighthouse CI sobre `dist/client` com o servidor estático do próprio LHCI** (`staticDistDir`), que comprime como o Caddy. URLs com barra final (`/sobre/`), porque esse servidor redireciona `/sobre` para `/sobre/`. Na máquina do Gustavo, rodar com `CHROME_PATH` apontando para o `chrome-headless-shell` do Playwright (README). No CI (Ubuntu) também é o `chrome-headless-shell`, desde 2026-12-14 (decisão do Gustavo): o LCP simulado depende do que termina de baixar antes da primeira pintura, e com o Chrome do runner a home dava 1584 ms e `/contato` 1954 ms, contra 1455 ms e cerca de 1064 ms no headless shell. O limite de 1,5 s não mudou.
 - **Botão de tema sem React** (`src/components/ThemeToggle.astro` + `<script>` com `toggleTheme`). Ele não tem estado: o tema vive no `data-theme` do `<html>`.
-- **Diretiva `client:afterload`** (`src/directives/afterLoad.ts`, registrada no `astro.config.mjs`): hidrata depois do evento `load`, quando o navegador fica ocioso. Usada só pela paleta, que abre por atalho ou clique.
+- **Diretiva `client:afterload`** (`src/directives/afterLoad.ts`, registrada no `astro.config.mjs`): hidrata depois do evento `load`, quando o navegador fica ocioso. Usada pela paleta, que abre por atalho ou clique, e, desde 2026-12-24, pelo formulário e pelo filtro de projetos: os dois já estão na primeira tela, e com `client:visible` o React baixava antes da primeira pintura (LCP de `/contato` entre 1,43 s e 1,88 s no CI, conforme quem ganhava a corrida).
 - **Fallback com métricas da Inter** (`Inter Fallback`: Arial/Liberation Sans com `size-adjust`, `ascent-override` e `descent-override`), em `global.css`. CLS do Sobre: 0,06 → 0.
 - **Subconjuntos próprios das duas fontes** (decisão do Gustavo: mesmas famílias, mesma identidade). `scripts/subset-fonts.mjs` (`npm run fonts:subset`) parte do arquivo latino variável do `@fontsource-variable` e corta, com o [`subset-font`](https://github.com/papandreou/subset-font) (HarfBuzz em WebAssembly, sem Python):
   - **caracteres:** Latim Básico, Latim-1 (acentos do português) e Pontuação Geral, mais € ™ −. Sai o resto da faixa latina do Fontsource (Œ, ı, modificadores, setas ↑↓, marcas combinantes);

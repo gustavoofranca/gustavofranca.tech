@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { t } from "@/lib/i18n";
 
-// Seção de stack (home e Sobre): áreas numeradas, frase curta e tecnologias em
-// nomes com barras de nível. Cada grupo de barras tem o nível em texto para o leitor de tela
+// Stack. Na home, cada área é um título, uma frase e os nomes em texto. No Sobre, os nomes
+// têm ícone e barras de nível. Cada grupo de barras tem o nível em texto para o leitor de tela
 // (cor não é o único meio, WCAG 1.4.1), e a legenda visível mostra os três níveis.
 // O axe está em a11y-and-layout.spec.ts.
 
@@ -10,6 +10,7 @@ const AREAS = {
   pt: [
     "Front-end",
     "Back-end",
+    "Inteligência artificial",
     "CMS e web",
     "Dados",
     "Infraestrutura e operações",
@@ -17,6 +18,7 @@ const AREAS = {
   en: [
     "Front-end",
     "Back-end",
+    "Artificial intelligence",
     "CMS and web",
     "Data",
     "Infrastructure and operations",
@@ -27,14 +29,32 @@ const NAMES = {
   pt: [
     ...["React", "Angular", "Vue", "TypeScript", "JavaScript", "HTML & CSS"],
     ...["Tailwind CSS", "Node.js", "NestJS", "Python", "Flask", "PHP"],
-    ...["Laravel", "Java", "WordPress", "Strapi", "PostgreSQL", "Supabase"],
+    ...["Laravel", "Java"],
+    ...["Agentes de IA", "MCP", "RAG", "Fine-tuning de LLM"],
+    ...[
+      "APIs de LLM",
+      "Engenharia de prompt",
+      "Saída estruturada",
+      "Embeddings e busca vetorial",
+    ],
+    ...["Avaliação de respostas", "Segurança com IA", "Claude Code"],
+    ...["WordPress", "Strapi", "PostgreSQL", "Supabase"],
     ...["Firebase", "Docker", "Deploy de aplicações", "Servidores Linux"],
     ...["Git e GitHub", "Suporte e sustentação"],
   ],
   en: [
     ...["React", "Angular", "Vue", "TypeScript", "JavaScript", "HTML & CSS"],
     ...["Tailwind CSS", "Node.js", "NestJS", "Python", "Flask", "PHP"],
-    ...["Laravel", "Java", "WordPress", "Strapi", "PostgreSQL", "Supabase"],
+    ...["Laravel", "Java"],
+    ...["AI agents", "MCP", "RAG", "LLM fine-tuning"],
+    ...[
+      "LLM APIs",
+      "Prompt engineering",
+      "Structured output",
+      "Embeddings and vector search",
+    ],
+    ...["Response evaluation", "AI security", "Claude Code"],
+    ...["WordPress", "Strapi", "PostgreSQL", "Supabase"],
     ...["Firebase", "Docker", "Application deployment", "Linux servers"],
     ...["Git and GitHub", "Support and maintenance"],
   ],
@@ -46,11 +66,14 @@ const REMOVED = [
   ...["Redis", "BullMQ", "Caddy", "Unity (C#)"],
 ];
 
-const PAGES = [
-  { path: "/", locale: "pt", home: true },
-  { path: "/sobre", locale: "pt", home: false },
-  { path: "/en/", locale: "en", home: true },
-  { path: "/en/about", locale: "en", home: false },
+const HOMES = [
+  { path: "/", locale: "pt" },
+  { path: "/en/", locale: "en" },
+] as const;
+
+const ABOUTS = [
+  { path: "/sobre", locale: "pt" },
+  { path: "/en/about", locale: "en" },
 ] as const;
 
 // Nível em três barras: 1, 2 ou 3 cheias (data-on) para básico, intermediário, avançado.
@@ -69,11 +92,23 @@ function stackSection(page: Page, locale: "pt" | "en") {
   return page.getByRole("region", { name: t(locale).stack.title });
 }
 
-for (const { path, locale } of PAGES) {
+for (const { path, locale } of HOMES) {
+  test(`${path}: as 6 áreas e as 35 tecnologias em texto`, async ({ page }) => {
+    await page.goto(path);
+    const stack = stackSection(page, locale);
+    await expect(stack.getByRole("heading", { level: 3 })).toHaveText([
+      ...AREAS[locale],
+    ]);
+    for (const name of NAMES[locale]) await expect(stack).toContainText(name);
+    await expect(stack).not.toContainText(/usado em|used in/);
+  });
+}
+
+for (const { path, locale } of ABOUTS) {
   const dict = t(locale).stack;
   const legend = Object.values(dict.levels);
 
-  test(`${path}: 5 áreas numeradas, 24 tecnologias com nível e a legenda`, async ({
+  test(`${path}: 6 áreas, 35 tecnologias com nível e a legenda`, async ({
     page,
   }) => {
     await page.goto(path);
@@ -81,16 +116,13 @@ for (const { path, locale } of PAGES) {
     await expect(stack).toBeVisible();
 
     const areas = stack.getByTestId("stack-area");
-    await expect(areas).toHaveCount(5);
+    await expect(areas).toHaveCount(6);
     await expect(stack.getByRole("heading", { level: 3 })).toHaveText([
       ...AREAS[locale],
     ]);
-    // Número decorativo: fora da árvore de acessibilidade.
-    const numbers = areas.locator(":scope > span[aria-hidden=true]");
-    await expect(numbers).toHaveText(["01", "02", "03", "04", "05"]);
 
     const items = stack.getByTestId("stack-item");
-    await expect(items).toHaveCount(24);
+    await expect(items).toHaveCount(35);
     await expect(stack.getByTestId("stack-name")).toHaveText([
       ...NAMES[locale],
     ]);
@@ -108,7 +140,7 @@ for (const { path, locale } of PAGES) {
     const found = legend.map(
       (label) => tree.split(dict.levelOf.replace("{level}", label)).length - 1,
     );
-    expect(found.reduce((sum, n) => sum + n, 0)).toBe(24);
+    expect(found.reduce((sum, n) => sum + n, 0)).toBe(35);
     // Nome e nível lidos juntos, sem vírgula solta: "React (nível: avançado)".
     const react = `React ${dict.levelOf.replace("{level}", dict.levels.advanced)}`;
     expect(tree).toContain(`listitem: "${react}"`);
@@ -140,9 +172,9 @@ for (const { path, locale } of PAGES) {
         .filter({ has: page.getByRole("heading", { name, exact: true }) });
     const git = locale === "pt" ? "Git e GitHub" : "Git and GitHub";
     await expect(
-      area(AREAS[locale][4]).getByTestId("stack-name"),
+      area(AREAS[locale][5]).getByTestId("stack-name"),
     ).toContainText([git]);
-    await expect(area(AREAS[locale][3])).not.toContainText(git);
+    await expect(area(AREAS[locale][4])).not.toContainText(git);
   });
 }
 
@@ -195,16 +227,15 @@ test("o title da pílula diz onde a tecnologia foi usada, só quando há projeto
 test("as tecnologias que saíram da seção continuam nas etiquetas dos projetos", async ({
   page,
 }) => {
-  const tags = (locale: "pt" | "en") =>
-    page.getByRole("list", { name: t(locale).projects.stackList });
+  const tags = page.getByTestId("case-stack");
   await page.goto("/projetos/checkpoint");
   for (const name of ["Prisma", "Redis", "BullMQ"]) {
-    await expect(tags("pt")).toContainText(name);
+    await expect(tags).toContainText(name);
   }
   await page.goto("/projetos/lumina");
-  await expect(tags("pt")).toContainText("Vite");
+  await expect(tags).toContainText("Vite");
   await page.goto("/en/projects/checkpoint");
-  await expect(tags("en")).toContainText("Prisma");
+  await expect(tags).toContainText("Prisma");
 });
 
 for (const { path, locale, target } of [
@@ -240,7 +271,7 @@ test("os ícones são decorativos e vêm do sprite externo, que tem todos os <sy
   const icons = stackSection(page, "pt").locator(
     "[data-testid=stack-item] svg",
   );
-  await expect(icons).toHaveCount(24);
+  await expect(icons).toHaveCount(35);
   const hrefs = new Set<string>();
   for (const icon of await icons.all()) {
     await expect(icon).toHaveAttribute("aria-hidden", "true");
@@ -262,30 +293,20 @@ test("os ícones são decorativos e vêm do sprite externo, que tem todos os <sy
   }
 });
 
-// Ícone só na stack completa: na home o sprite disputava banda com a capa do
-// destaque e passava o LCP do limite de 1,5 s (DESIGN.md).
-for (const { path, locale, home } of PAGES) {
-  test(`${path}: ícones de stack ${home ? "ausentes, sem pedir o sprite" : "presentes"}`, async ({
+// Ícone só na stack completa: na home o sprite disputaria banda com a primeira tela.
+for (const { path } of HOMES) {
+  test(`${path}: sem ícones de stack e sem pedir o sprite`, async ({
     page,
   }) => {
-    const spriteRequests: string[] = [];
+    const sprites: string[] = [];
     page.on("request", (request) => {
       if (/\/icons\/stack-[^/]*\.svg/.test(request.url())) {
-        spriteRequests.push(request.url());
+        sprites.push(request.url());
       }
     });
     await page.goto(path);
     await page.waitForLoadState("load");
-    const items = stackSection(page, locale).getByTestId("stack-item");
-    await expect(items).toHaveCount(24);
-    const svgs = items.locator("svg");
-    if (!home) {
-      await expect(svgs).toHaveCount(24);
-      expect(spriteRequests.length).toBeGreaterThan(0);
-      return;
-    }
-    await expect(svgs).toHaveCount(0);
     await expect(page.locator("use")).toHaveCount(0);
-    expect(spriteRequests).toEqual([]);
+    expect(sprites).toEqual([]);
   });
 }

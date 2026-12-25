@@ -1,16 +1,72 @@
 {
+  "facts": [
+    {
+      "label": {
+        "pt": "Quem sou",
+        "en": "Who I am"
+      },
+      "value": {
+        "pt": "Gustavo França, desenvolvedor full-stack",
+        "en": "Gustavo França, full-stack developer"
+      }
+    },
+    {
+      "label": {
+        "pt": "Onde moro",
+        "en": "Based in"
+      },
+      "value": {
+        "pt": "Guarapuava, Paraná",
+        "en": "Guarapuava, Paraná, Brazil"
+      }
+    },
+    {
+      "label": {
+        "pt": "Trabalho",
+        "en": "Work"
+      },
+      "value": {
+        "pt": "K13 Web, sites e sistemas",
+        "en": "K13 Web, websites and systems"
+      }
+    },
+    {
+      "label": {
+        "pt": "Estudo",
+        "en": "Studies"
+      },
+      "value": {
+        "pt": "Engenharia de Software, Campo Real",
+        "en": "Software Engineering, Campo Real"
+      }
+    },
+    {
+      "label": {
+        "pt": "Foco",
+        "en": "Focus"
+      },
+      "value": {
+        "pt": "Back-end e inteligência artificial",
+        "en": "Back-end and artificial intelligence"
+      }
+    }
+  ],
   "story": [
     {
-      "pt": "Estudo Engenharia de Software no Centro Universitário Campo Real, com conclusão prevista para 2026. Hoje meu foco é back-end, mas também gosto de trabalhar com front-end.",
-      "en": "I'm studying Software Engineering at Centro Universitário Campo Real, expected to graduate in 2026. My current focus is back-end, but I also enjoy working on the front-end."
+      "pt": "Sou de Guarapuava, no interior do Paraná. Meu foco hoje é o back-end, mas também gosto de front-end.",
+      "en": "I'm from Guarapuava, in inland Paraná, Brazil. My focus today is back-end, but I also enjoy working on the front-end."
     },
     {
-      "pt": "Ainda no primeiro período, o protótipo de uma startup de educação financeira foi selecionado pela incubadora Evolve, da faculdade. Também tive a Ruby Company, uma loja virtual própria de streetwear, na qual cuidei do desenvolvimento e do negócio. Hoje ela está fora do ar.",
-      "en": "In my first semester, a prototype for a financial education startup was selected by Evolve, the university's incubator. I also ran Ruby Company, my own streetwear online store, handling both development and the business. It is offline now."
+      "pt": "Construo sites e softwares com inteligência artificial. O meu TCC, o Lumina Influence AI, audita marketing de influência com dados das APIs oficiais. No trabalho, uso RAG, MCP e fine-tuning de LLM.",
+      "en": "I build websites and software with artificial intelligence. My capstone project, Lumina Influence AI, audits influencer marketing with data from official APIs. At work, I use RAG, MCP and LLM fine-tuning."
     },
     {
-      "pt": "Busco me tornar um profissional cada vez mais completo: aprimorar a parte técnica, aprender novas linguagens e ferramentas e me comunicar melhor com o time e com quem usa o que eu construo.",
-      "en": "I keep working to become a more well-rounded professional: sharpening my technical skills, learning new languages and tools, and communicating better with my team and with the people who use what I build."
+      "pt": "No primeiro período da faculdade, cofundei uma startup de educação financeira, e o protótipo do app foi selecionado pela Evolve, a incubadora da Campo Real. Depois veio a Ruby Company, minha loja virtual de streetwear: montei o site e cuidei do negócio de 2023 a 2024.",
+      "en": "In my first semester, I co-founded a financial education startup, and its app prototype was selected by Evolve, Campo Real's incubator. Then came Ruby Company, my streetwear online store: I set up the site and ran the business from 2023 to 2024."
+    },
+    {
+      "pt": "Quero ser um profissional cada vez mais completo: melhorar a parte técnica, aprender linguagens e ferramentas novas e me comunicar bem com o time e com quem usa o que eu construo.",
+      "en": "I want to keep becoming a more well-rounded professional: sharpening my technical skills, learning new languages and tools, and communicating well with my team and with the people who use what I build."
     }
   ],
   "languages": [
@@ -39,80 +95,69 @@
     {
       "pt": "Python do básico ao avançado",
       "en": "Python from basic to advanced"
-    },
-    {
-      "pt": "Programação, Instituto 3C",
-      "en": "Programming, Instituto 3C"
     }
   ],
   "principles": [
     {
       "title": {
-        "pt": "Começo pelo dado",
-        "en": "I start with the data"
+        "pt": "Entendo sua ideia",
+        "en": "I understand your idea"
       },
       "body": {
-        "pt": "Antes de decidir, olho o que os números e os usuários mostram.",
-        "en": "Before deciding, I look at what the numbers and the users show."
+        "pt": "Antes de escrever código, pergunto o que você precisa, quem vai usar e o que não pode faltar.",
+        "en": "Before writing code, I ask what you need, who will use it and what it can't do without."
       }
     },
     {
       "title": {
-        "pt": "Testo o que quebra",
-        "en": "I test what can break"
+        "pt": "Construo sua ideia",
+        "en": "I build your idea"
       },
       "body": {
-        "pt": "Escrevo teste para o ponto frágil, não para cumprir tabela.",
-        "en": "I write tests for the fragile spots, not to tick a box."
+        "pt": "Faço em partes e mostro o que já funciona pelo caminho.",
+        "en": "I work in parts and show you what already works along the way."
       }
     },
     {
       "title": {
-        "pt": "Entrego em partes pequenas",
-        "en": "I ship in small pieces"
+        "pt": "Confiro se é o que você queria",
+        "en": "I check it's what you wanted"
       },
       "body": {
-        "pt": "Mudança pequena é mais fácil de revisar, de desfazer e de explicar.",
-        "en": "Small changes are easier to review, to undo and to explain."
+        "pt": "Você usa, compara com o que imaginou, e eu ajusto o que estiver fora.",
+        "en": "You use it, compare it with what you had in mind, and I adjust whatever is off."
       }
     },
     {
       "title": {
-        "pt": "Escrevo para quem vem depois",
-        "en": "I write for whoever comes next"
+        "pt": "Finalizo e entrego",
+        "en": "I finish and deliver"
       },
       "body": {
-        "pt": "Código, commit e documentação pensados para a próxima pessoa que abrir o projeto.",
-        "en": "Code, commits and docs written for the next person who opens the project."
+        "pt": "Fecho os detalhes e entrego o que você pediu.",
+        "en": "I wrap up the details and deliver what you asked for."
       }
     }
   ],
-  "principlesTodo": "TODO(gustavo): trocar os quatro princípios pelos seus, com as suas palavras (PT e EN)",
   "manifesto": {
     "pt": "Gosto de construir coisas que funcionam de verdade e que alguém consegue manter depois.",
     "en": "I like building things that really work and that someone can maintain afterwards."
   },
-  "manifestoTodo": "TODO(gustavo): trocar a frase-manifesto pela sua (PT e EN)",
   "now": {
     "updated": "2026-12",
     "studying": [
       {
-        "pt": "Um tema que estou estudando agora",
-        "en": "A topic I am studying right now"
-      }
-    ],
-    "building": [
+        "pt": "Arquitetura de software",
+        "en": "Software architecture"
+      },
       {
-        "pt": "Um projeto em que estou trabalhando agora",
-        "en": "A project I am working on right now"
-      }
-    ],
-    "reading": [
+        "pt": "Estruturas de dados",
+        "en": "Data structures"
+      },
       {
-        "pt": "Um livro ou artigo que estou lendo agora",
-        "en": "A book or article I am reading right now"
+        "pt": "IA aplicada: RAG, MCP, agentes, embeddings e fine-tuning de LLM",
+        "en": "Applied AI: RAG, MCP, agents, embeddings and LLM fine-tuning"
       }
-    ],
-    "todo": "TODO(gustavo): preencher Estudando, Construindo e Lendo (PT e EN) e conferir a data"
+    ]
   }
 }

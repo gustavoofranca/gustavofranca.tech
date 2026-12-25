@@ -12,6 +12,9 @@ const serverSchema = z.object({
   SMTP_PORT: z.coerce.number().int().min(1).max(65_535),
   SMTP_USER: z.email(),
   SMTP_PASS: z.string(),
+  // Endereço do domínio autenticado no provedor. O usuário do SMTP não serve: no Brevo
+  // ele é xxxx@smtp-brevo.com.
+  MAIL_FROM: z.email(),
   CONTACT_TO: z.email(),
   TURNSTILE_SECRET: z.string(),
   // json: o nodemailer só monta a mensagem, sem enviar (testes e desenvolvimento).

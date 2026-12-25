@@ -1,0 +1,68 @@
+---
+import { join } from "node:path";
+import Courses from "@/components/about/Courses.astro";
+import Facts from "@/components/about/Facts.astro";
+import HowIWork from "@/components/about/HowIWork.astro";
+import Languages from "@/components/about/Languages.astro";
+import Timeline from "@/components/about/Timeline.astro";
+import ButtonLink from "@/components/ButtonLink.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
+import StackSection from "@/components/stack/StackSection.astro";
+import Title from "@/components/Title.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getAbout } from "@/lib/content";
+import { CV_HREF, hasCv } from "@/lib/cv";
+import { t, type Locale } from "@/lib/i18n";
+import { routePath } from "@/lib/routes";
+import { profileJsonLd } from "@/lib/seo";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const about = await getAbout();
+// Decidido no build, como no topo da home: sem o PDF em public/ o link levaria a um 404.
+const showCv = hasCv(join(process.cwd(), "public"));
+---
+
+<BaseLayout
+  locale={locale}
+  title={dict.about.title}
+  description={dict.meta.aboutDescription}
+  path={routePath("about", locale)}
+  jsonLd={[profileJsonLd(locale)]}
+>
+  <Chapter ground="ink" labelledby="about-title" class="beside beside-screen">
+    <div class="beside-gem">
+      <Gem locale={locale} on="ink" pose={[-0.25, 0.42, 0.35]} eager />
+    </div>
+    <div class="front">
+      <Title id="about-title" as="h1" label={dict.about.title} />
+      <Facts facts={about.facts} locale={locale} />
+      <div class="mt-10 flex max-w-[38rem] flex-col gap-5 text-[clamp(1.125rem,1.35vw,1.375rem)] leading-normal text-pretty">
+        {about.story.map((paragraph) => (
+          <p>{paragraph[locale]}</p>
+        ))}
+      </div>
+      {showCv && (
+        <div class="mt-10">
+          <ButtonLink href={CV_HREF} download>
+            {dict.hero.downloadCv}
+          </ButtonLink>
+        </div>
+      )}
+    </div>
+  </Chapter>
+  <Chapter ground="paper" class="front pb-(--cut)">
+    <HowIWork locale={locale} />
+    <Timeline locale={locale} />
+    <div class="section-y grid gap-x-[clamp(2rem,6vw,6rem)] gap-y-[clamp(4rem,9vw,8rem)] sm:grid-cols-2">
+      <Languages locale={locale} />
+      <Courses locale={locale} />
+    </div>
+    <StackSection locale={locale} />
+  </Chapter>
+</BaseLayout>

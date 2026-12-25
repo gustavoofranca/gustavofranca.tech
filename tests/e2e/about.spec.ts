@@ -26,6 +26,41 @@ test("/en/about mostra os mesmos fatos em inglês", async ({ page }) => {
   await expect(main).not.toContainText("incubadora");
 });
 
+// Quem sou e onde moro ficam à vista, sem procurar no meio do texto.
+for (const [path, facts] of [
+  [
+    "/sobre",
+    [
+      ["Quem sou", "Gustavo França"],
+      ["Onde moro", "Guarapuava, Paraná"],
+      ["Trabalho", "K13 Web"],
+      ["Estudo", "Engenharia de Software"],
+    ],
+  ],
+  [
+    "/en/about",
+    [
+      ["Who I am", "Gustavo França"],
+      ["Based in", "Guarapuava, Paraná, Brazil"],
+      ["Work", "K13 Web"],
+      ["Studies", "Software Engineering"],
+    ],
+  ],
+] as const) {
+  test(`${path}: a ficha traz quem sou e onde moro antes do texto`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const rows = page.getByTestId("about-facts").locator("div");
+    for (const [label, value] of facts) {
+      const row = rows.filter({
+        has: page.getByRole("term").filter({ hasText: label }),
+      });
+      await expect(row.getByRole("definition")).toContainText(value);
+    }
+  });
+}
+
 for (const path of ["/sobre", "/en/about"]) {
   test(`${path}: a linha do tempo vem do início mais recente para o mais antigo`, async ({
     page,
@@ -73,15 +108,13 @@ for (const [path, label] of [
 test('o Sobre mostra a mesma stack da home, sem "usado em" na lista', async ({
   page,
 }) => {
-  const names = async (path: string) => {
-    await page.goto(path);
-    const stack = page.getByRole("region", { name: "Com o que eu trabalho" });
-    await expect(stack).not.toContainText("usado em");
-    return stack.getByTestId("stack-name").allTextContents();
-  };
-  const about = await names("/sobre");
-  expect(about).toHaveLength(24);
-  expect(await names("/")).toEqual(about);
+  const stack = page.getByRole("region", { name: "Com o que eu trabalho" });
+  await page.goto("/sobre");
+  await expect(stack).not.toContainText("usado em");
+  const names = await stack.getByTestId("stack-name").allTextContents();
+  expect(names).toHaveLength(35);
+  await page.goto("/");
+  for (const name of names) await expect(stack).toContainText(name);
 });
 
 test("sem o PDF do CV, não há botão de baixar", async ({ page }) => {
@@ -94,12 +127,17 @@ test("sem o PDF do CV, não há botão de baixar", async ({ page }) => {
   }
 });
 
-test("JSON-LD Person e hreflang entre /sobre e /en/about", async ({ page }) => {
+test("JSON-LD ProfilePage e hreflang entre /sobre e /en/about", async ({
+  page,
+}) => {
   await page.goto("/sobre");
   const ld = await page
     .locator('script[type="application/ld+json"]')
     .textContent();
-  expect(JSON.parse(ld ?? "{}")).toMatchObject({ "@type": "Person" });
+  expect(JSON.parse(ld ?? "{}")).toMatchObject({
+    "@type": "ProfilePage",
+    mainEntity: { "@type": "Person" },
+  });
   await expect(
     page.locator('link[rel="alternate"][hreflang="en"]'),
   ).toHaveAttribute("href", "https://gustavofranca.tech/en/about");
@@ -130,5 +168,39 @@ for (const path of ["/sobre", "/en/about"]) {
     expect(
       serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`),
     ).toEqual([]);
+  });
+}
+
+for (const [path, title, steps, line] of [
+  [
+    "/sobre",
+    "Como eu trabalho",
+    [
+      "Entendo sua ideia",
+      "Construo sua ideia",
+      "Confiro se é o que você queria",
+      "Finalizo e entrego",
+    ],
+    "Gosto de construir coisas que funcionam de verdade",
+  ],
+  [
+    "/en/about",
+    "How I work",
+    [
+      "I understand your idea",
+      "I build your idea",
+      "I check it's what you wanted",
+      "I finish and deliver",
+    ],
+    "I like building things that really work",
+  ],
+] as const) {
+  test(`${path}: os quatro passos em ordem e a frase`, async ({ page }) => {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: title });
+    await expect(section.getByRole("heading", { level: 3 })).toHaveText([
+      ...steps,
+    ]);
+    await expect(section).toContainText(line);
   });
 }

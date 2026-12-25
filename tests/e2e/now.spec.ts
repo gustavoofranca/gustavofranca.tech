@@ -4,22 +4,31 @@ import { expect, test } from "@playwright/test";
 const CASES = [
   {
     path: "/agora",
-    blocks: ["Estudando", "Construindo", "Lendo"],
+    block: "Estudando",
+    empty: ["Construindo", "Lendo"],
     updated: "Atualizado em",
   },
   {
     path: "/en/now",
-    blocks: ["Studying", "Building", "Reading"],
+    block: "Studying",
+    empty: ["Building", "Reading"],
     updated: "Updated",
   },
 ];
 
-for (const { path, blocks, updated } of CASES) {
-  test(`${path}: h1, três blocos e data de atualização`, async ({ page }) => {
+for (const { path, block, empty, updated } of CASES) {
+  test(`${path}: h1, só os blocos com conteúdo e data de atualização`, async ({
+    page,
+  }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    for (const name of blocks) {
-      await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: block }),
+    ).toBeVisible();
+    for (const name of empty) {
+      await expect(page.getByRole("heading", { level: 2, name })).toHaveCount(
+        0,
+      );
     }
     await expect(page.locator("main")).toContainText(updated);
     await expect(page.locator("main time")).toHaveAttribute(

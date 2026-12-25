@@ -1,12 +1,11 @@
 ---
 import { join } from "node:path";
-import { Image } from "astro:assets";
-import type { ImageMetadata } from "astro";
+import ButtonLink from "@/components/ButtonLink.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
 import { CV_HREF, hasCv } from "@/lib/cv";
-import { HERO_NAME } from "@/lib/heroName";
 import { t, type Locale } from "@/lib/i18n";
 import { routePath } from "@/lib/routes";
-import "@/styles/heroName.css";
 
 interface Props {
   locale: Locale;
@@ -16,95 +15,87 @@ const { locale } = Astro.props;
 const dict = t(locale);
 // Decidido no build (a página é estática): o build roda na raiz do projeto.
 const showCv = hasCv(join(process.cwd(), "public"));
-const buttonClass =
-  "inline-flex min-h-12 items-center border-2 px-5 font-semibold pressable";
-const letters = [...HERO_NAME];
-// "full-stack" não pode quebrar no hífen. U+2011 (hífen sem quebra) não existe nas fontes
-// do site e custaria a busca nas fontes do sistema, então a trava vai no markup.
-const roleParts = dict.hero.role.split(/(full-stack)/i);
-
-// A foto entra largando um arquivo `hero.{avif,webp,jpg,png}` em src/assets/. Sem ele,
-// o bloco fica liso. Decorativa (alt vazio): o nome já diz quem é.
-const photos = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/hero.{avif,webp,jpg,png}",
-  { eager: true },
-);
-const photo = Object.values(photos)[0]?.default;
+const names = dict.meta.siteName.split(" ");
+// "full-stack" não pode quebrar no hífen; U+2011 não existe na fonte.
+const role = dict.hero.role.split(/(full-stack)/i);
 ---
 
-<section aria-labelledby="hero-title" class="hero" data-testid="hero">
-  <div class="hero-intro">
-    <p class="text-sm font-semibold text-muted">{dict.hero.available}</p>
-    <p class="hero-tagline">
-      {roleParts.map((part, index) =>
+<Chapter ground="paper" labelledby="hero-title" class="hero">
+  <h1 id="hero-title" class="giant hero-name">
+    {names.map((name) => (
+      <Fragment>
+        <span data-lens>{name}</span>{" "}
+      </Fragment>
+    ))}
+  </h1>
+  <Gem
+    locale={locale}
+    on="paper"
+    pose={[-0.28, 0.34, 0.24]}
+    eager
+    class="hero-gem"
+  />
+  <div class="front hero-text">
+    <p class="max-w-[20ch] text-[clamp(1.375rem,1.9vw,1.875rem)] leading-[1.2] font-medium tracking-[-0.02em]">
+      {role.map((part, index) =>
         index % 2 === 1 ? <span class="whitespace-nowrap">{part}</span> : part,
       )}
     </p>
-    <div class="mt-7 flex flex-wrap gap-3">
-      <a
-        href="#projetos"
-        class:list={[
-          buttonClass,
-          "border-accent bg-accent text-on-accent hover-fine:border-fg hover-fine:bg-fg",
-        ]}
-      >
-        {dict.hero.seeProjects}
-      </a>
+    <div class="mt-6 flex flex-wrap gap-2 sm:gap-3">
+      <ButtonLink href="#projetos">{dict.hero.seeProjects}</ButtonLink>
       {showCv ? (
-        <a
-          href={CV_HREF}
-          download
-          class:list={[
-            buttonClass,
-            "border-fg bg-bg text-fg hover-fine:bg-fg hover-fine:text-bg",
-          ]}
-        >
+        <ButtonLink href={CV_HREF} download variant="outline">
           {dict.hero.downloadCv}
-        </a>
+        </ButtonLink>
       ) : (
-        <a
-          href={routePath("contact", locale)}
-          class:list={[
-            buttonClass,
-            "border-fg bg-bg text-fg hover-fine:bg-fg hover-fine:text-bg",
-          ]}
-        >
+        <ButtonLink href={routePath("contact", locale)} variant="outline">
           {dict.hero.talkToMe}
-        </a>
+        </ButtonLink>
       )}
     </div>
+    <p class="mt-5 text-base text-muted">{dict.hero.available}</p>
   </div>
+</Chapter>
 
-  <div class="hero-stage">
-    {/* O nome inteiro só para leitor de tela e busca; "Gustavo" gigante é desenho. */}
-    <h1 id="hero-title" class="sr-only">
-      {dict.meta.siteName}
-    </h1>
-    <div class="hero-name" aria-hidden="true" data-hero-name>
-      {letters.map((letter) => (
-        <span>{letter}</span>
-      ))}
-    </div>
-    <div class="hero-block" aria-hidden="true" data-hero-block>
-      {photo && (
-        <Image
-          src={photo}
-          alt=""
-          class="hero-photo"
-          widths={[480, 800]}
-          sizes="(min-width: 760px) 25vw, 42vw"
-          loading="eager"
-        />
-      )}
-      <div class="hero-name hero-name-on-block">
-        {letters.map((letter) => (
-          <span>{letter}</span>
-        ))}
-      </div>
-    </div>
-  </div>
-</section>
+{/* Global: as classes vão para dentro de Chapter e Gem. */}
+<style is:global>
+  .hero {
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: calc(var(--header-space) + 1.25rem);
+    padding-bottom: calc(var(--cut) + 1.5rem);
+  }
 
-<script>
-  import "@/scripts/heroName";
-</script>
+  .hero-name {
+    font-size: min(24.2vw, 25svh);
+  }
+
+  .hero-name > :last-of-type {
+    margin-left: auto;
+  }
+
+  .hero-gem {
+    position: absolute;
+    top: calc(var(--header-space) + 21svh);
+    left: 50%;
+    /* Acaba antes da frase, que é preta e some em cima do vermelho. */
+    height: min(37svh, 86vw);
+    translate: -50% 0;
+  }
+
+  @media (min-width: 900px) {
+    .hero-name {
+      font-size: min(23.6vw, 43svh);
+    }
+
+    .hero-gem {
+      top: 50%;
+      left: 49%;
+      height: min(60svh, 52vw);
+      translate: -50% -52%;
+    }
+  }
+</style>

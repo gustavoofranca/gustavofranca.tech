@@ -10,21 +10,16 @@ const CASE_PATHS = [
   "/en/projects/prime-edu",
 ] as const;
 
-// A ilha só responde depois de hidratar (client:visible): o atributo ssr some.
+// A ilha só responde depois de hidratar (client:afterload): o atributo ssr some.
 async function waitForFilter(page: Page) {
   await page.getByTestId("project-card").first().scrollIntoViewIfNeeded();
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
 }
 
-test("lista com 5 cartões e o arquivo acadêmico", async ({ page }) => {
+test("lista com os 5 cartões", async ({ page }) => {
   await page.goto("/projetos");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projetos");
   await expect(page.getByTestId("project-card")).toHaveCount(5);
-  const archive = page.getByRole("region", { name: "arquivo acadêmico" });
-  await expect(archive.getByRole("listitem")).toHaveCount(11);
-  await expect(
-    archive.getByRole("link", { name: "Desafio-museu" }),
-  ).toHaveAttribute("href", "https://github.com/gustavoofranca/Desafio-museu");
 });
 
 // A capa é o LCP provável do estudo de caso e o destino da transição do cartão: a
@@ -43,7 +38,7 @@ for (const path of ["/projetos/lumina", "/en/projects/lumina"]) {
   });
 }
 
-// Demo e Código são o que o recrutador procura: ficam antes da capa, na primeira tela.
+// Demo e Código são o que o recrutador procura: vêm antes da capa e na primeira tela.
 for (const path of ["/projetos/lumina", "/en/projects/conexao-metodista"]) {
   test(`${path}: os links do projeto vêm antes da capa, na primeira tela`, async ({
     page,
@@ -53,25 +48,49 @@ for (const path of ["/projetos/lumina", "/en/projects/conexao-metodista"]) {
       name: /^(Links do projeto|Project links)$/,
     });
     await expect(links).toBeInViewport({ ratio: 1 });
-    const linksBox = await links.boundingBox();
-    const coverBox = await page.getByTestId("case-cover").boundingBox();
-    expect(linksBox?.y).toBeLessThan(coverBox?.y ?? 0);
+    const cover = await page.getByTestId("case-cover").elementHandle();
+    expect(
+      await links.evaluate(
+        (list, after) =>
+          Boolean(
+            list.compareDocumentPosition(after!) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+        cover,
+      ),
+    ).toBe(true);
   });
 }
 
-// Capa em arte só repete o título e a stack logo acima: fica no cartão, não na página.
-for (const path of [
-  "/projetos/checkpoint",
-  "/projetos/prime-edu",
-  "/en/projects/restaurant-management",
-]) {
-  test(`${path}: projeto com capa em arte abre sem a capa`, async ({
-    page,
-  }) => {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByTestId("case-cover")).toHaveCount(0);
-  });
+// O Gustavo não quis o rubi em cada projeto (24/12/2026): nem nas linhas da home, nem no
+// estudo de caso.
+test("os projetos não têm rubi", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#projetos article").first()).toBeAttached();
+  await expect(page.locator("#projetos [data-gem]")).toHaveCount(0);
+  await page.goto("/projetos/lumina");
+  await expect(page.getByTestId("case-cover")).toBeVisible();
+  await expect(page.locator("[data-gem]")).toHaveCount(0);
+});
+
+// Todo projeto tem capa própria: imagem baixada e texto alternativo no idioma da página.
+for (const [base, prefix] of [
+  ["/projetos", "Capa do "],
+  ["/en/projects", ""],
+] as const) {
+  for (const slug of ["checkpoint", "restaurant-management", "prime-edu"]) {
+    test(`${base}/${slug}: abre com a capa própria`, async ({ page }) => {
+      await page.goto(`${base}/${slug}`);
+      const image = page.getByTestId("case-cover").locator("img");
+      await expect(image).toHaveAttribute(
+        "alt",
+        prefix ? new RegExp(`^${prefix}`) : / cover: /,
+      );
+      await expect
+        .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0);
+    });
+  }
 }
 
 test("os cartões da lista carregam data-kind e data-stack do projeto", async ({
@@ -94,9 +113,6 @@ test("lista em inglês tem os mesmos 5 cartões", async ({ page }) => {
   await page.goto("/en/projects");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
   await expect(page.getByTestId("project-card")).toHaveCount(5);
-  await expect(
-    page.getByRole("region", { name: "academic archive" }),
-  ).toBeVisible();
 });
 
 test("o filtro 'Mobile' deixa 1 cartão visível e 'Todos' devolve os 5", async ({
@@ -183,10 +199,10 @@ test("só projetos 'live' mostram o selo de no ar", async ({ page }) => {
   await expect(page.getByText("fora do ar", { exact: true })).toBeVisible();
 });
 
-// Hierarquia dos títulos: h1, h2 da lista, h3 dos projetos, h2 do arquivo (sem pulo).
-for (const [path, lista, arquivo] of [
-  ["/projetos", "Projetos", "Arquivo acadêmico"],
-  ["/en/projects", "Projects", "Academic archive"],
+// Hierarquia dos títulos: h1, h2 da lista, h3 dos projetos (sem pulo).
+for (const [path, lista] of [
+  ["/projetos", "Projetos"],
+  ["/en/projects", "Projects"],
 ] as const) {
   test(`${path}: títulos em ordem, sem pular nível`, async ({ page }) => {
     await page.goto(path);
@@ -204,7 +220,7 @@ for (const [path, lista, arquivo] of [
       { level: 2, text: lista },
     ]);
     expect(headings.filter((h) => h.level === 3)).toHaveLength(5);
-    expect(headings.at(-1)).toEqual({ level: 2, text: arquivo });
+    expect(headings).toHaveLength(7);
     for (let i = 1; i < headings.length; i++) {
       expect(
         (headings[i]?.level ?? 0) - (headings[i - 1]?.level ?? 0),
@@ -227,14 +243,15 @@ for (const [from, name, to] of [
     await page.goto(from);
     const band = page.getByRole("link", { name });
     await expect(band).toHaveAttribute("href", to);
-    await expect(band).toHaveClass(/on-accent/);
-    // Foco pelo teclado: o contorno aparece (outline-style só com :focus-visible).
+    // Foco pelo teclado: o título grande fica sublinhado.
     await band.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
     await expect(band).toBeFocused();
-    await expect(band).toHaveCSS("outline-style", "solid");
-    await expect(band).not.toHaveCSS("outline-width", "0px");
+    await expect(band.locator(".front > span").last()).toHaveCSS(
+      "text-decoration-line",
+      "underline",
+    );
     await band.click();
     await expect(page).toHaveURL(to);
   });
@@ -302,20 +319,6 @@ for (const path of [...LIST_PATHS, ...CASE_PATHS]) {
     ).toEqual([]);
   });
 }
-
-// `.on-accent` fica em @layer base: o utilitário `hover-fine:bg-accent-strong` precisa vencê-lo.
-test("faixa Próximo projeto escurece com o mouse sobre ela", async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, "sem hover: o Pixel 7 emula toque, não mouse fino");
-  await page.goto("/projetos/lumina");
-  const band = page.getByRole("link", { name: /Próximo projeto/ });
-  await band.scrollIntoViewIfNeeded();
-  await expect(band).toHaveCSS("background-color", "rgb(208, 12, 80)");
-  await band.hover();
-  await expect(band).toHaveCSS("background-color", "rgb(144, 12, 62)");
-});
 
 test("em 1280x800 a capa do estudo de caso não passa de 70svh (560 px)", async ({
   page,
