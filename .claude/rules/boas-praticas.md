@@ -36,3 +36,5 @@ Princípios gerais. As regras específicas de cada área estão nos outros arqui
 - Rode os comandos (`check`, `lint`, `test`, `build`) e leia a saída; não presuma.
 - Mudança visual: veja no navegador, no build de produção.
 - Diga exatamente o que foi verificado e o que não foi.
+- Tela nova ou mexida: olhe a foto inteira em 1440 px e no celular, nos dois temas, e a foto do resultado de cada ação que muda um desenho (marque cada opção e confira se apareceu no lugar tocado). Teste passando não substitui isso.
+- Antes de afirmar um resultado, um número ou o motivo dele, leia o código de saída e a linha que prova, sem `grep` nem `head` no caminho. Se só viu o resumo, diga que não conferiu.
