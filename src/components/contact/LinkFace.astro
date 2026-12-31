@@ -1,0 +1,22 @@
+---
+import Icon from "@/components/Icon.astro";
+
+// O miolo de um link direto: o símbolo na peça cortada, o texto e a seta de link. Vai
+// dentro de um <a> ou <button> com a classe `group`.
+interface Props {
+  icon: string;
+}
+
+const { icon } = Astro.props;
+---
+
+<span class="grid size-11 shrink-0 place-items-center faceted bg-fg text-bg transition-colors duration-(--duration-fast) group-hover-fine:bg-accent group-hover-fine:text-on-accent">
+  <Icon slug={icon} />
+</span>
+<span class="min-w-0 wrap-anywhere">
+  <slot />
+</span>
+<Icon
+  slug="lucide:arrow-up-right"
+  class="size-4 text-muted transition-[color,translate] duration-(--duration-fast) group-hover-fine:text-accent motion-safe:group-hover-fine:translate-x-0.5 motion-safe:group-hover-fine:-translate-y-0.5"
+/>

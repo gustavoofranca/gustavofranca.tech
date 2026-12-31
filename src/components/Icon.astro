@@ -1,0 +1,41 @@
+---
+import { resolveTechIcon } from "@/lib/techIcons";
+
+// Símbolo de interface, desenhado na página: são poucos, e o sprite (TechIcon.astro) só
+// leva os da stack. A cor é a do texto; o tamanho vem da classe.
+interface Props {
+  // Slug do Simple Icons ou "lucide:<nome>".
+  slug: string;
+  class?: string;
+}
+
+const { slug, class: className = "size-5" } = Astro.props;
+const icon = resolveTechIcon(slug);
+if (!icon) {
+  throw new Error(
+    `Icon: o ícone "${slug}" não existe no Simple Icons nem em src/lib/genericIcons.ts.`,
+  );
+}
+const paint =
+  icon.kind === "brand"
+    ? { fill: "currentColor" }
+    : {
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": 2,
+        "stroke-linecap": "round" as const,
+        "stroke-linejoin": "round" as const,
+      };
+---
+
+<svg
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  focusable="false"
+  class:list={["shrink-0", className]}
+  {...paint}
+>
+  {icon.paths.map((d) => (
+    <path d={d} />
+  ))}
+</svg>

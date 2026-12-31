@@ -5,194 +5,785 @@
     <title>Capa Prime Edu</title>
     <link rel="stylesheet" href="covers.css" />
     <style>
-      .disco {
+      /* Telas recriadas do código Flutter do app (não são prints): cores de app_colors.dart e textos
+e dados de exemplo de dashboard_tab, classes_tab e modern_login_page. Ícones: Material Icons (Apache 2.0). */
+      body {
+        background: linear-gradient(135deg, #00ff7f, #00cc66);
+        color: #fff;
+        font-family: "Inter Variable";
+      }
+      .selo {
         position: absolute;
-        left: 740px;
-        top: 170px;
-        width: 600px;
-        height: 600px;
-        border-radius: 50%;
-        background: var(--accent);
+        left: 80px;
+        top: 56px;
+        display: grid;
+        place-items: center;
+        width: 112px;
+        height: 112px;
+        border-radius: 32px;
+        background: #2a3030;
       }
-      .celular {
+      h1 {
         position: absolute;
-        left: 880px;
-        top: 96px;
-        width: 320px;
-        height: 670px;
-        border: 5px solid #000;
-        border-radius: 52px;
-        background: #fff;
-        padding: 36px 24px;
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
+        left: 76px;
+        top: 212px;
+        font-size: 178px;
+        font-weight: 800;
+        line-height: 0.86;
+        letter-spacing: -0.06em;
+        color: #2a3030;
       }
-      .celular::before {
-        content: "";
-        position: absolute;
-        top: 14px;
-        left: 50%;
-        width: 80px;
-        height: 8px;
-        margin-left: -40px;
-        background: #000;
-        border-radius: 4px;
-      }
-      .ola {
-        height: 20px;
-        width: 55%;
-        background: #000;
-        margin-top: 12px;
-      }
-      .sub {
-        height: 12px;
-        width: 38%;
-        background: var(--line);
-      }
-      .cartao {
-        border: 3px solid #000;
-        padding: 20px;
-        display: flex;
-        gap: 20px;
-        align-items: center;
-      }
-      .anel {
-        width: 96px;
-        height: 96px;
-        border-radius: 50%;
-        background: conic-gradient(var(--accent) 0 68%, var(--line) 68% 100%);
-        position: relative;
+      .i {
         flex: none;
+        aspect-ratio: 1;
+        fill: currentColor;
       }
-      .anel::after {
-        content: "";
+      .parede {
         position: absolute;
-        inset: 14px;
-        border-radius: 50%;
-        background: #fff;
+        left: 690px;
+        top: -250px;
+        width: 850px;
+        height: 1500px;
+        transform: rotate(-14deg);
       }
-      .cartao .l {
+      .tela {
+        position: absolute;
+        width: 390px;
+        height: 844px;
+        overflow: hidden;
+        border-radius: 44px;
+        background: #2a3030;
+        box-shadow:
+          0 0 0 9px #161a1a,
+          0 40px 70px #00351a80;
+        font-size: 14px;
+        line-height: 1.4;
+        letter-spacing: 0.01em;
+      }
+      header {
         display: flex;
-        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        height: 176px;
+        padding: 40px 24px 0;
+        background: linear-gradient(135deg, #00ff7f, #00e676);
+        color: #2a3030;
+      }
+      header.baixo {
+        align-items: flex-end;
+        height: 140px;
+        padding: 0 24px 16px;
+        color: #fff;
+      }
+      header.baixo h5 {
+        font-size: 24px;
+      }
+      h4 {
+        margin: 4px 0;
+        font-size: 20px;
+      }
+      h5 {
+        font-size: 18px;
+      }
+      h5.secao {
+        margin: 22px 0 12px;
+      }
+      h6 {
+        font-size: 16px;
+      }
+      small {
+        font-size: 12px;
+        color: #bfc5c5;
+      }
+      main {
+        padding: 20px 16px;
+      }
+      .apoio {
+        margin: 4px 0 20px;
+        color: #bfc5c5;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #2a303033;
+      }
+      .resumos {
+        display: flex;
         gap: 12px;
+      }
+      .resumo {
         flex: 1;
+        padding: 16px 6px;
+        border: 1px solid;
+        border-radius: 12px;
+        background: #373e3e;
+        text-align: center;
       }
-      .cartao .l i {
+      .resumo b {
         display: block;
-        height: 14px;
-        background: var(--line);
+        margin: 8px 0 2px;
+        font-size: 18px;
       }
-      .cartao .l i:first-child {
-        background: #000;
-        width: 80%;
-      }
-      .aula {
+      .linha {
         display: flex;
         align-items: center;
         gap: 16px;
+        margin-bottom: 12px;
+        padding: 14px 16px;
+        border: 1px solid #545d5d;
+        border-radius: 12px;
+        background: #373e3e;
       }
-      .aula .c {
-        width: 30px;
-        height: 30px;
-        border: 3px solid #000;
-        flex: none;
-      }
-      .aula .c.ok {
-        background: #000;
-      }
-      .aula .t {
+      .linha div {
         flex: 1;
+      }
+      .linha small + small {
+        margin-left: 8px;
+      }
+      .linha u {
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
+      }
+      .caixa {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: #00ff7f1a;
+      }
+      .etiqueta {
+        padding: 3px 8px;
+        border-radius: 12px;
+        background: #00ff7f1a;
+        color: #00ff7f;
+      }
+      .materia {
+        margin-bottom: 16px;
+        padding: 20px;
+        border: 1px solid #545d5d;
+        border-radius: 12px;
+        background: #373e3e;
+      }
+      .topo {
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .topo div {
+        flex: 1;
+      }
+      .topo p {
+        color: #bfc5c5;
+      }
+      .topo b {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 400;
+      }
+      .hora {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 16px 0 8px;
+      }
+      .hora small + .i {
+        margin-left: 10px;
+      }
+      .proxima {
+        display: flex;
+        align-items: center;
         gap: 8px;
+        padding: 14px;
+        border-radius: 8px;
+        background: #2a3030;
       }
-      .aula .t i {
-        display: block;
-        height: 12px;
-        background: var(--line);
-      }
-      .aula .t i:first-child {
-        background: #000;
-        width: 75%;
-      }
-      .nav {
-        margin-top: auto;
-        display: flex;
-        justify-content: space-around;
-        padding-top: 16px;
-        border-top: 3px solid #000;
-      }
-      .nav i {
-        width: 30px;
-        height: 30px;
-        border: 3px solid #000;
-      }
-      .nav i.on {
-        background: var(--accent);
-        border-color: var(--accent);
-      }
-      .esq {
+      nav {
         position: absolute;
-        left: 80px;
-        top: 360px;
-        width: 640px;
+        right: 0;
+        bottom: 0;
+        left: 0;
         display: flex;
-        flex-direction: column;
-        gap: 20px;
+        height: 88px;
+        padding: 8px 10px;
+        background: #373e3e;
+        color: #bfc5c5;
+        font-size: 10.5px;
+        text-align: center;
       }
-      .esq i {
-        display: block;
-        height: 0;
-        border-top: 3px solid var(--line);
+      nav div {
+        flex: 1;
       }
-      .esq i:nth-child(1) {
-        width: 100%;
+      nav span {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        margin: 0 auto 2px;
+        border-radius: 12px;
       }
-      .esq i:nth-child(2) {
-        width: 78%;
+      nav .on {
+        color: #00ff7f;
       }
-      .esq i:nth-child(3) {
-        width: 52%;
+      nav .on span {
+        background: #00ff7f1a;
+      }
+      .login {
+        padding: 130px 32px 0;
+        text-align: center;
+      }
+      .login .logo {
+        display: grid;
+        place-items: center;
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 24px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #00ff7f, #00cc66);
+        box-shadow: 0 10px 20px #00ff7f4d;
+      }
+      .login h2 {
+        font-size: 32px;
+        font-weight: 800;
+        color: #00ff7f;
+      }
+      .login .apoio {
+        margin: 8px 0 48px;
+        font-size: 16px;
+      }
+      .form {
+        display: grid;
+        gap: 24px;
+        padding: 24px;
+        border: 1px solid #545d5d4d;
+        border-radius: 12px;
+        background: #373e3e;
+      }
+      .campo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 56px;
+        padding: 8px;
+        border: 1px solid #545d5d4d;
+        border-radius: 12px;
+        background: #454d4d80;
+        color: #bfc5c5;
+      }
+      .botao {
+        margin-top: 32px;
+        border-radius: 12px;
+        background: #00ff7f;
+        color: #2a3030;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 56px;
       }
     </style>
   </head>
   <body>
-    <div class="disco"></div>
-    <h1 class="nome">Prime<br />Edu</h1>
-    <div class="celular">
-      <div class="ola"></div>
-      <div class="sub"></div>
-      <div class="cartao">
-        <div class="anel"></div>
-        <div class="l"><i></i><i></i><i style="width: 60%"></i></div>
-      </div>
-      <div class="aula">
-        <div class="c ok"></div>
-        <div class="t"><i></i><i style="width: 50%"></i></div>
-      </div>
-      <div class="aula">
-        <div class="c ok"></div>
-        <div class="t">
-          <i style="width: 60%"></i><i style="width: 40%"></i>
-        </div>
-      </div>
-      <div class="aula">
-        <div class="c"></div>
-        <div class="t">
-          <i style="width: 85%"></i><i style="width: 55%"></i>
-        </div>
-      </div>
-      <div class="aula">
-        <div class="c"></div>
-        <div class="t">
-          <i style="width: 70%"></i><i style="width: 45%"></i>
-        </div>
-      </div>
-      <div class="nav"><i class="on"></i><i></i><i></i><i></i></div>
+    <svg hidden>
+      <symbol id="calculate" viewBox="0 0 24 24">
+        <path
+          d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5.97 4.06L14.09 6l1.41 1.41L16.91 6l1.06 1.06-1.41 1.41 1.41 1.41-1.06 1.06-1.41-1.4-1.41 1.41-1.06-1.06 1.41-1.41-1.41-1.42zm-6.78.66h5v1.5h-5v-1.5zM11.5 16h-2v2H8v-2H6v-1.5h2v-2h1.5v2h2V16zm6.5 1.25h-5v-1.5h5v1.5zm0-2.5h-5v-1.5h5v1.5z"
+        />
+      </symbol>
+      <symbol id="schedule" viewBox="0 0 24 24">
+        <path
+          d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+        />
+        <path d="M12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+      </symbol>
+      <symbol id="location-on" viewBox="0 0 24 24">
+        <path
+          d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"
+        />
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <path
+          d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"
+        />
+      </symbol>
+      <symbol id="science" viewBox="0 0 24 24">
+        <path
+          d="M19.8 18.4 14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z"
+        />
+      </symbol>
+      <symbol id="biotech" viewBox="0 0 24 24">
+        <path
+          d="M7 19c-1.1 0-2 .9-2 2h14c0-1.1-.9-2-2-2h-4v-2h3c1.1 0 2-.9 2-2h-8c-1.66 0-3-1.34-3-3 0-1.09.59-2.04 1.46-2.56C8.17 9.03 8 8.54 8 8c0-.21.04-.42.09-.62A5.01 5.01 0 0 0 5 12c0 2.76 2.24 5 5 5v2H7z"
+        />
+        <path
+          d="M10.56 5.51C11.91 5.54 13 6.64 13 8c0 .75-.33 1.41-.85 1.87l.59 1.62.94-.34.34.94 1.88-.68-.34-.94.94-.34-2.74-7.53-.94.34-.34-.94-1.88.68.34.94-.94.35.56 1.54z"
+        />
+      </symbol>
+      <symbol id="dashboard" viewBox="0 0 24 24">
+        <path
+          d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"
+        />
+      </symbol>
+      <symbol id="class" viewBox="0 0 24 24">
+        <path
+          d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"
+        />
+      </symbol>
+      <symbol id="announcement" viewBox="0 0 24 24">
+        <path
+          d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 9h-2V5h2v6zm0 4h-2v-2h2v2z"
+        />
+      </symbol>
+      <symbol id="calendar-today" viewBox="0 0 24 24">
+        <path
+          d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"
+        />
+      </symbol>
+      <symbol id="library-books" viewBox="0 0 24 24">
+        <path
+          d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"
+        />
+      </symbol>
+      <symbol id="person" viewBox="0 0 24 24">
+        <path
+          d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+        />
+      </symbol>
+      <symbol id="school" viewBox="0 0 24 24">
+        <path
+          d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z"
+        />
+      </symbol>
+      <symbol id="assignment" viewBox="0 0 24 24">
+        <path
+          d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"
+        />
+      </symbol>
+      <symbol id="grade" viewBox="0 0 24 24">
+        <path
+          d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+        />
+      </symbol>
+      <symbol id="arrow-forward-ios" viewBox="0 0 24 24">
+        <path d="M6.23 20.23 8 22l10-10L8 2 6.23 3.77 14.46 12z" />
+      </symbol>
+      <symbol id="quiz" viewBox="0 0 24 24">
+        <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z" />
+        <path
+          d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-5.99 13c-.59 0-1.05-.47-1.05-1.05 0-.59.47-1.04 1.05-1.04.59 0 1.04.45 1.04 1.04-.01.58-.45 1.05-1.04 1.05zm2.5-6.17c-.63.93-1.23 1.21-1.56 1.81-.13.24-.18.4-.18 1.18h-1.52c0-.41-.06-1.08.26-1.65.41-.73 1.18-1.16 1.63-1.8.48-.68.21-1.94-1.14-1.94-.88 0-1.32.67-1.5 1.23l-1.37-.57C11.51 5.96 12.52 5 13.99 5c1.23 0 2.08.56 2.51 1.26.37.61.58 1.73.01 2.57z"
+        />
+      </symbol>
+      <symbol id="round-school" viewBox="0 0 24 24">
+        <path
+          d="M5 13.18v2.81c0 .73.4 1.41 1.04 1.76l5 2.73c.6.33 1.32.33 1.92 0l5-2.73c.64-.35 1.04-1.03 1.04-1.76v-2.81l-6.04 3.3c-.6.33-1.32.33-1.92 0L5 13.18zm6.04-9.66-8.43 4.6c-.69.38-.69 1.38 0 1.76l8.43 4.6c.6.33 1.32.33 1.92 0L21 10.09V16c0 .55.45 1 1 1s1-.45 1-1V9.59c0-.37-.2-.7-.52-.88l-9.52-5.19a2.04 2.04 0 0 0-1.92 0z"
+        />
+      </symbol>
+      <symbol id="outlined-email" viewBox="0 0 24 24">
+        <path
+          d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"
+        />
+      </symbol>
+      <symbol id="outlined-lock" viewBox="0 0 24 24">
+        <path
+          d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"
+        />
+      </symbol>
+    </svg>
+    <div class="selo">
+      <svg class="i" style="width: 68px; color: #00ff7f">
+        <use href="#round-school" />
+      </svg>
     </div>
-    <div class="rodape">
-      <span class="tipo">Mobile</span><span class="stack">Flutter, Dart</span>
+    <h1>Prime<br />Edu</h1>
+    <div class="parede">
+      <section class="tela" style="left: 0; top: -554px">
+        <header class="baixo"><h5>Minhas Turmas</h5></header>
+        <main>
+          <h5>Suas Matérias</h5>
+          <p class="apoio">Acompanhe o progresso em cada disciplina</p>
+          <div class="materia">
+            <div class="topo">
+              <span class="caixa"
+                ><svg class="i" style="width: 24px; color: #00ff7f">
+                  <use href="#calculate" /></svg
+              ></span>
+              <div>
+                <h6>Matemática</h6>
+                <p>Prof. Ana Silva</p>
+              </div>
+              <b style="background: #00ff7f1a; color: #00ff7f">8.5</b>
+            </div>
+            <div class="hora">
+              <svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#schedule" /></svg
+              ><small>Segunda e Quarta - 07:00</small
+              ><svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#location-on" /></svg
+              ><small>Sala 301</small>
+            </div>
+            <div class="proxima">
+              <svg class="i" style="width: 20px; color: #00ff7f">
+                <use href="#book" /></svg
+              >Próxima aula: Equações do 2º Grau
+            </div>
+          </div>
+          <div class="materia">
+            <div class="topo">
+              <span class="caixa"
+                ><svg class="i" style="width: 24px; color: #00ff7f">
+                  <use href="#science" /></svg
+              ></span>
+              <div>
+                <h6>Física</h6>
+                <p>Prof. Carlos Santos</p>
+              </div>
+              <b style="background: #ffa5021a; color: #ffa502">7.8</b>
+            </div>
+            <div class="hora">
+              <svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#schedule" /></svg
+              ><small>Terça e Quinta - 08:00</small
+              ><svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#location-on" /></svg
+              ><small>Lab. Física</small>
+            </div>
+            <div class="proxima">
+              <svg class="i" style="width: 20px; color: #00ff7f">
+                <use href="#book" /></svg
+              >Próxima aula: Movimento Retilíneo
+            </div>
+          </div>
+          <div class="materia">
+            <div class="topo">
+              <span class="caixa"
+                ><svg class="i" style="width: 24px; color: #00ff7f">
+                  <use href="#biotech" /></svg
+              ></span>
+              <div>
+                <h6>Química</h6>
+                <p>Prof. Maria Costa</p>
+              </div>
+              <b style="background: #00ff7f1a; color: #00ff7f">9.0</b>
+            </div>
+            <div class="hora">
+              <svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#schedule" /></svg
+              ><small>Sexta - 09:00</small
+              ><svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#location-on" /></svg
+              ><small>Lab. Química</small>
+            </div>
+            <div class="proxima">
+              <svg class="i" style="width: 20px; color: #00ff7f">
+                <use href="#book" /></svg
+              >Próxima aula: Tabela Periódica
+            </div>
+          </div>
+        </main>
+        <nav>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#dashboard" /></svg></span
+            >Início
+          </div>
+          <div class="on">
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#class" /></svg></span
+            >Turmas
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#announcement" /></svg></span
+            >Avisos
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#calendar-today" /></svg></span
+            >Calendário
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#library-books" /></svg></span
+            >Materiais
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#person" /></svg></span
+            >Perfil
+          </div>
+        </nav>
+      </section>
+      <section class="tela" style="left: 0; top: 330px">
+        <header>
+          <div>
+            <p>Bom dia!</p>
+            <h4>João Silva</h4>
+            <p>Aluno • Prime Edu</p>
+          </div>
+          <span class="avatar"
+            ><svg class="i" style="width: 30px; color: #2a3030">
+              <use href="#school" /></svg
+          ></span>
+        </header>
+        <main>
+          <div class="resumos">
+            <div class="resumo" style="border-color: #00ff7f33">
+              <svg class="i" style="width: 32px; color: #00ff7f">
+                <use href="#book" /></svg
+              ><b>8</b><small>Matérias</small>
+            </div>
+            <div class="resumo" style="border-color: #ffa50233">
+              <svg class="i" style="width: 32px; color: #ffa502">
+                <use href="#assignment" /></svg
+              ><b>3</b><small>Atividades</small>
+            </div>
+            <div class="resumo" style="border-color: #00ff7f33">
+              <svg class="i" style="width: 32px; color: #00ff7f">
+                <use href="#grade" /></svg
+              ><b>8.5</b><small>Média</small>
+            </div>
+          </div>
+          <h5 class="secao">Atividades Recentes</h5>
+          <div class="linha">
+            <u style="background: #ffa502"></u>
+            <div>
+              <p>Matemática - Exercícios 5-10</p>
+              <small>Matemática</small>
+              <small style="color: #ffa502">Hoje</small>
+            </div>
+            <svg class="i" style="width: 16px; color: #bfc5c5">
+              <use href="#arrow-forward-ios" />
+            </svg>
+          </div>
+          <div class="linha">
+            <u style="background: #3742fa"></u>
+            <div>
+              <p>História - Resumo Capítulo 3</p>
+              <small>História</small>
+              <small style="color: #3742fa">Amanhã</small>
+            </div>
+            <svg class="i" style="width: 16px; color: #bfc5c5">
+              <use href="#arrow-forward-ios" />
+            </svg>
+          </div>
+          <div class="linha">
+            <u style="background: #00ff7f"></u>
+            <div>
+              <p>Física - Relatório Laboratório</p>
+              <small>Física</small> <small style="color: #00ff7f">23/08</small>
+            </div>
+            <svg class="i" style="width: 16px; color: #bfc5c5">
+              <use href="#arrow-forward-ios" />
+            </svg>
+          </div>
+          <h5 class="secao">Próximos Eventos</h5>
+          <div class="linha">
+            <span class="caixa"
+              ><svg class="i" style="width: 20px; color: #00ff7f">
+                <use href="#quiz" /></svg
+            ></span>
+            <div>
+              <p>Prova de Matemática</p>
+              <small class="etiqueta">Prova</small> <small>25/08</small>
+            </div>
+          </div>
+        </main>
+        <nav>
+          <div class="on">
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#dashboard" /></svg></span
+            >Início
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#class" /></svg></span
+            >Turmas
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#announcement" /></svg></span
+            >Avisos
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#calendar-today" /></svg></span
+            >Calendário
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#library-books" /></svg></span
+            >Materiais
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#person" /></svg></span
+            >Perfil
+          </div>
+        </nav>
+      </section>
+      <section class="tela" style="left: 430px; top: -120px">
+        <div class="login">
+          <span class="logo"
+            ><svg class="i" style="width: 40px; color: #2a3030">
+              <use href="#round-school" /></svg
+          ></span>
+          <h2>Prime Edu</h2>
+          <p class="apoio">Bem-vindo de volta!</p>
+          <div class="form">
+            <div class="campo">
+              <span class="caixa"
+                ><svg class="i" style="width: 24px; color: #00ff7f">
+                  <use href="#outlined-email" /></svg></span
+              >E-mail
+            </div>
+            <div class="campo">
+              <span class="caixa"
+                ><svg class="i" style="width: 24px; color: #00ff7f">
+                  <use href="#outlined-lock" /></svg></span
+              >Senha
+            </div>
+          </div>
+          <div class="botao">Entrar</div>
+        </div>
+      </section>
+      <section class="tela" style="left: 430px; top: 764px">
+        <header class="baixo"><h5>Minhas Turmas</h5></header>
+        <main>
+          <h5>Suas Matérias</h5>
+          <p class="apoio">Acompanhe o progresso em cada disciplina</p>
+          <div class="materia">
+            <div class="topo">
+              <span class="caixa"
+                ><svg class="i" style="width: 24px; color: #00ff7f">
+                  <use href="#calculate" /></svg
+              ></span>
+              <div>
+                <h6>Matemática</h6>
+                <p>Prof. Ana Silva</p>
+              </div>
+              <b style="background: #00ff7f1a; color: #00ff7f">8.5</b>
+            </div>
+            <div class="hora">
+              <svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#schedule" /></svg
+              ><small>Segunda e Quarta - 07:00</small
+              ><svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#location-on" /></svg
+              ><small>Sala 301</small>
+            </div>
+            <div class="proxima">
+              <svg class="i" style="width: 20px; color: #00ff7f">
+                <use href="#book" /></svg
+              >Próxima aula: Equações do 2º Grau
+            </div>
+          </div>
+          <div class="materia">
+            <div class="topo">
+              <span class="caixa"
+                ><svg class="i" style="width: 24px; color: #00ff7f">
+                  <use href="#science" /></svg
+              ></span>
+              <div>
+                <h6>Física</h6>
+                <p>Prof. Carlos Santos</p>
+              </div>
+              <b style="background: #ffa5021a; color: #ffa502">7.8</b>
+            </div>
+            <div class="hora">
+              <svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#schedule" /></svg
+              ><small>Terça e Quinta - 08:00</small
+              ><svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#location-on" /></svg
+              ><small>Lab. Física</small>
+            </div>
+            <div class="proxima">
+              <svg class="i" style="width: 20px; color: #00ff7f">
+                <use href="#book" /></svg
+              >Próxima aula: Movimento Retilíneo
+            </div>
+          </div>
+          <div class="materia">
+            <div class="topo">
+              <span class="caixa"
+                ><svg class="i" style="width: 24px; color: #00ff7f">
+                  <use href="#biotech" /></svg
+              ></span>
+              <div>
+                <h6>Química</h6>
+                <p>Prof. Maria Costa</p>
+              </div>
+              <b style="background: #00ff7f1a; color: #00ff7f">9.0</b>
+            </div>
+            <div class="hora">
+              <svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#schedule" /></svg
+              ><small>Sexta - 09:00</small
+              ><svg class="i" style="width: 18px; color: #bfc5c5">
+                <use href="#location-on" /></svg
+              ><small>Lab. Química</small>
+            </div>
+            <div class="proxima">
+              <svg class="i" style="width: 20px; color: #00ff7f">
+                <use href="#book" /></svg
+              >Próxima aula: Tabela Periódica
+            </div>
+          </div>
+        </main>
+        <nav>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#dashboard" /></svg></span
+            >Início
+          </div>
+          <div class="on">
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#class" /></svg></span
+            >Turmas
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#announcement" /></svg></span
+            >Avisos
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#calendar-today" /></svg></span
+            >Calendário
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#library-books" /></svg></span
+            >Materiais
+          </div>
+          <div>
+            <span
+              ><svg class="i" style="width: 24px; color: inherit">
+                <use href="#person" /></svg></span
+            >Perfil
+          </div>
+        </nav>
+      </section>
     </div>
   </body>
 </html>

@@ -1,0 +1,35 @@
+---
+import AboutChapter from "@/components/home/AboutChapter.astro";
+import ContactChapter from "@/components/home/ContactChapter.astro";
+import Hero from "@/components/home/Hero.astro";
+import PathChapter from "@/components/home/PathChapter.astro";
+import ProjectsChapter from "@/components/home/ProjectsChapter.astro";
+import StackChapter from "@/components/home/StackChapter.astro";
+import StoryChapter from "@/components/home/StoryChapter.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { t, type Locale } from "@/lib/i18n";
+import { routePath } from "@/lib/routes";
+import { personJsonLd } from "@/lib/seo";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout
+  locale={locale}
+  title=""
+  description={t(locale).meta.homeDescription}
+  path={routePath("home", locale)}
+  jsonLd={[personJsonLd(locale)]}
+>
+  <Hero locale={locale} />
+  <AboutChapter locale={locale} />
+  <ProjectsChapter locale={locale} />
+  <StoryChapter locale={locale} />
+  <StackChapter locale={locale} />
+  <PathChapter locale={locale} />
+  <ContactChapter locale={locale} />
+</BaseLayout>

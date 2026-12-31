@@ -1,5 +1,5 @@
 ---
-import SectionTitle from "@/components/home/SectionTitle.astro";
+import Title from "@/components/Title.astro";
 import { getAbout } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -13,7 +13,7 @@ const { courses } = await getAbout();
 ---
 
 <section aria-labelledby="courses-title">
-  <SectionTitle id="courses-title" label={dict.sections.courses} />
+  <Title id="courses-title" label={dict.sections.courses} />
   <ul role="list" class="mt-8 border-t border-line md:mt-10">
     {courses.map((course) => (
       <li class="border-b border-line py-4 text-lg font-semibold">

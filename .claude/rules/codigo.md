@@ -20,7 +20,7 @@ paths:
 
 ## Astro primeiro, React só para interação
 - Componente novo é `.astro` por padrão. Vira React (`src/components/islands/`) só se tiver estado ou evento no navegador: paleta ⌘K e formulário.
-- Hidratação explícita e a mais tardia possível: `client:visible` > `client:idle` > `client:load` (este último só com justificativa no comentário). Nunca `client:only` sem fallback de conteúdo.
+- Hidratação explícita e a mais tardia possível: `client:visible` > `client:idle` > `client:load` (este último só com justificativa no comentário). Ilha que já aparece na primeira tela usa `client:afterload`: com `client:visible` ela baixa antes da primeira pintura (ADR 0003). Nunca `client:only` sem fallback de conteúdo.
 - Toda página é pré-renderizada. A única rota de servidor é `src/pages/api/contato.ts` (`export const prerender = false`).
 - Nada de busca de dados no navegador para conteúdo que existe no build.
 

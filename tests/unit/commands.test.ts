@@ -20,6 +20,12 @@ describe("buildCommands", () => {
     );
   });
 
+  it("sem a página Agora, não oferece o comando", () => {
+    const commands = buildCommands("pt", "/", projects, { showNow: false });
+    expect(hrefs(commands)).not.toContain("/agora");
+    expect(hrefs(pt)).toContain("/agora");
+  });
+
   it("lista cada projeto com o endereço do estudo de caso", () => {
     const lumina = pt.find((c) => c.group === "projects");
     expect(lumina?.label).toBe("Lumina");

@@ -1,10 +1,12 @@
 ---
-import SectionTitle from "@/components/home/SectionTitle.astro";
+import Chapter from "@/components/Chapter.astro";
+import Gem from "@/components/gem/Gem.astro";
+import Title from "@/components/Title.astro";
 import DirectLinks from "@/components/contact/DirectLinks.astro";
 import StatusMessages from "@/components/contact/StatusMessages.astro";
 import { ContactForm } from "@/components/islands/ContactForm";
 import type { Locale } from "@/i18n/locales";
-import { getPublicEnv } from "@/lib/env";
+import { getFlags, getPublicEnv } from "@/lib/env";
 import { t } from "@/lib/i18n";
 import { CONTACT_EMAIL } from "@/lib/site";
 import startedAt from "@/scripts/inline/startedAt.js?raw";
@@ -25,37 +27,59 @@ const labels = {
     generic: withEmail(form.errors.generic),
   },
 };
-// Falha o build se a chave pública do Turnstile não estiver definida.
-const siteKey = getPublicEnv().PUBLIC_TURNSTILE_SITEKEY;
+// Com o formulário ligado, o build falha sem a chave pública do Turnstile
+// (src/lib/env.ts). Sem ele (site estático) sobram os links diretos.
+const siteKey = getFlags().contactForm
+  ? getPublicEnv().PUBLIC_TURNSTILE_SITEKEY
+  : undefined;
 ---
 
-<div class="page-x pt-[clamp(3rem,7vw,6rem)] pb-[clamp(4rem,9vw,8rem)]">
-  <SectionTitle id="contact-title" as="h1" label={dict.contact.title} />
-  <p class="mt-5 max-w-prose text-xl text-muted">{dict.contact.intro}</p>
+<Chapter ground="ruby" labelledby="contact-title" class="beside beside-short">
+  <div class="beside-gem">
+    <Gem locale={locale} on="ruby" pose={[-0.25, -0.35, -0.3]} eager />
+  </div>
+  <div class="front">
+    <Title id="contact-title" as="h1" label={dict.contact.title} />
+    <p class="mt-5 max-w-[30rem] text-[clamp(1.25rem,1.7vw,1.625rem)] leading-snug">
+      {siteKey ? dict.contact.intro : dict.contact.introNoForm}
+    </p>
+  </div>
+</Chapter>
 
-  <div class="mt-12 grid gap-14 md:mt-16 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-20">
-    <div class="max-w-3xl">
-      <StatusMessages locale={locale} />
-      <ContactForm
-        client:visible
-        locale={locale}
-        siteKey={siteKey}
-        action="/api/contato"
-        labels={labels}
-      />
-      {/* Fora da ilha (ligado ao form pelo atributo form) para o React não disputar o valor. */}
-      <input
-        type="hidden"
-        id="contact-started-at"
-        name="startedAt"
-        form="contact-form"
-        value=""
-      />
-      {/* startedAt não pode vir do build (página estática): o carregamento preenche. Sem
-          JS fica vazio e o servidor trata como "tempo desconhecido". Vem logo depois do
-          campo, que já existe quando o script roda. */}
-      <script is:inline set:html={startedAt} />
-    </div>
+<Chapter
+  ground="paper"
+  class="front pt-[calc(var(--cut)+3rem)] pb-[calc(var(--cut)+5rem)]"
+>
+  <div
+    class:list={[
+      "grid gap-14 lg:gap-20",
+      siteKey ? "md:grid-cols-[minmax(0,1fr)_20rem]" : "max-w-md",
+    ]}
+  >
+    {siteKey && (
+      <div class="max-w-3xl">
+        <StatusMessages locale={locale} />
+        <ContactForm
+          client:afterload
+          locale={locale}
+          siteKey={siteKey}
+          action="/api/contato"
+          labels={labels}
+        />
+        {/* Fora da ilha (ligado ao form pelo atributo form) para o React não disputar o valor. */}
+        <input
+          type="hidden"
+          id="contact-started-at"
+          name="startedAt"
+          form="contact-form"
+          value=""
+        />
+        {/* startedAt não pode vir do build (página estática): o carregamento preenche. Sem
+            JS fica vazio e o servidor trata como "tempo desconhecido". Vem logo depois do
+            campo, que já existe quando o script roda. */}
+        <script is:inline set:html={startedAt} />
+      </div>
+    )}
     <DirectLinks locale={locale} />
   </div>
-</div>
+</Chapter>

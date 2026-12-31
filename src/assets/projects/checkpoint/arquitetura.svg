@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="titulo descricao">
   <title id="titulo">Arquitetura do Checkpoint</title>
-  <desc id="descricao">O cliente chama a API NestJS, que lê o PostgreSQL pelo Prisma e usa o Redis para cache, limite de requisições e fila. Um worker separado consome a fila BullMQ, busca os dados na loja da Steam e grava no PostgreSQL.</desc>
+  <desc id="descricao">O app web em React, servido pelo nginx, chama a API NestJS, que lê o PostgreSQL pelo Prisma e usa o Redis para cache, limite de requisições e fila. Um worker separado consome a fila BullMQ, busca os dados na loja da Steam e grava no PostgreSQL.</desc>
   <defs>
     <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#000000"/>
@@ -8,8 +8,8 @@
   </defs>
   <rect width="960" height="470" fill="#ffffff"/>
   <rect x="30" y="195" width="150" height="80" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
-  <text x="105" y="231" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">Client</text>
-  <text x="105" y="253" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">HTTP · JSON</text>
+  <text x="105" y="231" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">Web app</text>
+  <text x="105" y="253" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">React · nginx</text>
   <rect x="240" y="185" width="190" height="100" fill="#ffffff" stroke="#d00c50" stroke-width="3"/>
   <text x="335" y="211" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="600" fill="#000000" text-anchor="middle">API</text>
   <text x="335" y="233" font-family="'Archivo Variable', Archivo, ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#55555c" text-anchor="middle">NestJS</text>

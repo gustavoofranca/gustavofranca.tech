@@ -21,11 +21,11 @@ export function buildEmail(input: ContactInput): ContactEmail {
   };
 }
 
-// From é a conta autenticada (o Zoho recusa outro remetente); o visitante vai no
+// From é um endereço nosso (MAIL_FROM, do domínio autenticado); o visitante vai no
 // Reply-To, nunca no From, para não falsificar remetente.
 export function toMailOptions(email: ContactEmail, env: Env) {
   return {
-    from: env.SMTP_USER,
+    from: env.MAIL_FROM,
     to: env.CONTACT_TO,
     replyTo: email.replyTo,
     subject: email.subject,
@@ -51,7 +51,7 @@ export function createMailer(
   const transport = createTransport({
     host: env.SMTP_HOST,
     port: env.SMTP_PORT,
-    // Zoho na porta 465: TLS desde o início.
+    // Porta 465: TLS desde o início.
     secure: true,
     auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
     // Sem isso uma conexão travada prende a requisição do visitante.

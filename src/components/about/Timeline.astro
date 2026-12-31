@@ -1,5 +1,5 @@
 ---
-import SectionTitle from "@/components/home/SectionTitle.astro";
+import Title from "@/components/Title.astro";
 import Period from "@/components/Period.astro";
 import { getExperience } from "@/lib/content";
 import { t, type Locale } from "@/lib/i18n";
@@ -14,8 +14,8 @@ const dict = t(locale);
 const entries = await getExperience();
 ---
 
-<section aria-labelledby="timeline-title" class="section-y page-x">
-  <SectionTitle id="timeline-title" label={dict.sections.timeline} />
+<section aria-labelledby="timeline-title" class="section-y">
+  <Title id="timeline-title" label={dict.sections.timeline} />
   <ol
     role="list"
     class="timeline relative mt-10 border-l-2 border-line md:mt-14"
@@ -27,12 +27,11 @@ const entries = await getExperience();
       >
         <span
           aria-hidden="true"
-          class="timeline-dot absolute top-[1.875rem] -left-[7px] size-3 border-2 border-muted bg-bg"
+          class="timeline-dot absolute top-[1.875rem] -left-[8px] size-3.5 rounded-full border-2 border-muted bg-bg"
         />
         <p class="font-semibold text-muted tabular-nums">
           <Period start={data.start} end={data.end} locale={locale} />
-          {" · "}
-          {dict.about.kinds[data.kind]}
+          <span class="block font-normal">{dict.about.kinds[data.kind]}</span>
         </p>
         <div>
           <h3 class="text-2xl font-bold tracking-tight text-balance md:text-3xl">

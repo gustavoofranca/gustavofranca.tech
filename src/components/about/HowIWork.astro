@@ -1,0 +1,41 @@
+---
+import Title from "@/components/Title.astro";
+import { getManifesto, getPrinciples } from "@/lib/content";
+import { t, type Locale } from "@/lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const steps = await getPrinciples(locale);
+const line = await getManifesto(locale);
+---
+
+{steps.length > 0 && (
+  <section aria-labelledby="how-i-work-title" class="section-y">
+    <Title id="how-i-work-title" label={dict.sections.howIWork} />
+    {/* Os números ficam: os passos acontecem nesta ordem. */}
+    <ol role="list" class="mt-10 border-t border-line md:mt-14">
+      {steps.map((step, index) => (
+        <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 border-b border-line py-6 md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)] md:gap-x-8 md:py-8">
+          <span class="text-2xl font-bold text-accent tabular-nums md:text-3xl">
+            {index + 1}
+          </span>
+          <h3 class="text-2xl font-bold tracking-tight text-balance md:text-3xl">
+            {step.title}
+          </h3>
+          <p class="col-start-2 max-w-[46ch] text-lg text-muted md:col-start-3">
+            {step.body}
+          </p>
+        </li>
+      ))}
+    </ol>
+    {line && (
+      <p class="mt-[clamp(3rem,7vw,6rem)] max-w-[24ch] text-[clamp(1.875rem,3.6vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.025em] text-balance">
+        {line}
+      </p>
+    )}
+  </section>
+)}

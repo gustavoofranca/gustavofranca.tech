@@ -1,6 +1,14 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildSeo, personJsonLd, projectJsonLd } from "@/lib/seo";
-import { GITHUB_URL, SITE_URL } from "@/lib/site";
+import en from "@/i18n/en";
+import pt from "@/i18n/pt";
+import {
+  buildSeo,
+  personJsonLd,
+  profileJsonLd,
+  projectJsonLd,
+} from "@/lib/seo";
+import { GITHUB_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
 
 describe("buildSeo", () => {
   it("monta título, canonical e hreflang de uma página PT", () => {
@@ -81,11 +89,11 @@ describe("buildSeo", () => {
   it("usa o título da home quando o título vem vazio", () => {
     expect(
       buildSeo({ locale: "pt", title: "", description: "d", path: "/" }).title,
-    ).toBe("Gustavo França — Desenvolvedor full-stack");
+    ).toBe("Gustavo França — Desenvolvedor full-stack em Guarapuava, PR");
     expect(
       buildSeo({ locale: "en", title: "", description: "d", path: "/en/" })
         .title,
-    ).toBe("Gustavo França — Full-stack Developer");
+    ).toBe("Gustavo França — Full-stack Developer in Guarapuava, Brazil");
   });
 
   it("traduz o caminho de projeto entre os idiomas", () => {
@@ -142,7 +150,7 @@ describe("buildSeo", () => {
       path: "/en/",
     });
     expect(s.og["og:image:alt"]).toBe(
-      "Share card: Gustavo França — Full-stack Developer",
+      "Share card: Gustavo França — Full-stack Developer in Guarapuava, Brazil",
     );
   });
 
@@ -174,14 +182,14 @@ describe("buildSeo", () => {
 });
 
 describe("personJsonLd", () => {
-  it("descreve a pessoa só com o GitHub em sameAs", () => {
+  it("aponta para os perfis dele", () => {
     const ld = personJsonLd("pt");
     expect(ld).toMatchObject({
       "@context": "https://schema.org",
       "@type": "Person",
       name: "Gustavo Henrique França",
       url: `${SITE_URL}/`,
-      sameAs: [GITHUB_URL],
+      sameAs: [GITHUB_URL, LINKEDIN_URL],
     });
     expect(personJsonLd("en")).toMatchObject({ url: `${SITE_URL}/en/` });
   });
@@ -193,6 +201,57 @@ describe("personJsonLd", () => {
     expect(personJsonLd("en")).toMatchObject({
       jobTitle: "Full-stack Developer",
     });
+  });
+
+  it("diz a cidade, sem rua nem telefone", () => {
+    const ld = personJsonLd("pt");
+    expect(ld.address).toEqual({
+      "@type": "PostalAddress",
+      addressLocality: "Guarapuava",
+      addressRegion: "PR",
+      addressCountry: "BR",
+    });
+    expect(ld).not.toHaveProperty("telephone");
+  });
+
+  it("aponta para uma imagem que existe no site", () => {
+    const { pathname, origin } = new URL(personJsonLd("pt").image);
+    expect(origin).toBe(SITE_URL);
+    expect(existsSync(`public${pathname}`)).toBe(true);
+  });
+
+  it("lista os assuntos no idioma da página", () => {
+    expect(personJsonLd("pt").knowsAbout).toContain("Desenvolvimento web");
+    expect(personJsonLd("en").knowsAbout).toContain("Web development");
+  });
+});
+
+describe("profileJsonLd", () => {
+  it("põe a pessoa como assunto da página Sobre", () => {
+    const { "@context": context, ...person } = personJsonLd("en");
+    expect(profileJsonLd("en")).toEqual({
+      "@context": context,
+      "@type": "ProfilePage",
+      url: `${SITE_URL}/en/about`,
+      inLanguage: "en",
+      mainEntity: person,
+    });
+  });
+});
+
+describe("busca local", () => {
+  it("as descrições da home, do Sobre e do contato dizem a cidade e cabem no resultado", () => {
+    for (const { meta } of [pt, en]) {
+      for (const text of [
+        meta.homeDescription,
+        meta.aboutDescription,
+        meta.contactDescription,
+        meta.contactDescriptionNoForm,
+      ]) {
+        expect(text.match(/Guarapuava/g), text).toHaveLength(1);
+        expect(text.length, text).toBeLessThanOrEqual(160);
+      }
+    }
   });
 });
 

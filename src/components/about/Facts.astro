@@ -1,0 +1,24 @@
+---
+import type { AboutExtras } from "@/lib/aboutExtras";
+import type { Locale } from "@/lib/i18n";
+
+// Quem sou, onde moro, onde trabalho: à vista, sem procurar no meio do texto.
+interface Props {
+  facts: AboutExtras["facts"];
+  locale: Locale;
+}
+
+const { facts, locale } = Astro.props;
+---
+
+<dl
+  data-testid="about-facts"
+  class="mt-8 max-w-[38rem] faceted border border-line bg-bg px-5 py-2 [--facet:var(--round-card)] sm:px-6"
+>
+  {facts.map(({ label, value }) => (
+    <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-line py-3 last:border-b-0 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-4">
+      <dt class="text-muted">{label[locale]}</dt>
+      <dd class="leading-snug font-semibold sm:text-lg">{value[locale]}</dd>
+    </div>
+  ))}
+</dl>

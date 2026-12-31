@@ -50,6 +50,32 @@ test("a lista de rotas cobre os dois idiomas e todos os projetos", () => {
   expect(ROUTES.length).toBeGreaterThanOrEqual(22);
 });
 
+// A imagem parada do rubi é bem maior que a parada dela: no contato da home ela empurrava a
+// página para baixo do rodapé, e sobrava uma faixa branca no fim.
+for (const path of ["/", "/contato", "/projetos/lumina"]) {
+  test(`${path}: a página acaba no rodapé e a barra do navegador fica oculta`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const { bottom } = document
+            .querySelector("body > footer")!
+            .getBoundingClientRect();
+          const { scrollHeight } = document.documentElement;
+          return Math.abs(scrollHeight - (bottom + window.scrollY));
+        }),
+      )
+      .toBeLessThanOrEqual(1);
+    await expect(page.locator("html")).toHaveCSS("scrollbar-width", "none");
+    // Só a barra some: a página continua rolando pelo teclado.
+    await page.keyboard.press("End");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  });
+}
+
 test.describe("todas as rotas", () => {
   for (const path of ROUTES) {
     test(`${path}: axe, um h1 e sem rolagem horizontal em 360 px`, async ({

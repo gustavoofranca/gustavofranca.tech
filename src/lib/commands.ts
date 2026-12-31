@@ -20,6 +20,8 @@ export function buildCommands(
   locale: Locale,
   pathname: string,
   projects: PaletteProject[],
+  // A página Agora some enquanto for rascunho (PUBLIC_HIDE_DRAFTS).
+  { showNow = true }: { showNow?: boolean } = {},
 ): Command[] {
   const dict = t(locale);
   const other: Locale = locale === "pt" ? "en" : "pt";
@@ -50,10 +52,14 @@ export function buildCommands(
       "about",
       "stack",
     ]),
-    navigate("nav-now", dict.now.title, routePath("now", locale), [
-      "now",
-      "agora",
-    ]),
+    ...(showNow
+      ? [
+          navigate("nav-now", dict.now.title, routePath("now", locale), [
+            "now",
+            "agora",
+          ]),
+        ]
+      : []),
     navigate("nav-contact", dict.nav.contact, routePath("contact", locale), [
       "contact",
       "email",

@@ -15,8 +15,9 @@ const input: ContactInput = {
 const env: Env = {
   SMTP_HOST: "smtp.exemplo.invalid",
   SMTP_PORT: 465,
-  SMTP_USER: "contato@gustavofranca.tech",
+  SMTP_USER: "123@smtp-brevo.com",
   SMTP_PASS: "troque-me",
+  MAIL_FROM: "noreply@gustavofranca.tech",
   CONTACT_TO: "caixa@gustavofranca.tech",
   TURNSTILE_SECRET: "s",
   MAIL_TRANSPORT: "json",
@@ -34,9 +35,9 @@ describe("buildEmail", () => {
 });
 
 describe("toMailOptions", () => {
-  it("From é a conta SMTP, To é a caixa de contato e o visitante vai no Reply-To", () => {
+  it("From é o MAIL_FROM (não o usuário do SMTP), To é a caixa de contato e o visitante vai no Reply-To", () => {
     const options = toMailOptions(buildEmail(input), env);
-    expect(options.from).toBe("contato@gustavofranca.tech");
+    expect(options.from).toBe("noreply@gustavofranca.tech");
     expect(options.to).toBe("caixa@gustavofranca.tech");
     expect(options.replyTo).toBe("joao+portfolio@exemplo.com");
     expect(options).not.toHaveProperty("html");

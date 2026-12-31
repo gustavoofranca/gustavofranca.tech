@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { manifestoFor, nowFor, principlesFor } from "@/lib/aboutExtras";
+import { getFlags } from "@/lib/env";
 import type { Locale } from "@/lib/i18n";
 import { buildIconSprite, iconSpriteFile } from "@/lib/iconSprite";
 import { stackName, visibleStackAreas } from "@/lib/stack";
@@ -110,15 +111,15 @@ export async function getAbout() {
 }
 
 export async function getPrinciples(locale: Locale) {
-  return principlesFor(await getAbout(), locale);
+  return principlesFor(await getAbout(), locale, getFlags().hideDrafts);
 }
 
 export async function getManifesto(locale: Locale) {
-  return manifestoFor(await getAbout(), locale);
+  return manifestoFor(await getAbout(), locale, getFlags().hideDrafts);
 }
 
 export async function getNow(locale: Locale) {
-  return nowFor(await getAbout(), locale);
+  return nowFor(await getAbout(), locale, getFlags().hideDrafts);
 }
 
 export async function getExperience() {
@@ -133,15 +134,6 @@ export async function getExperience() {
     (a, b) =>
       b.data.start.localeCompare(a.data.start) || a.id.localeCompare(b.id),
   );
-}
-
-export async function getArchive() {
-  const [entries, stack] = await Promise.all([
-    getCollection("archive"),
-    getStack(),
-  ]);
-  assertKnownStack(entries, stackIdsOf(stack));
-  return entries.map((e) => e.data).sort((a, b) => b.year - a.year);
 }
 
 // Projetos do idioma que usam uma tecnologia, para a página de stack.

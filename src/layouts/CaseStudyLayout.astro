@@ -3,8 +3,9 @@ import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import NextProject from "@/components/projects/NextProject.astro";
 import ProjectLinks from "@/components/projects/ProjectLinks.astro";
-import ReadingProgress from "@/components/projects/ReadingProgress.astro";
 import StatusBadge from "@/components/projects/StatusBadge.astro";
+import Chapter from "@/components/Chapter.astro";
+import Title from "@/components/Title.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import {
   getProjects,
@@ -68,94 +69,94 @@ const meta = [
     ),
   ]}
 >
-  <ReadingProgress />
   <article>
-    <header class="page-x pt-[clamp(2.5rem,6vw,5rem)]">
-      <h1 class="text-[clamp(3rem,9vw,8rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-balance">
-        {data.title}
-      </h1>
-
-      {/* Os dados numa linha só (quebra só quando a tela não comporta). */}
-      <dl class="mt-8 flex flex-wrap gap-x-10 gap-y-3 border-y border-line py-4">
-        {meta.map((item) => (
-          <div>
-            <dt class="text-sm text-muted">{item.label}</dt>
-            <dd class="font-semibold first-letter:uppercase">{item.value}</dd>
-          </div>
-        ))}
-        <div>
-          <dt class="text-sm text-muted">{dict.projects.meta.status}</dt>
-          <dd>
-            <StatusBadge status={data.status} locale={locale} />
-          </dd>
+    <Chapter ground="ink" labelledby="case-title" class="case-top">
+      <div class="front">
+        <Title id="case-title" as="h1" label={data.title} />
+        <p class="mt-6 max-w-[36rem] text-[clamp(1.1875rem,1.45vw,1.4375rem)] leading-normal">
+          {data.summary}
+        </p>
+        {/* Demo e código na primeira tela: é o que o recrutador procura. */}
+        <div class="mt-8">
+          <ProjectLinks links={data.links} locale={locale} />
         </div>
-      </dl>
-      {data.roleNote && <p class="mt-3 text-sm text-muted">{data.roleNote}</p>}
-
-      <p class="mt-8 max-w-[70ch] text-xl text-balance">{data.summary}</p>
-
-      {/* Demo e Código antes da capa: é o que o recrutador procura, e abaixo dela
-          saíam da primeira tela. */}
-      <div class="mt-6">
-        <ProjectLinks links={data.links} locale={locale} />
+        <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-3 border-t border-line pt-5">
+          {meta.map((item) => (
+            <div>
+              <dt class="text-base text-muted">{item.label}</dt>
+              <dd class="font-semibold first-letter:uppercase">{item.value}</dd>
+            </div>
+          ))}
+          <div>
+            <dt class="text-base text-muted">{dict.projects.meta.status}</dt>
+            <dd>
+              <StatusBadge status={data.status} locale={locale} />
+            </dd>
+          </div>
+        </dl>
+        {data.roleNote && (
+          <p class="mt-3 text-base text-muted">{data.roleNote}</p>
+        )}
       </div>
-    </header>
-
-    {/* De ponta a ponta, depois dos links. Destino da transição do cartão (ADR 0005);
-        é o LCP provável, por isso eager. A moldura reserva 16:10 (CLS), limitada a 70svh/720 px: em tela larga a capa não passa de uma tela. */}
-    {!data.coverIsArt && (
-      <div
-        data-testid="case-cover"
-        class="mt-10 aspect-16/10 max-h-[min(70svh,720px)] w-full overflow-hidden bg-line [view-transition-name:project-cover]"
-      >
-        <Picture
-          src={data.cover}
-          alt={data.coverAlt}
-          formats={["avif", "webp"]}
-          widths={[400, 800, 1200, 1600]}
-          sizes="100vw"
-          loading="eager"
-          fetchpriority="high"
-          class="h-full w-full object-cover object-top"
-        />
+      {/* Destino da transição do cartão (ADR 0005). A moldura reserva 16:10 (CLS). */}
+      <div class="case-cover">
+        {!data.coverIsArt && (
+          <div
+            data-testid="case-cover"
+            class="cover faceted [view-transition-name:project-cover]"
+          >
+            <Picture
+              src={data.cover}
+              alt={data.coverAlt}
+              formats={["avif", "webp"]}
+              widths={[400, 800, 1200, 1600]}
+              sizes="(min-width: 900px) 58vw, 95vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+        )}
       </div>
-    )}
+    </Chapter>
 
-    <ul
-      role="list"
-      translate="no"
-      aria-label={dict.projects.stackList}
-      class="page-x mt-6 flex flex-wrap gap-x-5 gap-y-1 text-base text-muted"
+    <Chapter
+      ground="paper"
+      class="front pt-[calc(var(--cut)+2rem)] pb-[calc(var(--cut)+5rem)]"
     >
-      {data.stack.map((id) => (
-        <li>{names.get(id) ?? id}</li>
-      ))}
-    </ul>
-
-    {/* O corpo do MDX já traz o diagrama de arquitetura: não renderizar de novo. */}
-    <div class="prose page-x mt-12">
-      <slot />
-    </div>
-
-    <p class="page-x section-y">
-      <a
-        href={routePath("projects", locale)}
-        class="inline-flex min-h-10 items-center gap-2 font-semibold underline-offset-4 hover:text-accent hover:underline"
+      <p
+        translate="no"
+        class="max-w-[70ch] text-lg text-muted"
+        data-testid="case-stack"
       >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
+        <span class="sr-only">{dict.projects.stackList}: </span>
+        {data.stack.map((id) => names.get(id) ?? id).join(", ")}
+      </p>
+
+      {/* O corpo do MDX já traz o diagrama de arquitetura: não renderizar de novo. */}
+      <div class="prose mt-12">
+        <slot />
+      </div>
+
+      <p class="mt-20">
+        <a
+          href={routePath("projects", locale)}
+          class="inline-flex min-h-10 items-center gap-2 font-semibold underline-offset-4 hover:text-accent hover:underline"
         >
-          <path d="M20 12H5M11 5l-7 7 7 7" />
-        </svg>
-        {dict.home.allProjects}
-      </a>
-    </p>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M20 12H5M11 5l-7 7 7 7" />
+          </svg>
+          {dict.home.allProjects}
+        </a>
+      </p>
+    </Chapter>
   </article>
   <NextProject project={next} locale={locale} />
 </BaseLayout>

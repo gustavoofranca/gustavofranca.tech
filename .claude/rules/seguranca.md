@@ -30,7 +30,7 @@ Referências: OWASP ASVS 4.0 (V5 validação, V7 logs, V14 configuração) e OWA
 - `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` desligando câmera, microfone e geolocalização.
 
 ## Segredos e repositório público
-- Segredos (SMTP do Zoho, chave do Turnstile, chave SSH de deploy) só em variáveis de ambiente: `.env` local (ignorado), GitHub Secrets e `.env` no VPS. `.env.example` documenta os nomes, sem valores.
+- Segredos (SMTP do Brevo, chave do Turnstile, chave SSH de deploy) só em variáveis de ambiente: `.env` local (ignorado), GitHub Secrets e `.env` no VPS. `.env.example` documenta os nomes, sem valores.
 - Variável que vai para o navegador tem prefixo `PUBLIC_`; segredo nunca tem.
 - Antes de commit, nada de dado pessoal no diff (telefone, e-mail pessoal, endereço, CV antigo).
 

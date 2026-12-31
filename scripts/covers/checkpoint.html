@@ -5,117 +5,121 @@
     <title>Capa Checkpoint</title>
     <link rel="stylesheet" href="covers.css" />
     <style>
-      svg {
+      /* Marca, cores e status da biblioteca: web/src/styles.css e LogoMark.tsx do Checkpoint. */
+      body {
+        background: #0b0b0f;
+      }
+      svg.marca {
         position: absolute;
         inset: 0;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
       }
-      .caixa {
-        fill: #fff;
-        stroke: #000;
-        stroke-width: 3;
+      .marca text {
+        font: 800 186px "Archivo Largo";
+        font-stretch: 118%;
+        letter-spacing: -0.045em;
       }
-      .api {
-        fill: #d00c50;
-        stroke: #d00c50;
+      .status {
+        position: absolute;
+        left: 712px;
+        top: 196px;
+        width: 372px;
+        display: grid;
+        gap: 14px;
+        list-style: none;
       }
-      .t {
-        font-family: "Archivo Variable", Arial, sans-serif;
-        font-size: 30px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
+      .status li {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        height: 66px;
+        padding: 0 22px;
+        border: 2px solid #26262f;
+        border-radius: 12px;
+        background: #131318;
+        font: 500 27px/1 "Inter Variable";
       }
-      .s {
-        font-family: "Archivo Variable", Arial, sans-serif;
-        font-size: 20px;
-        font-weight: 500;
-        fill: #55555c;
-      }
-      .fio {
-        stroke: #000;
-        stroke-width: 3;
+      .status svg {
+        width: 32px;
+        height: 32px;
         fill: none;
-        marker-end: url(#p);
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
-      .fior {
-        stroke: #d00c50;
-        stroke-width: 4;
-        fill: none;
-        marker-end: url(#r);
+      .status .playing {
+        color: #4cc9f0;
+        border-color: #4cc9f0;
+        background: #13262e;
       }
-      .tracejado {
-        stroke-dasharray: 9 9;
+      .status .backlog {
+        color: #ffb547;
+      }
+      .status .completed {
+        color: #c8f031;
+      }
+      .status .dropped {
+        color: #f2667a;
       }
     </style>
   </head>
   <body>
-    <h1 class="nome">Checkpoint</h1>
-    <div class="palco">
-      <svg viewBox="0 0 1280 430">
-        <defs>
-          <marker
-            id="p"
-            viewBox="0 0 10 10"
-            refX="9"
-            refY="5"
-            markerWidth="7"
-            markerHeight="7"
-            orient="auto"
-          >
-            <path d="M0 0L10 5L0 10z" fill="#000" />
-          </marker>
-          <marker
-            id="r"
-            viewBox="0 0 10 10"
-            refX="9"
-            refY="5"
-            markerWidth="7"
-            markerHeight="7"
-            orient="auto"
-          >
-            <path d="M0 0L10 5L0 10z" fill="#d00c50" />
-          </marker>
-        </defs>
-        <!-- linhas -->
-        <path class="fior" d="M230 215 H330" />
-        <path class="fio" d="M550 215 H660" />
-        <path class="fio tracejado" d="M440 173 V86" />
-        <path class="fio" d="M440 257 V346" />
-        <path class="fio" d="M550 388 H660" />
-        <path class="fio" d="M880 388 H990" />
-        <path class="fior" d="M770 346 V257" />
-        <!-- caixas -->
-        <rect class="caixa" x="10" y="173" width="220" height="84" />
-        <text class="t" x="120" y="224" text-anchor="middle">Cliente</text>
-        <rect class="caixa api" x="330" y="173" width="220" height="84" />
-        <text class="t" x="440" y="224" text-anchor="middle" fill="#fff">
-          API
-        </text>
-        <rect class="caixa" x="330" y="2" width="220" height="84" />
-        <text class="t" x="440" y="53" text-anchor="middle">Redis</text>
-        <rect class="caixa" x="660" y="173" width="220" height="84" />
-        <text class="t" x="770" y="224" text-anchor="middle">PostgreSQL</text>
-        <rect class="caixa" x="330" y="346" width="220" height="84" />
-        <text class="t" x="440" y="397" text-anchor="middle">Fila BullMQ</text>
-        <rect class="caixa" x="660" y="346" width="220" height="84" />
-        <text class="t" x="770" y="397" text-anchor="middle">Worker</text>
-        <rect class="caixa" x="990" y="346" width="220" height="84" />
-        <text class="t" x="1100" y="397" text-anchor="middle">Steam</text>
-        <!-- legendas -->
-        <text class="s" x="560" y="200">Prisma</text>
-        <text class="s" x="452" y="132">cache</text>
-        <text class="s" x="452" y="308">jobs</text>
-        <text class="s" x="782" y="308">grava</text>
-        <text class="s" x="248" y="200" fill="#d00c50" style="fill: #d00c50">
-          NestJS
-        </text>
-      </svg>
-    </div>
-    <div class="rodape">
-      <span class="tipo">API</span
-      ><span class="stack">NestJS, Prisma, PostgreSQL, Redis, BullMQ</span>
-    </div>
+    <svg class="marca" width="1440" height="900" viewBox="0 0 1440 900">
+      <defs>
+        <mask
+          id="anel"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="1440"
+          height="900"
+        >
+          <g transform="translate(384 -168) scale(33)">
+            <path
+              d="M23.66 9.57A10 10 0 1 0 23.66 22.43"
+              fill="none"
+              stroke="#fff"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path d="M27 12.2 30.8 16 27 19.8 23.2 16Z" fill="#fff" />
+          </g>
+        </mask>
+      </defs>
+      <rect width="1440" height="900" fill="#c8f031" mask="url(#anel)" />
+      <!-- O nome troca de cor onde cruza o anel, para continuar legível. -->
+      <text x="64" y="828" fill="#ededf2">checkpoint</text>
+      <g mask="url(#anel)">
+        <text x="64" y="828" fill="#0b0b0f">checkpoint</text>
+      </g>
+    </svg>
+    <ul class="status">
+      <li class="playing">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 11h4M8 9v4M15 12h.01M18 10h.01" />
+          <path
+            d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.500-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.702-7.410A4 4 0 0 0 17.32 5z"
+          /></svg
+        >Playing
+      </li>
+      <li class="backlog">
+        <svg viewBox="0 0 24 24">
+          <path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5" /></svg
+        >Backlog
+      </li>
+      <li class="completed">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M4 22V4s1-1 4-1 5 2 8 2 4-1 4-1v11s-1 1-4 1-5-2-8-2-4 1-4 1"
+          /></svg
+        >Completed
+      </li>
+      <li class="dropped">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path d="m9 15 6-6" /></svg
+        >Dropped
+      </li>
+    </ul>
   </body>
 </html>

@@ -15,6 +15,7 @@ type Props = {
   locale: Locale;
   pathname: string;
   projects: { slug: string; title: string }[];
+  showNow: boolean;
   // O que foi digitado no campo provisório enquanto este chunk carregava.
   initialSearch: string;
   onClose: () => void;
@@ -27,7 +28,7 @@ const GROUPS = [
 ] as const;
 
 const itemClass =
-  "flex min-h-11 cursor-pointer items-center px-3 text-base text-fg data-[selected=true]:bg-accent data-[selected=true]:text-on-accent";
+  "flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-base text-fg data-[selected=true]:bg-accent data-[selected=true]:text-on-accent";
 
 const headingClass =
   "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted";
@@ -39,6 +40,7 @@ export function PaletteBody({
   locale,
   pathname,
   projects,
+  showNow,
   initialSearch,
   onClose,
 }: Props) {
@@ -48,8 +50,8 @@ export function PaletteBody({
   const [status, setStatus] = useState("");
 
   const commands = useMemo(
-    () => buildCommands(locale, pathname, projects),
-    [locale, pathname, projects],
+    () => buildCommands(locale, pathname, projects, { showNow }),
+    [locale, pathname, projects, showNow],
   );
   const visible = isHireMeQuery(search)
     ? [...commands, hireMeCommand(locale)]
@@ -88,7 +90,12 @@ export function PaletteBody({
         placeholder={dict.placeholder}
         className={paletteInputClass}
       />
-      <Cmdk.List className="max-h-[min(24rem,50dvh)] overflow-y-auto p-2">
+      {/* data-lenis-prevent: a roda rola a lista, não a página atrás do diálogo; o
+          overscroll-contain segura também no fim da lista. */}
+      <Cmdk.List
+        data-lenis-prevent
+        className="max-h-[min(24rem,50dvh)] overflow-y-auto overscroll-contain p-2"
+      >
         <Cmdk.Empty className="px-3 py-6 text-center text-base text-muted">
           {dict.empty}
         </Cmdk.Empty>

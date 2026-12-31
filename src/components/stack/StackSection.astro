@@ -1,62 +1,42 @@
 ---
-import SectionTitle from "@/components/home/SectionTitle.astro";
 import LevelLegend from "@/components/stack/LevelLegend.astro";
 import StackPill from "@/components/stack/StackPill.astro";
+import Title from "@/components/Title.astro";
 import { getStackAreas } from "@/lib/content";
-import { ARROW_RIGHT } from "@/lib/genericIcons";
 import { formatList, t, type Locale } from "@/lib/i18n";
-import { routePath } from "@/lib/routes";
 
 interface Props {
   locale: Locale;
-  // Home: sem ícones (LCP, ver DESIGN.md) e com o link para a stack do Sobre.
-  // Sobre: com ícones e sem o link.
-  variant: "home" | "about";
 }
 
-const { locale, variant } = Astro.props;
+const { locale } = Astro.props;
 const dict = t(locale);
 const areas = await getStackAreas(locale);
-const isHome = variant === "home";
 ---
 
-<section
-  id="stack"
-  aria-labelledby="stack-title"
-  class="section-y page-x scroll-mt-6"
->
+<section id="stack" aria-labelledby="stack-title" class="section-y">
   <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-    <SectionTitle id="stack-title" label={dict.stack.title} />
+    <Title id="stack-title" label={dict.stack.title} />
     <LevelLegend locale={locale} />
   </div>
 
   {/* role="list": sem list-style (Tailwind), o VoiceOver/Safari deixa de anunciar a
       lista. Vale para as duas listas abaixo. */}
-  <ol role="list" class="mt-10 border-t-2 border-fg md:mt-14">
-    {areas.map((area, index) => (
+  <ul role="list" class="mt-10 md:mt-14">
+    {areas.map((area) => (
       <li
         data-testid="stack-area"
-        class="group grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 border-b border-line py-6 md:grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.4fr)] md:gap-x-8 md:py-8"
+        class="grid gap-x-8 gap-y-5 border-t border-line py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:py-10"
       >
-        {/* Número decorativo: a ordem já vem da <ol>. Acende com o mouse na linha. */}
-        <span
-          aria-hidden="true"
-          class="text-lg font-bold text-muted tabular-nums group-hover-fine:text-accent motion-safe:transition-colors motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-out-expo) md:text-2xl"
-        >
-          {String(index + 1).padStart(2, "0")}
-        </span>
         <div>
-          <h3 class="text-2xl font-bold tracking-tight text-balance md:text-3xl">
+          <h3 class="text-2xl font-semibold tracking-tight text-balance md:text-3xl">
             {area.label}
           </h3>
           <p class="mt-2 max-w-[46ch] text-base text-muted">
             {area.description}
           </p>
         </div>
-        <ul
-          role="list"
-          class="col-span-full flex flex-wrap content-start gap-x-8 gap-y-1 md:col-span-1"
-        >
+        <ul role="list" class="flex flex-wrap content-start gap-x-8 gap-y-1">
           {area.items.map((item) => (
             <StackPill
               name={item.name}
@@ -64,7 +44,7 @@ const isHome = variant === "home";
               icon={item.icon}
               level={item.level}
               locale={locale}
-              withIcon={!isHome}
+              withIcon
               title={
                 item.projects.length > 0
                   ? `${dict.stack.usedIn} ${formatList(item.projects, locale)}`
@@ -75,29 +55,5 @@ const isHome = variant === "home";
         </ul>
       </li>
     ))}
-  </ol>
-
-  {isHome && (
-    <a
-      href={`${routePath("about", locale)}#stack`}
-      class="pressable mt-8 inline-flex min-h-12 items-center gap-2 border-2 border-fg px-5 font-semibold hover-fine:bg-fg hover-fine:text-bg"
-    >
-      {dict.home.fullStack}
-      <svg
-        aria-hidden="true"
-        focusable="false"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="size-4 shrink-0"
-      >
-        {ARROW_RIGHT.map((d) => (
-          <path d={d} />
-        ))}
-      </svg>
-    </a>
-  )}
+  </ul>
 </section>

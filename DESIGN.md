@@ -1,114 +1,151 @@
 # Design
 
-Visual branco: fundo branco, letra preta, rubi `#D00C50`, nome gigante no topo e carrossel curvo de projetos. Decisões e motivos em `docs/adr/0007-visual-branco-e-carrossel.md`; spec em `docs/superpowers/specs/2026-12-16-visual-branco-design.md`. Todos os valores vivem em `src/styles/tokens.css`; este arquivo só os documenta. Há um tema só: não existe tema escuro nem botão de tema.
+Versão 3.0: um rubi em 3D atravessa o site, sobre branco, preto e rubi `#D00C50`. Tudo é cortado em ângulo, como a pedra. Decisões e motivos em `docs/adr/0009-rubi-webgl.md`. Todos os valores vivem em `src/styles/tokens.css`; este arquivo só os documenta. Há um tema só: não existe tema escuro nem botão de tema.
 
 ## Paleta
 
-| Token (classe Tailwind) | Valor     | Uso                                                           |
-| ----------------------- | --------- | ------------------------------------------------------------- |
-| `bg`                    | `#ffffff` | Fundo                                                         |
-| `fg`                    | `#000000` | Texto, bordas fortes, bloco do Lumina                         |
-| `muted`                 | `#55555c` | Texto de apoio (7,4:1 sobre branco)                           |
-| `line`                  | `#d9d9de` | Divisórias e tracejados                                       |
-| `accent`                | `#d00c50` | Bloco do topo, botão principal, capas sem tela, contato, foco |
-| `accent-strong`         | `#900c3e` | Mouse sobre o que já é rubi                                   |
-| `on-accent`             | `#ffffff` | Texto sobre rubi (5,4:1)                                      |
-| `focus`                 | `accent`  | Anel de foco (branco dentro de `.on-ink` e `.on-accent`)      |
+| Token (classe Tailwind)         | Valor                       | Uso                                                                                                                                                              |
+| ------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bg`                            | `#ffffff`                   | Fundo                                                                                                                                                            |
+| `fg`                            | `#000000`                   | Texto e bordas fortes                                                                                                                                            |
+| `muted`                         | `#55555c`                   | Texto de apoio (7,4:1 sobre branco)                                                                                                                              |
+| `line`                          | `#d9d9de`                   | Divisórias                                                                                                                                                       |
+| `surface-2`                     | `#f1f0ee`                   | Chão claro dos capítulos `surface` e dentro da caixa da história                                                                                                 |
+| `ruby`                          | `#d00c50`                   | Rubi fixo, igual em qualquer capítulo                                                                                                                            |
+| `accent`                        | `ruby`                      | Destaque: link, botão, foco. Vira branco no capítulo rubi                                                                                                        |
+| `accent-strong`                 | `#900c3e`                   | Mouse sobre o que já é rubi                                                                                                                                      |
+| `on-accent`                     | `#ffffff`                   | Texto sobre rubi (5,4:1)                                                                                                                                         |
+| `glass-ruby-*`, `glass-clear-*` | por capítulo                | Vidro do botão principal e do secundário: corpo, fio de luz, espessura, luz que sai, luz do ponteiro. O texto tem pelo menos 4,5:1 com o mouse em qualquer ponto |
+| `box-*`                         | preto e claro, por face     | Caixa da história (`story.css`)                                                                                                                                  |
+| `lens-*`                        | branco e preto translúcidos | Lente do cursor                                                                                                                                                  |
 
-- **Blocos de cor própria:** `.on-ink` (preto) e `.on-accent` (rubi) redefinem `bg`, `fg`, `muted`, `line` e `focus` para tudo o que está dentro. Dentro deles só valem estes tokens.
-- **Rubi sobre preto dá 3,9:1:** só forma ou texto grande, nunca texto pequeno. O rubi aparece em poucos lugares e em áreas grandes; não pinta palavra solta em título.
-- **Cor não é o único meio** (WCAG 1.4.1): o nível da stack tem barras com contorno e texto oculto; o erro de formulário tem ícone, texto e borda grossa.
-- **Cor literal** só em `tokens.css`, no espelho de `src/lib/og.ts` (imagem de compartilhamento) e nos SVGs de diagrama, que não enxergam variáveis CSS (ADR 0007).
-- `--duration-fast` 150 ms, `--duration-base` 250 ms, `--ease-out-expo` (`cubic-bezier(0.16, 1, 0.3, 1)`). `--radius-card` e `--radius-control` valem 0.
+- **Capítulos de cor própria** (`.tone-ink`, `.tone-ruby`, `.tone-surface`): redefinem os tokens para tudo que estiver dentro. Texto, linha, foco e botão já saem com o contraste certo; o componente não sabe em que fundo está.
+- Rubi sobre preto só em forma ou texto grande (3,9:1). Texto pequeno em rubi só sobre branco.
+- **Cor literal** só em `tokens.css`, no espelho de `src/lib/og.ts` (imagem de compartilhamento) e nos SVGs de diagrama, que não enxergam variáveis CSS.
+- `--duration-fast` 150 ms, `--duration-base` 250 ms, `--ease-out-expo` (`cubic-bezier(0.16, 1, 0.3, 1)`).
 
 ## Tipografia
 
-- **Archivo** (OFL) em tudo, auto-hospedada, `font-display: swap`. Dois arquivos em `src/assets/fonts/`, gerados do `@fontsource-variable/archivo` por `npm run fonts:subset`:
-  - `archivo-latin-wght-400-800.woff2`: texto, peso 400–800, largura fixa;
-  - `archivo-nome-wdth-62-125.woff2`: só as letras de "GustavoFranç", peso 800, eixo de largura aberto. Vale para `--font-name`, no nome do topo e no "França" do contato.
-- **JetBrains Mono** só em `code` e `pre` dos estudos de caso (`--font-code`); a home não a baixa.
-- A home baixa no máximo 52 KB de fonte (`npm run audit:fonts` confere os glifos; símbolo fora da fonte vira SVG inline). Peso fora de 400–800 ou caractere novo exige gerar de novo (ADR 0003).
-- Fallback com métricas ajustadas (`Archivo Fallback`, em `global.css`): a troca de fonte não empurra o texto (CLS).
-- Títulos de seção e de página: `font-extrabold`, `tracking-[-0.03em]`, `leading-[0.92]`, `text-balance`, tamanho fluido `clamp(2.5rem, 5.4vw, 5rem)` (`SectionTitle`). Corpo: `text-base` a `text-xl`. Texto corrido até ~70 caracteres por linha.
+- **Geologica** (OFL) em tudo, auto-hospedada, peso 400–800, `font-display: swap`. Subconjunto em `src/assets/fonts/`, gerado por `npm run fonts:subset`.
+- **JetBrains Mono** só em `code` e `pre` dos estudos de caso; a home não a baixa.
+- A home baixa no máximo 52 KB de fonte. `npm run audit:fonts` confere os glifos; símbolo fora da fonte vira SVG inline.
+- `Geologica Fallback` tem as métricas ajustadas: a troca de fonte não empurra o texto (CLS).
+- Letra gigante (`.giant`): nome no topo, "Projetos", "Trajetória", "Contato" e as palavras da história. É parte do cenário: aparece refratada dentro do rubi e, quando ele passa por cima, ganha um contorno fino na frente.
+- Título de capítulo e de página: `Title.astro`, `clamp(2.5rem, 5.6vw, 5.25rem)`, peso 700. Corpo de 16 a 20 px; estudo de caso em 18 px. Texto corrido até ~70 caracteres por linha.
 
 ## Forma e espaçamento
 
-- Cantos retos, sem sombra, sem degradê. Cartão deixou de ser padrão: projeto é linha grande com capa; seção é faixa com divisória (`line`).
-- Margem lateral da página: `page-x` (`clamp(1rem, 3.4vw, 3.25rem)`), a mesma do cabeçalho, do rodapé e do carrossel. Sem `max-w` de página.
-- Respiro vertical: `section-y` (`clamp(4rem, 9vw, 8rem)`). Duas seções `section-y` seguidas dividem o respiro (a segunda perde o `padding-top`).
-- Alvo mínimo de 40 px (botões de ação 48 px). `body` com `overflow-x: clip`.
+- **Lapidado:** cantos cortados em ângulo com `faceted` (`corner-shape: bevel`; onde o navegador não conhece, um canto redondo discreto). O chão de cada capítulo tem o topo cortado como a coroa da pedra (`--cut`) e cobre o fim do anterior.
+- Sem sombra e sem degradê na interface: sombra e luz são do rubi.
+- **Capa de projeto é a exceção:** usa a identidade do próprio projeto (cores, letra, cantos e sombras), 1440 × 900. Fontes e cores ficam só em `scripts/covers/`.
+- Margem lateral `page-x`, topo das páginas internas `page-top`, respiro vertical `section-y`. Sem `max-w` de página.
+- Alvo mínimo de 40 px (botões de ação 48 px).
+
+### Andares
+
+De trás para a frente, dentro do `<main>`: chão do capítulo, página (letras gigantes), rubi, e o que se lê e se clica (`.front`). O capítulo não pode criar contexto de empilhamento (`transform`, `opacity` ou `z-index` nele), senão o rubi não passa no meio.
 
 ## Home
 
-1. **Topo:** nome completo no `h1` (leitor de tela e busca); "Gustavo" gigante é a parte visual, cruzando o bloco rubi. Com mouse, o bloco segue o ponteiro e as letras sob ele alargam e ficam brancas. A primeira pintura já sai completa em HTML e CSS. Selo "disponível para oportunidades" em texto simples. Botões "Ver projetos" (`#projetos`) e "Falar comigo". O bloco recebe a foto quando houver arquivo em `src/assets/`; sem ele, é liso.
-2. **Carrossel de projetos** (`ProjectCarousel.astro`, `src/scripts/carousel/`): lê todos os projetos de `src/content/projects/` na ordem de `order`. A base é a lista real de projetos em HTML (link, texto, imagem, rolando na horizontal). Com WebGL 2 em GPU de verdade, a cena curva entra por cima, presa com `position: sticky`, e a rolagem normal gira o carrossel (meia tela por projeto, no máximo 300 svh, uma parada por projeto). Vidro liso nas bordas (a imagem se curva de leve, com prisma); o projeto do centro fica sempre limpo. Também: arrastar, setas do teclado, botões, clique no vizinho, link "Pular projetos". Um projeto: sem setas. Dois: para nas pontas. Três ou mais: dá a volta. Só o centro e os vizinhos baixam imagem. Sem WebGL, sem GPU (renderizador por software) ou qualquer falha: `data-carousel-flat`, a seção não prende e a lista continua. Movimento reduzido e tela baixa demais são decididos pelo CSS (`carousel.css`, `prefers-reduced-motion: no-preference and min-height: 540px`): a lista continua valendo; com GPU e movimento reduzido a cena liga, só não prende. Teto do chunk: 6 KB gzip (`npm run budget`).
-3. **Por dentro do Lumina:** bloco preto (`.on-ink`), de ponta a ponta, com as camadas em 3D (ADR 0006). É o único bloco escuro.
-4. **Como eu trabalho:** quatro princípios em linhas largas numeradas 01–04, no padrão da Stack, sem cartão (`about.json` › `principles`).
-5. **Stack:** linhas largas numeradas, sem cartão (ver abaixo).
-6. **Trajetória:** as três experiências mais recentes, em linhas com a linha do tempo.
-7. **Frase-manifesto:** uma frase em letra grande (`about.json` › `manifesto`), na escala dos títulos de seção, com palavras que acendem em rubi com a rolagem.
-8. **Contato:** faixa rubi (`.on-accent`) com "Falar comigo", e-mail e "França" gigante.
+Sete capítulos, nesta ordem. Entre parênteses, o chão.
+
+1. **Topo** (branco): nome completo gigante no `h1`, rubi no meio, cargo, "Ver projetos" e o CV (ou "Falar comigo" enquanto não houver arquivo).
+2. **Sobre mim** (preto): rubi de um lado, texto do outro.
+3. **Projetos** (branco): uma linha grande por projeto, com a capa dele e sem rubi. Vêm antes da história para quem tem pressa ver o trabalho na terceira tela.
+4. **Da ideia ao projeto** (claro → rubi → branco → preto): a história do rubi, abaixo. No fim a pedra sai das mãos do boneco e desce para Stack.
+5. **Stack** (rubi): cada área com título, uma frase e os nomes em texto. Sem ícones (LCP); o link leva à lista completa do Sobre.
+6. **Trajetória** (claro): as experiências mais recentes e, com o PDF em `public/`, o CV. A pedra fica no título, com sombra fraca, e não passa por cima da lista.
+7. **Contato** (preto): e-mail, formulário e WhatsApp, com a pedra acesa e o boneco ao lado. Ele acena ao chegar (3,2 s) e quando o ponteiro ou o toque passa nele; cabeça e olhos seguem o ponteiro. Até o 3D ligar, e com movimento reduzido, é uma imagem dele acenando.
+
+### História do rubi
+
+A página desce e os quadros andam para o lado (`StoryChapter.astro`, `story.css`, `src/scripts/story.ts`). O tempo de tudo vem de uma função só, `src/lib/storyline.ts`: rolar de volta desfaz a história.
+
+| Quadro              | O que acontece                                                           |
+| ------------------- | ------------------------------------------------------------------------ |
+| Você teve uma ideia | A caixa "sua ideia" cai no lugar, fechada                                |
+| Eu recebi           | As abas abrem e a pedra bruta sobe                                       |
+| Aí eu lapido        | Cada pedaço de rolagem tira um plano da casca; a pedra vira a cada corte |
+| E ela brilha        | Fundo preto: a pedra pronta cresce, gira e acende                        |
+
+Quem conduz é o boneco do Gustavo, à direita, com os pés no rodapé e cerca de 80% da altura da tela (52% no celular): pega a caixa, tira a pedra, lapida e ergue o rubi. A caixa é clara com letra rubi, para aparecer nos quatro fundos. Se o arquivo dele não carregar, ficam a caixa em CSS e a pedra. Sem script ou com movimento reduzido, a seção é uma lista de quatro passos com imagens paradas.
+
+## Ícone
+
+O rosto do boneco piscando, no octógono rubi. Até 48 px (`public/favicon.ico`) o corte é mais fechado e o arco do olho, mais grosso; acima disso, `icon-192.png` e `apple-touch-icon.png` (quadrado cheio, o celular arredonda).
 
 ## Outras páginas
 
-| Página              | Estrutura                                                                                                                                                                  |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/projetos`         | Título gigante; filtro; projetos em linhas grandes com capa (um por linha no celular, dois no computador); arquivo                                                         |
-| Estudo de caso      | Título gigante, dados em uma linha, links, capa de ponta a ponta (16:10, limitada a `min(70svh, 720px)`, `object-top`), texto em coluna de leitura, "Próximo projeto" rubi |
-| `/sobre`            | Título gigante, trajetória em linhas, idiomas, cursos, stack completa com ícones                                                                                           |
-| `/contato`          | Formulário com campos largos de linha única e botão rubi; Turnstile claro; links diretos; privacidade                                                                      |
-| `/agora`, `/en/now` | Título gigante, data da atualização e três blocos de 1 a 3 itens; fora do menu, com link no rodapé e na paleta                                                             |
-| 404 e privacidade   | Só a identidade                                                                                                                                                            |
-| Compartilhamento    | Imagem branca, nome em Archivo e bloco rubi, uma por página (`src/lib/og.ts`)                                                                                              |
+| Página              | Estrutura                                                                                                                                                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/projetos`         | Título, filtro, projetos em cartões com a capa                                                                                                                                                                                                 |
+| Estudo de caso      | Abertura preta com título, links e dados de um lado e a capa do outro; corpo com o título da parte na margem e o texto ao lado (no celular, um embaixo do outro); "Próximo projeto" rubi                                                       |
+| `/sobre`            | Abertura preta com o rubi e a ficha (quem sou, onde moro, trabalho, estudo e foco, `Facts.astro`); "Como eu trabalho" em quatro passos com a frase no fim (`HowIWork.astro`); trajetória, idiomas, cursos e stack completa com ícones e níveis |
+| `/contato`          | Abertura rubi com a pedra; formulário de linha única, Turnstile claro; e-mail, GitHub e WhatsApp com o símbolo na peça preta de cantos cortados e a seta de link, sem sublinhado (`LinkFace.astro`)                                            |
+| `/agora`, `/en/now` | Título, data da atualização e blocos Estudando, Construindo e Lendo, até 3 itens cada (o vazio não aparece); fora do menu, com link no rodapé e na paleta                                                                                      |
+| 404                 | Abertura rubi com a pedra                                                                                                                                                                                                                      |
+| Privacidade         | Só texto                                                                                                                                                                                                                                       |
 
-Diagramas SVG de arquitetura: fundo branco, traço preto, rubi só no elemento principal. Telas de produto não são recoloridas. Cabeçalho: "Gustavo França", menu, troca de idioma e ⌘K. Rodapé: faixa rubi com "França" gigante na home; nas outras páginas, só a linha com privacidade, GitHub e Agora/Now.
+Cabeçalho: barra branca flutuante com nome, menu, troca de idioma e ⌘K. Sai na descida e volta na subida; com o foco dentro dela, não sai. Diagramas de arquitetura: fundo branco, traço preto, rubi só no elemento principal.
 
 ## Botões
 
-- Primário: fundo `accent`, texto `on-accent`, hover `accent-strong`. Contorno: borda `fg` de 2 px, hover invertendo (`bg-fg text-bg`). Sobre rubi: fundo `on-accent`, texto `accent`.
-- Utilitário `pressable`: `scale` 0,97 em `:active`, 150 ms.
-- Foco visível: contorno `focus` de 2 px (4 px nas faixas grandes).
+- **Vidro** (`.glass-button`, `src/styles/glass.css`): rubi para a ação principal, claro (`data-glass="clear"`) para a secundária; no capítulo rubi, as cores se invertem. A luz entra pelo lado do ponteiro e sai acesa pelo lado oposto; o claro acende em rubi onde o mouse está.
+- Com mouse (`src/scripts/glass.ts`): a página entorta na beirada do vidro claro (o rubi é quase opaco: não apareceria e custaria quadros), o botão cede até 5 px para quem chega a 34 px, cresce 2% e o clique solta uma onda de luz. No toque fica o vidro parado, com o afundar do clique.
+- A refração (`refract.ts`, `src/lib/glass.ts`) é um filtro SVG por tamanho de botão e só existe no Chromium; nos outros navegadores ficam brilho, espessura e fundo embaçado. O texto nunca passa pelo filtro. Origem e licença em `THIRD_PARTY.md`.
+- `prefers-reduced-transparency`: peça sólida e lente sem refração. `forced-colors`: borda do sistema.
+- Cantos cortados, como as facetas do rubi (escolha do Gustavo, 24/12/2026). O formato fica em `--glass-corner` e `--glass-cut`.
+- `pressable`: `scale` 0,97 em `:active`, 150 ms.
+- Foco visível em tudo: contorno `focus`; em "Próximo projeto", o título sublinhado.
 
 ## Stack
 
-Componente único, `StackSection.astro`, na home e no Sobre/About.
-
-- Título `h2` "Com o que eu trabalho" e legenda dos níveis à direita (desce no celular). Seção `#stack`.
-- Áreas em lista ordenada: número `01`…`05` (decorativo), título `h3`, frase curta e tecnologias em linha, com borda `line` entre as áreas. Número fica `accent` com o mouse na linha.
-- **Nível:** três barras de alturas crescentes (`LevelBars.astro`); cheia = sólida em `accent`, vazia = só contorno em `muted`. Em `forced-colors` a cheia é `CanvasText` e a vazia só contorno, então o nível não depende da cor. Cada item tem o texto oculto "(nível: avançado)" e a legenda mostra os três.
-- Itens são texto simples (nada é clicável); "usado em" vai no `title`.
-- Home: sem ícones (LCP) e com o link "Ver stack completa" para `#stack` do Sobre. Sobre: ícones monocromáticos do sprite externo (`TechIcon.astro`, `src/pages/icons/[file].svg.ts`).
-- Entra o que tem `showInStack` em `src/content/stack.json`; o resto continua no arquivo para os projetos usarem como etiqueta.
+- No Sobre (`StackSection.astro`): seis áreas em lista, ícone monocromático do sprite externo (`TechIcon.astro`) e nível em três barras (`LevelBars.astro`: cheia sólida, vazia só contorno; em `forced-colors` também se distinguem), com texto oculto e legenda visível.
+- Na home (`StackChapter.astro`): as mesmas áreas e nomes, em texto corrido.
+- Entra o que tem `showInStack` em `src/content/stack.json`.
 
 ## Movimento
 
-- Nada começa sozinho: o movimento responde a mouse, arrasto, rolagem, clique, foco ou envio.
-- Só `transform` e `opacity`, com **uma exceção**: a largura (`font-stretch`) das sete letras do nome, num bloco de posição fixa que não empurra nada (ADR 0007).
-- Conteúdo nunca começa escondido: nada de fade-in ao rolar.
-- `prefers-reduced-motion: reduce`: nome parado, carrossel sem prender e sem deslizar, scroll-driven desligado. O reset de `global.css` não alcança animação de scroll, view transition nem JS: cada efeito desliga sozinho.
-- Hover só com mouse: variante `hover-fine:` (`(hover: hover) and (pointer: fine)`).
-- Animação de scroll em propriedades longas (`animation-name`, `animation-timeline`…), nunca no atalho `animation` (o minificador gera valor que o Chrome rejeita).
-- Valores dinâmicos pelo CSSOM (`style.setProperty`); a CSP não aceita `style=""`.
+- O movimento responde a mouse, arrasto, rolagem, clique, foco ou envio. Sozinho, só o acender do rubi enquanto ele carrega.
+- Na página, só `transform`, `translate`, `scale` e `opacity`. Exceções: forma da lente do cursor (elemento fixo, fora do fluxo) e a luz do botão de vidro (variáveis registradas).
+- A primeira pintura já mostra tudo: nada de texto fica invisível esperando rolagem ou JS.
+- Lenis, cursor e rubi vêm num pacote que baixa depois da primeira pintura (`boot.ts` → `experience.ts`). Sem ele, a página fica como veio do HTML.
+- `prefers-reduced-motion: reduce`: o pacote não baixa. Rolagem nativa, sem cursor próprio, imagens paradas do rubi, história em lista. O reset de `global.css` não alcança animação de scroll, view transition nem JS: cada efeito desliga sozinho.
+- Hover só com mouse: `hover-fine:`.
+- Animação de scroll em propriedades longas (`animation-name`, `animation-timeline`), nunca no atalho `animation` (o minificador gera valor que o Chrome rejeita).
+- Valor dinâmico pelo CSSOM (`style.setProperty`); a CSP não aceita `style=""`.
 
-| Efeito                  | Onde                            | Como                                                                                                                                                                                                                                        | Movimento reduzido / toque                           |
-| ----------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Nome que alarga         | Topo da home                    | Bloco rubi segue o mouse (`translate`); letras sob ele alargam (`font-stretch`) e ficam brancas. `heroName.ts`                                                                                                                              | Parado na posição inicial / igual                    |
-| Saída do nome           | Topo da home                    | `.hero-stage` sobe, encolhe e esmaece com `view()` do `.hero` (`hero-exit`)                                                                                                                                                                 | Parado                                               |
-| Carrossel curvo         | Home                            | WebGL à mão sobre rolagem `sticky`; vidro nas bordas (ADR 0007)                                                                                                                                                                             | Troca sem deslizar e sem prender / lista, se sem GPU |
-| Sublinhado do menu      | Cabeçalho                       | `::after` de 1 px em `accent`, `scale-x` 0 → 1, 250 ms; sempre cheio na página atual (`aria-current`)                                                                                                                                       | Aparece sem transição / só a página atual            |
-| Zoom da capa            | Linha de projeto (`/projetos`)  | `scale` 1,03 na capa dentro de moldura com `overflow: hidden`, 250 ms; também no foco                                                                                                                                                       | Sem zoom / sem zoom                                  |
-| Linha do tempo acende   | Mini trajetória (home) e Sobre  | Linha `accent` cresce com `scaleY` (`animation-timeline: view()`); cada ponto acende (`opacity`)                                                                                                                                            | Desenho de sempre / igual                            |
-| Frase-manifesto         | Home, antes do Contato          | Cada palavra tem `::after` rubi com `content: attr(data-word) / ""` (alternativa vazia: fora do `innerText` e da busca, sem camada `aria-hidden`) sobre o texto `muted`; `opacity` 0 → 1 com a `view()` da palavra (`entry 100% cover 45%`) | Frase inteira em `fg`, sem camada                    |
-| Barra de leitura        | Estudos de caso e home          | 4 px no topo, `accent`, `scaleX` com `scroll(root)`; na home a camada some (`opacity`) enquanto o carrossel está preso (`view()` da seção, range `contain`)                                                                                 | Não aparece                                          |
-| Foco na lista           | Lista de projetos (`/projetos`) | Com mouse sobre um cartão ou link em foco por teclado, os outros apagam para `opacity` 0,45 (sem atraso) e voltam a 1 com 100 ms de atraso, para não piscar entre cartões; itens escondidos pelo filtro não contam                          | Não apaga                                            |
-| Camadas do Lumina       | "Por dentro do Lumina"          | Quatro placas 3D abrem com `animation-timeline` da cena, só `transform` (ADR 0006)                                                                                                                                                          | Abertas e paradas                                    |
-| Transição entre páginas | Site todo                       | `@view-transition { navigation: auto }`: crossfade de 250 ms; cabeçalho fixo (`site-header`)                                                                                                                                                | Sem transição                                        |
-| Capa do projeto         | `/projetos` → estudo de caso    | Capa com o link em foco e moldura do estudo levam `view-transition-name: project-cover` (ADR 0005). Na home não há: a imagem está dentro do WebGL                                                                                           | Sem transição                                        |
-| Clique nos botões       | Botões de ação, envio e filtro  | `pressable`: `scale` 0,97 em `:active`                                                                                                                                                                                                      | Não encolhe                                          |
-| Mensagem enviada        | Formulário de contato           | Confirmação (`role="status"`) sobe 4 px e aparece em 250 ms (`@starting-style`); o erro não transiciona                                                                                                                                     | Aparece na hora                                      |
+| Efeito                  | Onde                      | Como                                                                                                                          | Movimento reduzido / sem placa de vídeo |
+| ----------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Rubi                    | Home, Sobre, Contato, 404 | WebGL2; vai de parada em parada com a rolagem. O ponteiro é a luz, arrastar gira, clicar acende                               | Imagem parada / igual                   |
+| Carregamento            | Onde há rubi              | A pedra acende de baixo para cima e a plaquinha "Lapidando o rubi…" aparece se demorar. Dá para rolar                         | Não aparece                             |
+| História do rubi        | Home                      | Quadros para o lado com `sticky` e `translate`; caixa em CSS 3D                                                               | Lista / anda, com imagem no lugar do 3D |
+| Contorno das letras     | Home                      | Fio branco na frente do rubi, só onde ele cobre a letra gigante                                                               | Não existe                              |
+| Rolagem suave           | Site todo                 | Lenis; âncoras deslizam, descontam o cabeçalho e levam o foco. Shift + roda e áreas com rolagem própria ficam com o navegador | Nativa / no toque, nativa               |
+| Cabeçalho               | Site todo                 | Sai na descida, volta na subida (`header.ts`)                                                                                 | Fica parado no topo                     |
+| Botão de vidro          | Site todo                 | Luz, ímã e onda do clique em `glass.ts`; ver Botões                                                                           | Vidro parado                            |
+| Cursor próprio          | Site todo, com mouse fino | Ver abaixo                                                                                                                    | Não existe                              |
+| Linha do tempo          | Sobre                     | A linha cresce e os pontos acendem com `animation-timeline: view()`                                                           | Desenho pronto                          |
+| Transição entre páginas | Site todo                 | `@view-transition`, 250 ms; o cabeçalho fica parado e a capa de `/projetos` vira a do estudo (ADR 0005)                       | Sem transição                           |
+| Mensagem enviada        | Formulário                | Confirmação (`role="status"`) entra em 250 ms (`@starting-style`); erro não anima                                             | Aparece na hora                         |
 
-Fora, por decisão: fade-in de seções ao rolar, aurora, terminal do hero, pulso do selo, luz que segue o cursor no cartão, tema escuro, `<ClientRouter />` e bibliotecas de animação (GSAP, Three.js, Lenis).
+### Cursor próprio
+
+`src/scripts/cursor.ts` e `src/lib/cursor.ts`, só com `hover: hover` e `pointer: fine`. O ponto rubi é o ponteiro, sem atraso; atrás dele vem uma lente de vidro com mola, que entorta a página na beirada, estica até 20% quando corre e toma a forma do que está embaixo. É `aria-hidden`, não recebe eventos e some com a paleta aberta e em cima de quadro de outro site (Turnstile). Em `forced-colors` vale a seta do sistema.
+
+| O que está embaixo      | Lente                                                         |
+| ----------------------- | ------------------------------------------------------------- |
+| Nada                    | Gota de 44 px                                                 |
+| Letra gigante           | Lupa de 136 px, que aumenta e separa as cores na beirada      |
+| Botão de vidro          | Toma a forma do botão e some: a luz continua dentro dele      |
+| Link com fundo ou borda | Contorno a 5 px, com os mesmos cantos (o cortado sai cortado) |
+| Link de texto           | Pílula em volta das letras, sem entortar o meio               |
+| Capa de projeto         | Pílula leitosa com "Ver estudo de caso" (`data-cursor-cover`) |
+| Rubi                    | Lupa de 92 px, com "Arraste" embaixo (`data-cursor-label`)    |
+| Campo de texto          | Some: fica o cursor do sistema                                |
+
+Fora, por decisão: três ou mais objetos 3D, GSAP, Three.js, `mix-blend-mode` (branco invertido sobre rubi vira verde), fade-in a partir de invisível, tema escuro e `<ClientRouter />`.
 
 ## Limites que o CI confere
 
-LCP < 1,5 s, CLS < 0,05, Performance ≥ 95, Acessibilidade e SEO 100, JS da home ≤ 80 KB gzip, carrossel ≤ 6 KB gzip, fontes da home ≤ 52 KB. O `npm run lhci` headless mede a home em lista, sem a cena (ADR 0007).
+LCP < 1,5 s, CLS < 0,05, Performance ≥ 95, Acessibilidade e SEO 100, JS da home ≤ 130 KB gzip (contando o pacote de movimento), movimento ≤ 55 KB gzip, fontes da home ≤ 52 KB. O Lighthouse e o Playwright rodam sem placa de vídeo: medem a página com as imagens paradas (ADR 0009).

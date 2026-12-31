@@ -32,12 +32,19 @@ const projects = defineCollection({
       status: z.enum(["live", "offline", "archived"]),
       featured: z.boolean(),
       order: z.number(),
-      // Números em destaque (hoje só o Lumina). `metricsTodo` leva o TODO(gustavo)
-      // do rascunho, para o texto do número ficar limpo.
+      // Números do projeto. `todo` leva o TODO(gustavo) do número ainda não medido;
+      // `highlight` leva o número para "Em números", na home.
       metrics: z
-        .array(z.object({ value: z.string(), label: z.string() }))
+        .array(
+          z.object({
+            value: z.string(),
+            label: z.string(),
+            note: z.string().optional(),
+            todo: z.string().optional(),
+            highlight: z.boolean().optional(),
+          }),
+        )
         .optional(),
-      metricsTodo: z.string().optional(),
       links: z.object({
         // `app`: sistema em produção que o público usa; `demo`: ambiente de demonstração.
         app: z.url().optional(),
@@ -46,8 +53,8 @@ const projects = defineCollection({
       }),
       cover: image(),
       coverAlt: z.string(),
-      // Capa em arte (nome e stack, sem tela do projeto): aparece só no cartão. Ao
-      // trocar por imagem real, tire o campo e a página volta a mostrar a capa.
+      // Projeto ainda sem capa própria: a home desenha o bloco rubi com o nome e a
+      // página abre sem capa. Com a capa pronta, tire o campo.
       coverIsArt: z.boolean().default(false),
     }),
 });
@@ -68,8 +75,8 @@ const experience = defineCollection({
 });
 
 // O loader `file` exige array com `id` ou objeto indexado por id. Os JSONs de
-// stack e archive têm o formato natural do conteúdo ({ areas } e lista de
-// repositórios), então o `parser` os adapta ao que o loader espera.
+// stack e about têm o formato natural do conteúdo (um objeto só), então o `parser`
+// os adapta ao que o loader espera.
 const stack = defineCollection({
   loader: file("src/content/stack.json", {
     parser: (text) => [{ id: "stack", ...JSON.parse(text) }],
@@ -93,20 +100,4 @@ const about = defineCollection({
     .extend(aboutExtrasSchema.shape),
 });
 
-const archive = defineCollection({
-  loader: file("src/content/archive.json", {
-    parser: (text) =>
-      (JSON.parse(text) as Record<string, unknown>[]).map((repo) => ({
-        id: String(repo["name"]),
-        ...repo,
-      })),
-  }),
-  schema: z.object({
-    name: z.string(),
-    repo: z.url(),
-    stack: z.array(z.string()),
-    year: z.number().int(),
-  }),
-});
-
-export const collections = { projects, experience, stack, about, archive };
+export const collections = { projects, experience, stack, about };

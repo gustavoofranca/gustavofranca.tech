@@ -2,7 +2,7 @@ import { LOCALES, type Locale } from "@/i18n/locales";
 import { t } from "@/lib/i18n";
 import { OG_HEIGHT, OG_WIDTH, ogPathFor } from "@/lib/og";
 import { matchRoute, routePath } from "@/lib/routes";
-import { GITHUB_URL, SITE_URL } from "@/lib/site";
+import { GITHUB_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
 
 type Hreflang = "pt-BR" | "en" | "x-default";
 
@@ -46,10 +46,10 @@ function defaultOgImage(path: string): string | undefined {
 
 const absolute = (path: string) => new URL(canonicalPath(path), SITE_URL).href;
 
-// Título vazio é a home: "Gustavo França — Desenvolvedor full-stack".
+// Título vazio é a home: "Gustavo França — Desenvolvedor full-stack em Guarapuava, PR".
 function fullTitle(title: string, locale: Locale): string {
-  const { siteName, jobTitle } = t(locale).meta;
-  return title ? `${title} — ${siteName}` : `${siteName} — ${jobTitle}`;
+  const { siteName, homeTitle } = t(locale).meta;
+  return title ? `${title} — ${siteName}` : `${siteName} — ${homeTitle}`;
 }
 
 // Par de idiomas só existe para rotas conhecidas. Todo projeto tem versão PT e EN
@@ -103,15 +103,44 @@ export function buildSeo({
 }
 
 const PERSON_NAME = "Gustavo Henrique França";
+const TOPICS: Record<Locale, string[]> = {
+  pt: ["Desenvolvimento web", "Inteligência artificial"],
+  en: ["Web development", "Artificial intelligence"],
+};
+const STACK = ["Python", "Node.js", "React", "TypeScript"];
 
-export function personJsonLd(locale: Locale) {
+function person(locale: Locale) {
   return {
-    "@context": "https://schema.org",
     "@type": "Person",
     name: PERSON_NAME,
     jobTitle: t(locale).meta.jobTitle,
     url: absolute(routePath("home", locale)),
-    sameAs: [GITHUB_URL],
+    image: new URL("/icon-192.png", SITE_URL).href,
+    // Só a cidade: o site é público e não leva endereço nem telefone.
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Guarapuava",
+      addressRegion: "PR",
+      addressCountry: "BR",
+    },
+    knowsAbout: [...TOPICS[locale], ...STACK],
+    sameAs: [GITHUB_URL, LINKEDIN_URL],
+  };
+}
+
+export function personJsonLd(locale: Locale) {
+  return { "@context": "https://schema.org", ...person(locale) };
+}
+
+// Página Sobre: diz ao Google que ela é o perfil da pessoa.
+// https://developers.google.com/search/docs/appearance/structured-data/profile-page
+export function profileJsonLd(locale: Locale) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: absolute(routePath("about", locale)),
+    inLanguage: HREFLANG[locale],
+    mainEntity: person(locale),
   };
 }
 

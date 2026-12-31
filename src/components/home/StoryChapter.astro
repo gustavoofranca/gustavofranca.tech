@@ -1,0 +1,82 @@
+---
+import cutting from "@/assets/gem/corte.webp";
+import ready from "@/assets/gem/escuro.webp";
+import rough from "@/assets/gem/bruta.webp";
+import Gem from "@/components/gem/Gem.astro";
+import GemStill from "@/components/gem/GemStill.astro";
+import StoryBox from "@/components/home/StoryBox.astro";
+import { t, type Locale } from "@/lib/i18n";
+
+// A ideia do cliente como um rubi: chega na caixa, sai bruta, é lapidada e fica pronta. A
+// rolagem anda para o lado (src/scripts/story.ts); sem ela são quatro faixas, uma embaixo
+// da outra. Duas camadas, porque o rubi passa entre elas: atrás, chão, texto e o fundo da
+// caixa; na frente, a boca da caixa. Quando o boneco 3D chega (src/scripts/gem/figure), ele
+// entra no lugar marcado por .story-mark e a caixa passa a ser a dele.
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { story } = t(locale);
+const SCENES = [
+  { ground: "surface", still: null },
+  // A bruta sai da caixa: fica na camada da frente.
+  { ground: "ruby", still: null },
+  { ground: "paper", still: cutting },
+  { ground: "ink", still: ready },
+] as const;
+const scenes = SCENES.map((scene, i) => ({ ...scene, ...story.steps[i]! }));
+---
+
+<section
+  class="chapter tone-surface story"
+  aria-labelledby="story-title"
+  data-chapter="surface"
+  data-story
+>
+  <div class="chapter-ground" data-ground aria-hidden="true"></div>
+  <h2 id="story-title" class="sr-only">
+    {story.title}
+  </h2>
+  <div class="story-layer story-back">
+    <div class="story-track" data-story-track aria-hidden="true">
+      {scenes.map(({ ground, still, word }, i) => (
+        <div class:list={["story-scene", `tone-${ground}`]}>
+          {i > 0 && <div class="story-ground" data-ground />}
+          <p class="giant story-word" data-story-word>
+            <span data-lens>{word}</span>
+          </p>
+          {still && (
+            <div class="story-still">
+              <GemStill src={still} />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+    <ol role="list" class="story-track" data-story-track>
+      {scenes.map(({ ground, title, text }) => (
+        <li class:list={["story-text page-x", `tone-${ground}`]}>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="story-mark" data-story-mark aria-hidden="true"></div>
+    <StoryBox half="back" />
+  </div>
+  <div class="story-layer story-front">
+    <div class="story-raw" data-story-raw aria-hidden="true">
+      <GemStill src={rough} />
+    </div>
+    <Gem
+      locale={locale}
+      on="ink"
+      pose={[-0.28, 0.34, 0.24]}
+      still={false}
+      apart
+      class="story-gem"
+    />
+    <StoryBox half="front" label={story.box} />
+  </div>
+</section>

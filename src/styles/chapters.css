@@ -1,0 +1,303 @@
+/* Capítulos e palco do rubi (docs/adr/0009-rubi-webgl.md).
+   Andares, de trás para a frente, todos dentro do <main>: chão do capítulo (-1), página
+   (títulos gigantes), rubi (1) e o que se lê e se clica (.front, 2). O que está
+   na página aparece refratado dentro da pedra (src/scripts/gem/page.ts). O capítulo não
+   pode criar contexto de empilhamento (nada de transform, opacity ou z-index nele). */
+
+main {
+  position: relative;
+  isolation: isolate;
+  /* As imagens paradas passam da borda, dos lados e embaixo do rodapé. `clip` não cria
+     rolagem própria, então o que é preso (sticky) continua valendo. */
+  overflow: clip;
+}
+
+/* O 3D ainda está sendo preparado: a pedra apaga e acende de baixo para cima conforme
+   avança (src/scripts/gem/wait.ts). Em computador rápido termina antes de começar a
+   apagar. A rolagem fica livre o tempo todo. */
+@property --gem-lit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --gem-unlit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.gem-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+.front {
+  position: relative;
+  z-index: 2;
+}
+
+.chapter {
+  position: relative;
+  /* page.ts lê esta margem para desenhar o mesmo corte dentro da pedra. */
+  margin-top: calc(-1 * var(--cut));
+  /* A âncora encosta o capítulo no topo: a folga do cabeçalho já está dentro dele. */
+  scroll-margin-top: calc(-1 * var(--header-h));
+  color: var(--fg);
+}
+
+.chapter:first-child {
+  margin-top: 0;
+}
+
+/* O topo é cortado como a coroa da pedra: cantos em ângulo. */
+.chapter-ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--bg);
+  clip-path: polygon(
+    0 var(--cut),
+    16% 0,
+    84% 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%
+  );
+}
+
+.chapter:first-child > .chapter-ground {
+  clip-path: none;
+}
+
+/* Onde o rubi para. A caixa manda no tamanho dele e recebe o arrasto. O :where() deixa
+   cada capítulo posicionar a sua sem briga de especificidade. */
+:where(.gem-stop) {
+  position: relative;
+}
+
+.gem-stop {
+  z-index: 2;
+  aspect-ratio: 0.8 / 1.06;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Imagem parada: vale até a cena ligar, com movimento reduzido e sem WebGL. Desenhada pelo
+   mesmo código, com folga em volta para a luz na página (scripts/gem/stills.mjs). Fica
+   atrás do texto como o canvas. */
+.gem-still {
+  position: absolute;
+  inset: -60%;
+  z-index: -1;
+  width: 220%;
+  max-width: none;
+  height: 220%;
+  object-fit: contain;
+  pointer-events: none;
+  /* A luz na página se desfaz antes da borda da imagem. */
+  mask-image:
+    radial-gradient(closest-side, #000 62%, transparent),
+    linear-gradient(
+      to top,
+      #000 var(--lit),
+      rgb(0 0 0 / var(--gem-unlit)) calc(var(--lit) + 5%)
+    );
+  mask-composite: intersect;
+  /* A pedra ocupa o miolo da imagem, que tem folga em volta. */
+  --lit: calc(24% + var(--gem-lit) * 50%);
+  transition:
+    --gem-lit 0.35s var(--ease-out-expo),
+    --gem-unlit 0.25s;
+}
+
+html.gem-loading .gem-still {
+  --gem-unlit: 0.22;
+  transition-delay: 0s, 0.45s;
+}
+
+html.gem-on .gem-still {
+  visibility: hidden;
+}
+
+/* O "lazy" do navegador pega imagens a até três telas daqui, e elas disputariam a rede com a
+   da abertura. Esperam ela aparecer (boot.ts); o lugar delas já tem tamanho. É animação, e não
+   regra fixa, para se soltar sozinha se o script não chegar. */
+@media (scripting: enabled) {
+  html:not(.settled)
+    :is(.cover, .gem-stop, .closing-figure)
+    img[loading="lazy"] {
+    animation: hold 4s step-end;
+  }
+}
+
+@keyframes hold {
+  from,
+  to {
+    display: none;
+  }
+}
+
+/* Plaquinha do carregamento: fica embaixo da tela e acompanha quem já saiu rolando. */
+.gem-wait {
+  position: fixed;
+  bottom: 0.5rem;
+  left: 50%;
+  z-index: 50;
+  padding: 0.5rem 1.1rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  clip-path: polygon(
+    0.6rem 0,
+    calc(100% - 0.6rem) 0,
+    100% 0.6rem,
+    100% calc(100% - 0.6rem),
+    calc(100% - 0.6rem) 100%,
+    0.6rem 100%,
+    0 calc(100% - 0.6rem),
+    0 0.6rem
+  );
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0.5rem;
+  transition:
+    opacity 0.2s,
+    translate 0.2s var(--ease-out-expo);
+}
+
+html.gem-loading .gem-wait {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0.45s;
+}
+
+/* Parada, a pedra não refrata a página: as letras gigantes passam na frente dela. */
+html:not(.gem-on) .gem-stop {
+  z-index: 0;
+}
+
+html:not(.gem-on) .giant {
+  position: relative;
+  z-index: 1;
+}
+
+html.gem-on .gem-stop {
+  cursor: grab;
+}
+
+html.gem-on .gem-stop:active {
+  cursor: grabbing;
+}
+
+/* Letra gigante: fica na página, atrás do rubi. */
+.giant {
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.84;
+}
+
+.giant > span {
+  display: block;
+  width: fit-content;
+}
+
+.cover {
+  --facet: clamp(1rem, 2.4vw, 2.25rem);
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background-color: var(--line);
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Texto de um lado e a pedra presa do outro enquanto se lê; no celular, a pedra em cima. */
+.beside {
+  display: grid;
+  gap: 3rem clamp(2rem, 6vw, 7rem);
+  padding-top: calc(var(--cut) + 4rem);
+  padding-bottom: calc(var(--cut) + clamp(5rem, 10vw, 9rem));
+}
+
+.beside-gem {
+  display: grid;
+  place-items: center;
+}
+
+.beside-gem > .gem-stop {
+  height: min(44svh, 100vw);
+}
+
+@media (min-width: 900px) {
+  .beside {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .beside > .beside-gem {
+    order: 2;
+  }
+
+  .beside-screen {
+    min-height: calc(100svh + var(--cut) * 2);
+    align-items: center;
+  }
+
+  .beside-gem > .gem-stop {
+    height: min(66svh, 46vw);
+  }
+
+  .beside-long > .beside-gem {
+    place-items: start center;
+  }
+
+  .beside-long > .beside-gem > .gem-stop {
+    position: sticky;
+    top: calc((100svh - min(66svh, 46vw)) / 2);
+  }
+}
+
+/* Faixa de abertura, sem a tela cheia. */
+.beside-short {
+  align-items: center;
+  padding-top: calc(var(--header-space) + 1rem);
+  padding-bottom: calc(var(--cut) + 2.5rem);
+}
+
+.beside-short > .beside-gem > .gem-stop {
+  height: 15rem;
+}
+
+/* Topo do estudo de caso: texto e capa lado a lado, com a pedra na quina da capa. */
+.case-top {
+  display: grid;
+  gap: 3.5rem clamp(2rem, 5vw, 6rem);
+  padding-top: calc(var(--header-space) + 3rem);
+  padding-bottom: calc(var(--cut) + 6rem);
+}
+
+@media (min-width: 900px) {
+  .beside-short > .beside-gem > .gem-stop {
+    height: 21rem;
+  }
+
+  .case-top {
+    min-height: 100svh;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+  }
+}

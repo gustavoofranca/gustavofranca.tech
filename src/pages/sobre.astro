@@ -1,29 +1,5 @@
 ---
-import Courses from "@/components/about/Courses.astro";
-import Intro from "@/components/about/Intro.astro";
-import Languages from "@/components/about/Languages.astro";
-import StackSection from "@/components/stack/StackSection.astro";
-import Timeline from "@/components/about/Timeline.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { t } from "@/lib/i18n";
-import { personJsonLd } from "@/lib/seo";
-
-const locale = "pt";
-const dict = t(locale);
+import AboutPage from "@/components/about/AboutPage.astro";
 ---
 
-<BaseLayout
-  locale={locale}
-  title={dict.about.title}
-  description={dict.meta.aboutDescription}
-  path="/sobre"
-  jsonLd={[personJsonLd(locale)]}
->
-  <Intro locale={locale} />
-  <Timeline locale={locale} />
-  <div class="section-y page-x grid gap-x-[clamp(2rem,6vw,6rem)] gap-y-[clamp(4rem,9vw,8rem)] sm:grid-cols-2">
-    <Languages locale={locale} />
-    <Courses locale={locale} />
-  </div>
-  <StackSection locale={locale} variant="about" />
-</BaseLayout>
+<AboutPage locale="pt" />

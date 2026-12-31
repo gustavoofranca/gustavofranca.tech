@@ -1,0 +1,25 @@
+---
+// Um capítulo da página: chão de cor própria e, por cima, o conteúdo (chapters.css).
+interface Props {
+  ground: "paper" | "ink" | "ruby" | "surface";
+  // Com ele o capítulo vira uma região nomeada; sem ele é só o bloco.
+  labelledby?: string;
+  id?: string | undefined;
+  class?: string;
+}
+
+const { ground, labelledby, id, class: className } = Astro.props;
+const Tag = labelledby ? "section" : "div";
+---
+
+<Tag
+  id={id}
+  aria-labelledby={labelledby}
+  data-chapter={ground}
+  class:list={["chapter", `tone-${ground}`]}
+>
+  <div class="chapter-ground" data-ground aria-hidden="true"></div>
+  <div class:list={["page-x", className]}>
+    <slot />
+  </div>
+</Tag>

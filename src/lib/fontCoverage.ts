@@ -10,13 +10,6 @@ import { parse, type DefaultTreeAdapterTypes } from "parse5";
 
 type Node = DefaultTreeAdapterTypes.Node;
 
-/**
- * Letras que a fonte do nome (archivo-nome-*.woff2) carrega: só as de "Gustavo França",
- * sem o espaço, que cai na fonte do texto. scripts/subset-fonts.mjs gera o arquivo com
- * este texto, e a conferência só exige estas letras dele, não a página inteira.
- */
-export const NAME_FONT_TEXT = "GustavoFranç";
-
 export function codePointsInText(text: string): Set<number> {
   const found = new Set<number>();
   for (const char of text) {

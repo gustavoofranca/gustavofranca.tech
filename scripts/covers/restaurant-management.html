@@ -5,177 +5,63 @@
     <title>Capa Restaurant Management</title>
     <link rel="stylesheet" href="covers.css" />
     <style>
-      .nome {
-        font-size: 150px;
+      /* Cores e Poppins: src/styles.scss do app. Foto (Unsplash), logo e cartão são os que o app usa. */
+      body {
+        background: #1a1a1a;
+        color: #f5f5f5;
       }
-      .janela {
+      .foto {
         position: absolute;
-        left: 0;
-        right: 0;
-        top: 0;
-        height: 520px;
-        border: 3px solid #000;
-        background: #fff;
-        display: grid;
-        grid-template-columns: 210px 1fr 330px;
+        left: 330px;
+        top: -90px;
+        width: 1420px;
+        height: 1060px;
+        background: url("assets/restaurant/bacon-burguer.jpg") center / cover;
       }
-      .lado {
-        border-right: 3px solid #000;
-        padding: 24px 22px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
+      .sombra {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          #1a1a1a 26%,
+          #1a1a1acc 38%,
+          #1a1a1a00 56%
+        );
       }
-      .marca {
-        width: 46px;
-        height: 46px;
-        background: var(--accent);
-        margin-bottom: 14px;
+      .logo {
+        position: absolute;
+        left: 70px;
+        top: 36px;
+        width: 230px;
       }
-      .item {
-        height: 18px;
-        background: var(--line);
+      /* Tudo o que importa fica nos 540 px de cima: em tela larga o estudo de caso corta o resto. */
+      h1 {
+        position: absolute;
+        left: 80px;
+        top: 272px;
+        font: 700 146px/0.92 Poppins;
+        letter-spacing: -0.045em;
       }
-      .item.on {
-        background: #000;
-        width: 80%;
+      h1 span {
+        color: #e84c3d;
       }
-      .centro {
-        padding: 24px 28px;
-        display: flex;
-        flex-direction: column;
-        gap: 22px;
-      }
-      .topo {
-        display: flex;
-        gap: 14px;
-        align-items: center;
-      }
-      .barra {
-        height: 22px;
-        background: var(--line);
-      }
-      .aba {
-        height: 36px;
-        width: 110px;
-        border: 3px solid #000;
-      }
-      .aba.on {
-        background: #000;
-      }
-      .mesas {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 18px;
-      }
-      .mesa {
-        height: 118px;
-        border: 3px solid #000;
-        padding: 12px 14px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        font-weight: 800;
-        font-size: 28px;
-        letter-spacing: -0.02em;
-      }
-      .mesa i {
-        display: block;
-        height: 10px;
-        width: 60%;
-        background: var(--line);
-      }
-      .mesa.ocupada {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #fff;
-      }
-      .mesa.ocupada i {
-        background: rgba(255, 255, 255, 0.55);
-      }
-      .mesa.reservada {
-        border-style: dashed;
-      }
-      .pedido {
-        border-left: 3px solid #000;
-        padding: 24px 24px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      .pedido h2 {
-        font-size: 30px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-      }
-      .linha {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-      }
-      .linha span {
-        display: block;
-        height: 16px;
-        background: var(--line);
-      }
-      .linha b {
-        display: block;
-        width: 44px;
-        height: 16px;
-        background: #000;
-      }
-      .total {
-        margin-top: 6px;
-        height: 54px;
-        background: var(--accent);
+      .cartao {
+        position: absolute;
+        right: 64px;
+        top: 150px;
+        width: 310px;
+        border-radius: 14px;
+        box-shadow:
+          0 0 0 1px #ffffff1f,
+          0 30px 70px #000c;
       }
     </style>
   </head>
   <body>
-    <h1 class="nome">Restaurant<br />Management</h1>
-    <div class="palco" style="top: 360px; height: 420px; overflow: hidden">
-      <div class="janela">
-        <div class="lado">
-          <div class="marca"></div>
-          <div class="item on"></div>
-          <div class="item" style="width: 70%"></div>
-          <div class="item" style="width: 85%"></div>
-          <div class="item" style="width: 60%"></div>
-        </div>
-        <div class="centro">
-          <div class="topo">
-            <div class="aba on"></div>
-            <div class="aba"></div>
-            <div class="aba"></div>
-            <div class="barra" style="flex: 1; margin-left: 20px"></div>
-          </div>
-          <div class="mesas">
-            <div class="mesa">1<i></i></div>
-            <div class="mesa ocupada">2<i></i></div>
-            <div class="mesa">3<i></i></div>
-            <div class="mesa reservada">4<i></i></div>
-            <div class="mesa ocupada">5<i></i></div>
-            <div class="mesa ocupada">6<i></i></div>
-            <div class="mesa">7<i></i></div>
-            <div class="mesa reservada">8<i></i></div>
-            <div class="mesa">9<i></i></div>
-            <div class="mesa">10<i></i></div>
-          </div>
-        </div>
-        <div class="pedido">
-          <h2>Mesa 2</h2>
-          <div class="linha"><span style="width: 62%"></span><b></b></div>
-          <div class="linha"><span style="width: 50%"></span><b></b></div>
-          <div class="linha"><span style="width: 70%"></span><b></b></div>
-          <div class="linha"><span style="width: 44%"></span><b></b></div>
-          <div class="total"></div>
-        </div>
-      </div>
-    </div>
-    <div class="rodape">
-      <span class="tipo">Web</span
-      ><span class="stack">Angular, TypeScript</span>
-    </div>
+    <div class="foto"></div>
+    <div class="sombra"></div>
+    <img class="logo" src="assets/restaurant/logo.png" alt="" />
+    <h1>Gusta's<br /><span>Burguer</span></h1>
+    <img class="cartao" src="assets/restaurant/cartao-cardapio.png" alt="" />
   </body>
 </html>

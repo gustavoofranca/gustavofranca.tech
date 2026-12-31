@@ -1,6 +1,7 @@
 ---
 import type { Locale } from "@/i18n/locales";
-import { encodePhone } from "@/lib/contact/whatsapp";
+import LinkFace from "@/components/contact/LinkFace.astro";
+import WhatsAppButton from "@/components/contact/WhatsAppButton.astro";
 import { getPublicEnv } from "@/lib/env";
 import { t } from "@/lib/i18n";
 import { CONTACT_EMAIL, GITHUB_URL } from "@/lib/site";
@@ -11,68 +12,54 @@ interface Props {
 
 const { locale } = Astro.props;
 const dict = t(locale);
-const whatsapp = getPublicEnv().PUBLIC_WHATSAPP;
-// Botões que só funcionam com JS somem sem ele (mesma regra do Header).
-const needsJs = "[html:not([data-js])_&]:hidden";
-const buttonClass =
-  "inline-flex min-h-10 items-center border-2 border-fg px-3 text-sm font-semibold text-fg pressable hover-fine:border-accent hover-fine:text-accent";
 const linkClass =
-  "inline-flex min-h-10 items-center font-semibold text-fg underline decoration-2 underline-offset-4 transition-colors duration-(--duration-fast) hover-fine:text-accent";
+  "group inline-flex max-w-full items-center gap-3 text-left font-semibold text-fg transition-colors duration-(--duration-fast) hover-fine:text-accent";
 ---
 
 <aside aria-labelledby="direct-links-title">
-  <h2 id="direct-links-title" class="text-lg font-extrabold tracking-tight">
+  <h2 id="direct-links-title" class="text-lg font-bold tracking-tight">
     {dict.sections.links}
   </h2>
-  <ul
-    role="list"
-    class="mt-4 flex flex-col divide-y divide-line border-y border-line *:py-3"
-  >
-    <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <a
-        href={`mailto:${CONTACT_EMAIL}`}
-        translate="no"
-        class:list={[linkClass, "break-all"]}
-      >
-        {CONTACT_EMAIL}
+  <ul role="list" class="mt-5 flex flex-col gap-5">
+    <li>
+      <a href={`mailto:${CONTACT_EMAIL}`} translate="no" class={linkClass}>
+        <LinkFace icon="lucide:mail">{CONTACT_EMAIL}</LinkFace>
       </a>
-      <button
-        type="button"
-        data-copy-email={CONTACT_EMAIL}
-        class:list={[buttonClass, needsJs]}
-      >
-        {dict.contact.copyEmail}
-      </button>
+      {/* Alinhado ao texto de cima: a peça do símbolo (2.75rem) mais a folga (0.75rem).
+          Sem JS o botão não teria o que fazer e some, como o do WhatsApp. */}
+      <div class="mt-3 flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 pl-14 [html:not([data-js])_&]:hidden">
+        <button
+          type="button"
+          data-copy-email={CONTACT_EMAIL}
+          class="inline-flex min-h-10 items-center faceted border-2 border-fg px-3 text-sm font-semibold text-fg pressable hover-fine:border-accent hover-fine:text-accent"
+        >
+          {dict.contact.copyEmail}
+        </button>
+        <p
+          data-copy-feedback
+          data-copied={dict.contact.emailCopied}
+          data-failed={dict.contact.copyFailed}
+          role="status"
+          class="text-sm text-muted"
+        ></p>
+      </div>
     </li>
     <li>
       <a href={GITHUB_URL} rel="noopener noreferrer" class={linkClass}>
-        {dict.contact.github}
+        <LinkFace icon="github">{dict.contact.github}</LinkFace>
       </a>
     </li>
-    {whatsapp && (
+    {getPublicEnv().PUBLIC_WHATSAPP && (
       <li>
-        <button
-          type="button"
-          data-whatsapp={encodePhone(whatsapp)}
-          class:list={[buttonClass, needsJs]}
-        >
-          {dict.contact.whatsapp}
-        </button>
+        <WhatsAppButton class={linkClass}>
+          <LinkFace icon="whatsapp">{dict.contact.whatsapp}</LinkFace>
+        </WhatsAppButton>
       </li>
     )}
   </ul>
-  <p
-    data-copy-feedback
-    data-copied={dict.contact.emailCopied}
-    data-failed={dict.contact.copyFailed}
-    role="status"
-    class="mt-2 min-h-5 text-sm text-muted"
-  ></p>
 </aside>
 
 <script>
-  import { decodePhone, whatsappUrl } from "@/lib/contact/whatsapp";
-
   const feedback = document.querySelector<HTMLElement>("[data-copy-feedback]");
 
   document
@@ -84,14 +71,5 @@ const linkClass =
         () => (feedback.textContent = feedback.dataset["copied"] ?? ""),
         () => (feedback.textContent = feedback.dataset["failed"] ?? ""),
       );
-    });
-
-  // O número só vira link no clique; no HTML ele está codificado (seguranca.md).
-  document
-    .querySelector<HTMLButtonElement>("[data-whatsapp]")
-    ?.addEventListener("click", (event) => {
-      const encoded = (event.currentTarget as HTMLElement).dataset["whatsapp"];
-      const digits = encoded ? decodePhone(encoded) : null;
-      if (digits) window.open(whatsappUrl(digits), "_blank", "noopener");
     });
 </script>

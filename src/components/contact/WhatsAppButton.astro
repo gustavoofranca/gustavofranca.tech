@@ -1,0 +1,38 @@
+---
+import { encodePhone } from "@/lib/contact/whatsapp";
+import { getPublicEnv } from "@/lib/env";
+
+// Só existe com PUBLIC_WHATSAPP no build. O número fica codificado no HTML e vira link no
+// clique (seguranca.md); sem JS o botão não teria o que fazer e some. O miolo vem de quem usa.
+interface Props {
+  class: string;
+  "data-glass"?: "clear";
+}
+
+const { class: className, ...rest } = Astro.props;
+const phone = getPublicEnv().PUBLIC_WHATSAPP;
+---
+
+{phone && (
+  <button
+    type="button"
+    data-whatsapp={encodePhone(phone)}
+    class:list={[className, "[html:not([data-js])_&]:hidden!"]}
+    {...rest}
+  >
+    <slot />
+  </button>
+)}
+
+<script>
+  import { decodePhone, whatsappUrl } from "@/lib/contact/whatsapp";
+
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-whatsapp]")
+    .forEach((button) =>
+      button.addEventListener("click", () => {
+        const digits = decodePhone(button.dataset["whatsapp"] ?? "");
+        if (digits) window.open(whatsappUrl(digits), "_blank", "noopener");
+      }),
+    );
+</script>

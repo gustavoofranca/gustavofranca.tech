@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+// Botão de vidro (glass.css): rubi para a ação principal, claro para a secundária.
+interface Props extends HTMLAttributes<"a"> {
+  variant?: "solid" | "outline";
+}
+
+const { variant = "solid", class: className, ...rest } = Astro.props;
+---
+
+<a
+  {...rest}
+  class:list={["glass-button", className]}
+  data-glass={variant === "outline" ? "clear" : undefined}
+>
+  <span class="glass-label">
+    <slot />
+  </span>
+</a>

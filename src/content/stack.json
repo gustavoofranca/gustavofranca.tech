@@ -139,6 +139,109 @@
       ]
     },
     {
+      "id": "ai",
+      "label": {
+        "pt": "Inteligência artificial",
+        "en": "Artificial intelligence"
+      },
+      "description": {
+        "pt": "Sites e softwares construídos com IA, além de automações, chatbots e controle de custo das chamadas.",
+        "en": "Websites and software built with AI, plus automations, chatbots and cost control for model calls."
+      },
+      "items": [
+        {
+          "id": "ai-agents",
+          "name": {
+            "pt": "Agentes de IA",
+            "en": "AI agents"
+          },
+          "icon": "lucide:bot",
+          "level": "advanced"
+        },
+        {
+          "id": "mcp",
+          "name": "MCP",
+          "icon": "lucide:plug",
+          "level": "advanced"
+        },
+        {
+          "id": "rag",
+          "name": "RAG",
+          "icon": "lucide:file-search",
+          "level": "advanced"
+        },
+        {
+          "id": "fine-tuning",
+          "name": {
+            "pt": "Fine-tuning de LLM",
+            "en": "LLM fine-tuning"
+          },
+          "icon": "lucide:sliders-horizontal",
+          "level": "advanced"
+        },
+        {
+          "id": "llm-apis",
+          "name": {
+            "pt": "APIs de LLM",
+            "en": "LLM APIs"
+          },
+          "icon": "lucide:webhook",
+          "level": "advanced"
+        },
+        {
+          "id": "prompt",
+          "name": {
+            "pt": "Engenharia de prompt",
+            "en": "Prompt engineering"
+          },
+          "icon": "lucide:message-square-text",
+          "level": "advanced"
+        },
+        {
+          "id": "structured-output",
+          "name": {
+            "pt": "Saída estruturada",
+            "en": "Structured output"
+          },
+          "icon": "lucide:braces",
+          "level": "advanced"
+        },
+        {
+          "id": "embeddings",
+          "name": {
+            "pt": "Embeddings e busca vetorial",
+            "en": "Embeddings and vector search"
+          },
+          "icon": "lucide:waypoints",
+          "level": "advanced"
+        },
+        {
+          "id": "evals",
+          "name": {
+            "pt": "Avaliação de respostas",
+            "en": "Response evaluation"
+          },
+          "icon": "lucide:list-checks",
+          "level": "advanced"
+        },
+        {
+          "id": "ai-security",
+          "name": {
+            "pt": "Segurança com IA",
+            "en": "AI security"
+          },
+          "icon": "lucide:shield-check",
+          "level": "advanced"
+        },
+        {
+          "id": "claude-code",
+          "name": "Claude Code",
+          "icon": "claudecode",
+          "level": "advanced"
+        }
+      ]
+    },
+    {
       "id": "cms",
       "label": {
         "pt": "CMS e web",
